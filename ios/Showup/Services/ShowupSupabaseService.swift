@@ -45,6 +45,11 @@ public enum ShowupSupabaseService {
         try await client().auth.signOut()
     }
 
+    public static func saveOnboardingPreferences(_ values: [String: String]) async throws {
+        let userMetadata = values.mapValues(AnyJSON.string)
+        _ = try await client().auth.update(user: UserAttributes(data: userMetadata))
+    }
+
     private static func makeClient() -> Result<SupabaseClient, ShowupSupabaseConfigurationError> {
         guard
             let rawURL = Bundle.main.object(forInfoDictionaryKey: "SHOWUP_SUPABASE_URL") as? String,

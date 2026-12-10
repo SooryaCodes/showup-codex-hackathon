@@ -33,7 +33,7 @@ struct ShowupApp: App {
 enum RoyaleScreen { case hub, challengeDetail, history, lobby, countdown, battle, results }
 enum BattleMode: String, CaseIterable { case squats = "Squats", pushups = "Push-ups", jacks = "Jumping jacks" }
 private let onboardingRoutes: Set<String> = ["Onboarding", "SignIn", "Setup", "Calibrate", "JoinCrew", "Main", "Camera", "RepVerify", "DayCard", "Posted", "Notifications"]
-private let foodProgressRoutes: Set<String> = ["MealCapture", "Meal", "Nutrition", "Buddy", "BuddyMemory", "SlipRadar", "Progress", "History", "SessionLog", "Gallery", "Reel", "WeeklyRecap"]
+private let foodProgressRoutes: Set<String> = ["MealCapture", "Meal", "Nutrition", "Buddy", "BuddyMemory", "SlipRadar", "Progress", "History", "SessionLog", "Gallery", "DayDetail", "Compare", "Reel", "WeeklyRecap"]
 private let socialProfileRoutes: Set<String> = ["Crew", "CrewFeed", "CrewChat", "SessionPlan", "Members", "MemberProfile", "Pact", "Leaderboard", "CreateCrew", "Discover", "ActivityDetail", "HostActivity", "Profile", "Paywall", "Settings"]
 
 struct RoyaleFlowView: View {
@@ -56,7 +56,7 @@ struct RoyaleFlowView: View {
             Group {
                 if let externalRoute {
                     if onboardingRoutes.contains(externalRoute) {
-                        OnboardingCheckinScreenView(screen: externalRoute, navigate: navigateRoute, toast: showToast, onAuth: handleAuth)
+                        OnboardingCheckinScreenView(screen: externalRoute, navigate: navigateRoute, toast: showToast, onAuth: handleAuth, onSaveSetup: saveSetupPreferences)
                     } else if foodProgressRoutes.contains(externalRoute) {
                         FoodProgressView(screen: externalRoute, navigate: navigateRoute, toast: showToast)
                     } else {
@@ -331,21 +331,33 @@ struct RoyaleFlowView: View {
         let creating = values["intent"] == "signup"
         Task { @MainActor in
             do {
+                let nextScreen: String
                 if creating {
                     let response = try await ShowupSupabaseService.signUp(email: email, password: password)
                     guard response.session != nil else {
                         showToast("Check your email to confirm your Showup account, then sign in.")
                         return
                     }
+                    nextScreen = "Setup"
                 } else {
                     _ = try await ShowupSupabaseService.signIn(email: email, password: password)
+                    nextScreen = "Main"
                 }
                 signedInEmail = email
-                navigateRoute("Main")
+                navigateRoute(nextScreen)
                 showToast("You’re signed in. Your Showup account is ready.")
             } catch {
                 showToast(error.localizedDescription)
             }
+        }
+    }
+
+    private func saveSetupPreferences(_ values: [String: String]) async throws {
+        for (key, value) in values {
+            UserDefaults.standard.set(value, forKey: "showup.setup.\(key)")
+        }
+        if let client = try? ShowupSupabaseService.client(), client.auth.currentSession != nil {
+            try await ShowupSupabaseService.saveOnboardingPreferences(values)
         }
     }
 

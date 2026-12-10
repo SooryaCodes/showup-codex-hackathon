@@ -7,6 +7,7 @@ struct OnboardingCheckinScreenView: View {
     let navigate: (String) -> Void
     let toast: (String) -> Void
     let onAuth: (([String: String]) -> Void)?
+    let onSaveSetup: (([String: String]) async throws -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var goal = "Cut"
@@ -31,6 +32,7 @@ struct OnboardingCheckinScreenView: View {
     @State private var checkInNote = "Push day · 10 reps verified"
     @State private var checkInSaving = false
     @State private var checkInError = ""
+    @State private var isSavingSetup = false
     @State private var dailyQuote: ShowupDailyQuote?
     @State private var quoteFailed = false
 
@@ -38,12 +40,14 @@ struct OnboardingCheckinScreenView: View {
         screen: String,
         navigate: @escaping (String) -> Void,
         toast: @escaping (String) -> Void = { _ in },
-        onAuth: (([String: String]) -> Void)? = nil
+        onAuth: (([String: String]) -> Void)? = nil,
+        onSaveSetup: (([String: String]) async throws -> Void)? = nil
     ) {
         self.screen = screen
         self.navigate = navigate
         self.toast = toast
         self.onAuth = onAuth
+        self.onSaveSetup = onSaveSetup
     }
 
     var body: some View {
@@ -185,7 +189,12 @@ struct OnboardingCheckinScreenView: View {
             Spacer(minLength: 8)
             VStack(spacing: 10) {
                 FlowButton("Continue with Apple", light: true, symbol: "apple.logo") { signInWith(provider: "apple") }
+                FlowButton("Continue with email", outline: true, symbol: "envelope") { openAuth("email") }
                 FlowButton("Continue with phone", outline: true, symbol: "iphone") { openAuth("phone") }
+                FlowButton("Try the demo", outline: true, symbol: "sparkles") {
+                    guard let onAuth else { showNotice("Authentication is not connected yet."); return }
+                    onAuth(["provider": "email", "email": "demo@showup.fit", "password": "ShowupDemo2026", "intent": "signin"])
+                }
                 Text("By continuing you agree to the Terms and Privacy Policy.").font(ShowupType.body(11)).foregroundStyle(Color(hex: 0x8A8A8A)).frame(maxWidth: .infinity).multilineTextAlignment(.center)
             }
         }
@@ -289,7 +298,7 @@ struct OnboardingCheckinScreenView: View {
     // MARK: Week plan and camera setup
 
     private var setup: some View {
-        flowPage(bottom: { FlowButton("Continue") { navigate("Calibrate") } }) {
+        flowPage(bottom: { FlowButton(isSavingSetup ? "Saving your plan…" : "Continue") { saveSetupAndContinue() } }) {
             stepHeader(2, back: "SignIn")
             FlowHeading(title: "Set up your week", detail: "Your crew sees your plan, so they know when to drag you to the gym.")
             VStack(alignment: .leading, spacing: 10) {
@@ -312,6 +321,32 @@ struct OnboardingCheckinScreenView: View {
             }
             HStack { VStack(alignment: .leading, spacing: 2) { Text("Daily protein target").font(ShowupType.body(12)).foregroundStyle(ShowupStyle.muted); Text("\(protein) g").font(ShowupType.title(28)).contentTransition(.numericText()) }; Spacer(); HStack(spacing: 8) { FlowIconButton("Less protein", symbol: "minus") { protein = max(60, protein - 5) }; FlowIconButton("More protein", symbol: "plus", dark: true) { protein = min(250, protein + 5) } } }
                 .padding(14).background(ShowupStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+        }
+    }
+
+    private func saveSetupAndContinue() {
+        guard !isSavingSetup else { return }
+        isSavingSetup = true
+        let split = plan.joined(separator: " · ")
+        let values = [
+            "goal": goal,
+            "split": split,
+            "days_per_week": String(plan.filter { $0 != "Rest" }.count),
+            "protein_target_g": String(protein)
+        ]
+        Task {
+            do {
+                try await onSaveSetup?(values)
+                await MainActor.run {
+                    isSavingSetup = false
+                    navigate("Calibrate")
+                }
+            } catch {
+                await MainActor.run {
+                    isSavingSetup = false
+                    showNotice("Could not save your plan · \(error.localizedDescription)")
+                }
+            }
         }
     }
 

@@ -17,6 +17,86 @@ struct ShowupDailyQuote: Decodable, Equatable {
     let author: String?
 }
 
+struct ShowupJourneyDay: Decodable, Identifiable, Equatable {
+    let id: UUID
+    let checkInDate: String
+    let checkInType: String
+    let photoPath: String?
+    let weightKg: Double?
+    let caption: String?
+    let note: String?
+    let photoURL: URL?
+
+    enum CodingKeys: String, CodingKey {
+        case id, checkInDate = "check_in_date", checkInType = "check_in_type"
+        case photoPath = "photo_path", weightKg = "weight_kg", caption, note
+        case photoURL = "photo_url"
+    }
+}
+
+struct ShowupMealMacro: Decodable, Equatable {
+    let name: String
+    let calories: Double?
+    let proteinG: Double?
+    let carbsG: Double?
+    let fatG: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case name, calories
+        case proteinG = "protein_g"
+        case carbsG = "carbs_g"
+        case fatG = "fat_g"
+    }
+}
+
+struct ShowupMealHistory: Decodable, Identifiable, Equatable {
+    let id: UUID
+    let mealType: String
+    let eatenAt: String
+    let photoPath: String?
+    let notes: String?
+    let mealItems: [ShowupMealMacro]?
+
+    enum CodingKeys: String, CodingKey {
+        case id, mealType = "meal_type", eatenAt = "eaten_at", photoPath = "photo_path", notes
+        case mealItems = "meal_items"
+    }
+
+    var proteinGrams: Int { Int((mealItems ?? []).compactMap(\.proteinG).reduce(0, +).rounded()) }
+    var calories: Int { Int((mealItems ?? []).compactMap(\.calories).reduce(0, +).rounded()) }
+    var itemSummary: String { (mealItems ?? []).map(\.name).joined(separator: ", ") }
+    var localDate: String { String(eatenAt.prefix(10)) }
+}
+
+struct ShowupWorkoutHistory: Decodable, Identifiable, Equatable {
+    let id: UUID
+    let activity: String
+    let startedAt: String
+    let durationSeconds: Int?
+    let notes: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, activity, startedAt = "started_at", durationSeconds = "duration_seconds", notes
+    }
+
+    var localDate: String { String(startedAt.prefix(10)) }
+}
+
+private struct RawJourneyDay: Decodable {
+    let id: UUID
+    let checkInDate: String
+    let checkInType: String
+    let photoPath: String?
+    let weightKg: Double?
+    let caption: String?
+    let note: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, checkInDate = "check_in_date", checkInType = "check_in_type"
+        case photoPath = "photo_path", weightKg = "weight_kg", caption, note
+    }
+}
+
 enum ShowupDataServiceError: LocalizedError {
     case noMealItems
 
@@ -42,6 +122,79 @@ enum ShowupDataService {
             .execute()
             .value
         return rows.first
+    }
+
+    static func fetchJourneyDays() async throws -> [ShowupJourneyDay] {
+        let client = try ShowupSupabaseService.client()
+        guard let userID = try await authenticatedUserID(client) else { return [] }
+        let rows: [RawJourneyDay] = try await client
+            .from("check_ins")
+            .select("id,check_in_date,check_in_type,photo_path,weight_kg,caption,note")
+            .eq("user_id", value: userID.uuidString)
+            .order("check_in_date", ascending: false)
+            .limit(90)
+            .execute()
+            .value
+
+        var result: [ShowupJourneyDay] = []
+        for row in rows {
+            let resolvedURL: URL?
+            if let path = row.photoPath, !path.isEmpty {
+                resolvedURL = try? await resolvePhotoURL(path, bucket: "progress")
+            } else {
+                resolvedURL = nil
+            }
+            result.append(ShowupJourneyDay(
+                id: row.id,
+                checkInDate: row.checkInDate,
+                checkInType: row.checkInType,
+                photoPath: row.photoPath,
+                weightKg: row.weightKg,
+                caption: row.caption,
+                note: row.note,
+                photoURL: resolvedURL
+            ))
+        }
+        return result
+    }
+
+    static func fetchMealHistory() async throws -> [ShowupMealHistory] {
+        let client = try ShowupSupabaseService.client()
+        guard let userID = try await authenticatedUserID(client) else { return [] }
+        return try await client
+            .from("meals")
+            .select("id,meal_type,eaten_at,photo_path,notes,meal_items(name,calories,protein_g,carbs_g,fat_g)")
+            .eq("user_id", value: userID.uuidString)
+            .order("eaten_at", ascending: false)
+            .limit(100)
+            .execute()
+            .value
+    }
+
+    static func fetchWorkoutHistory() async throws -> [ShowupWorkoutHistory] {
+        let client = try ShowupSupabaseService.client()
+        guard let userID = try await authenticatedUserID(client) else { return [] }
+        return try await client
+            .from("workout_sessions")
+            .select("id,activity,started_at,duration_seconds,notes")
+            .eq("user_id", value: userID.uuidString)
+            .order("started_at", ascending: false)
+            .limit(100)
+            .execute()
+            .value
+    }
+
+    static func resolvePhotoURL(_ path: String, bucket: String) async throws -> URL? {
+        let trimmedPath = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let url = URL(string: trimmedPath), ["https", "http"].contains(url.scheme?.lowercased() ?? "") { return url }
+        if trimmedPath.hasPrefix("/demo/") {
+            guard let baseString = Bundle.main.object(forInfoDictionaryKey: "SHOWUP_WEB_BASE_URL") as? String,
+                  let baseURL = URL(string: baseString), ["https", "http"].contains(baseURL.scheme?.lowercased() ?? "") else { return nil }
+            return URL(string: trimmedPath, relativeTo: baseURL)?.absoluteURL
+        }
+        let storagePath = trimmedPath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !storagePath.isEmpty else { return nil }
+        return try await ShowupSupabaseService.client().storage.from(bucket).createSignedURL(path: storagePath, expiresIn: 3_600)
     }
 
     /// Returns false when there is no signed-in Supabase session, allowing the demo

@@ -185,12 +185,14 @@
 				INFOPLIST_FILE = Showup/Info.plist;
 				INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY = "$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)";
 				INFOPLIST_KEY_SHOWUP_SUPABASE_URL = "$(SHOWUP_SUPABASE_URL)";
+				INFOPLIST_KEY_SHOWUP_WEB_BASE_URL = "$(SHOWUP_WEB_BASE_URL)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.showup.royale;
 				PRODUCT_NAME = Showup;
+				SHOWUP_WEB_BASE_URL = "https://showup.fit";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -206,12 +208,14 @@
 				INFOPLIST_FILE = Showup/Info.plist;
 				INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY = "$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)";
 				INFOPLIST_KEY_SHOWUP_SUPABASE_URL = "$(SHOWUP_SUPABASE_URL)";
+				INFOPLIST_KEY_SHOWUP_WEB_BASE_URL = "$(SHOWUP_WEB_BASE_URL)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = app.showup.royale;
 				PRODUCT_NAME = Showup;
+				SHOWUP_WEB_BASE_URL = "https://showup.fit";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
