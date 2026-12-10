@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+ios/Showup/ShowupSecrets.xcconfig
+DerivedData/
+build/
+*.xcuserstate
+.DS_Store
+design_v2_tmp/
+supabase/.temp/
