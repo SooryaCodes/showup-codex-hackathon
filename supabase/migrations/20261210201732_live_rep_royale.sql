@@ -475,6 +475,23 @@ begin
     set reps = bpl.reps + 1, form_score = 100
     where bpl.id = v_player.id
     returning bpl.reps into v_reps;
+
+    begin
+      perform realtime.send(
+        pg_catalog.jsonb_build_object(
+          'player_id', v_player.id,
+          'event_id', p_event_id,
+          'user', v_player.display_name,
+          'reps', v_reps,
+          'ts', v_inserted_at
+        ),
+        'rep',
+        'battle:' || p_battle_id::text,
+        true
+      );
+    exception when others then
+      null;
+    end;
   else
     select p.reps into v_reps from public.battle_players p where p.id = v_player.id;
     select r.recorded_at into v_inserted_at

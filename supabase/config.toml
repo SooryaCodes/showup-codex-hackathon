@@ -1,0 +1,3 @@
+[functions.buddy]
+# Buddy checks the user session itself; the gateway JWT check blocks CORS preflight.
+verify_jwt = false
