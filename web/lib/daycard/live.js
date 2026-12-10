@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createSupabaseBrowserClient } from '../supabase/client';
 import { generateBuddyCaptions } from '../buddy';
 import { DAYCARD_CAPTIONS, DAYCARD_STATS } from './config';
+import { signPaths } from '../social/data';
 
 /** Real Day Card stats + latest check-in photo for the signed-in user. Falls back to the sample card. */
 export function useDayCardData() {
@@ -43,8 +44,10 @@ export function useDayCardData() {
         battle: battle ? `${place} · ${battle.reps} reps` : '—',
       };
       const stats = DAYCARD_STATS.map((item) => ({ ...item, value: value[item.id] ?? item.value }));
+      let photo = lastRes.data?.photo_path || null;
+      if (photo) { const signed = await signPaths(supabase, [photo]); photo = signed[photo] || (photo.startsWith('/') || photo.startsWith('http') ? photo : null); }
       if (!active) return;
-      setState((prev) => ({ ...prev, stats, photo: lastRes.data?.photo_path || null, day: (s.streak ?? 0) || 1, live: true }));
+      setState((prev) => ({ ...prev, stats, photo, day: (s.streak ?? 0) || 1, live: true }));
       try {
         const res = await generateBuddyCaptions(Object.fromEntries(stats.map((x) => [x.label, x.value])));
         const c = res?.captions;

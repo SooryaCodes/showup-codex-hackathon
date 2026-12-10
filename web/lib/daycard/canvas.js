@@ -97,7 +97,7 @@ function drawCard(ctx, image, options) {
     const x = photoWidth + w * 0.055;
     text(ctx, 'DAY', x, h * 0.11, w * 0.035, '#6B6B6B', 600);
     text(ctx, streakNumber, x, h * 0.21, w * 0.115, '#0A0A0A', 800);
-    text(ctx, 'PUSH', x, h * 0.265, w * 0.033, '#0A0A0A', 700);
+    text(ctx, (valueFor('workout', stats)?.value || 'WORKOUT').toUpperCase(), x, h * 0.265, w * 0.033, '#0A0A0A', 700);
     shown.slice(0, 5).forEach((item, index) => {
       const y = h * (0.39 + index * Math.min(0.115, 0.5 / Math.max(1, shown.length)));
       drawStat(ctx, item, x, y + h * 0.045, w * 0.025, w * 0.041, '#0A0A0A', w - x - pad);
@@ -114,7 +114,7 @@ function drawCard(ctx, image, options) {
     text(ctx, streakNumber, pad, h * 0.28, w * 0.2, '#0A0A0A', 800);
     coverImage(ctx, image, 0, h * 0.33, w, h * 0.67);
     scrim(ctx, 0, h * 0.78, w, h * 0.22, '#FFFFFF', 0.58, 'bottom');
-    text(ctx, 'PUSH  ·  44 REPS VERIFIED', pad, h * 0.95, w * 0.036, ink, 700, 'left', w - pad * 2);
+    text(ctx, `${(valueFor('workout', stats)?.value || 'WORKOUT').toUpperCase()}  ·  ${valueFor('reps', stats)?.value || 0} REPS COUNTED`, pad, h * 0.95, w * 0.036, ink, 700, 'left', w - pad * 2);
     return;
   }
 
@@ -171,6 +171,7 @@ function drawCard(ctx, image, options) {
 function loadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
+    if (/^https?:\/\//.test(source)) image.crossOrigin = 'anonymous'; // keep the canvas exportable
     image.onload = () => resolve(image);
     image.onerror = reject;
     image.src = source;
