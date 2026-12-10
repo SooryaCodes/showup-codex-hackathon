@@ -398,3 +398,50 @@
 @media (prefers-reduced-motion: reduce) {
   .root *, .root *::before, .root *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Email sign-in and first-account setup */
+.emailAuth { display: flex; flex-direction: column; gap: 11px; padding-top: 6px; }
+.emailAuth form { display: flex; flex-direction: column; gap: 10px; }
+.emailField { display: flex; flex-direction: column; gap: 6px; color: #c9c9c9; font-size: 11px; font-weight: 600; }
+.emailField input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid #373737; border-radius: 13px; outline: 0; background: #151515; color: #fff; font: 500 14px var(--font-geist-sans), Inter, sans-serif; }
+.emailField input::placeholder { color: #777; }
+.emailField input:focus { border-color: var(--violet); box-shadow: 0 0 0 3px #5b3bff35; }
+.emailAuth .primaryButton { min-height: 50px; margin-top: 3px; font-size: 14px !important; }
+.emailAuth .primaryButton:disabled, .demoButton:disabled { opacity: .56; cursor: wait; }
+.demoButton { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 58px; padding: 8px 16px; border: 1px solid #373737; border-radius: 18px; background: #151515; color: #fff; text-align: left; }
+.demoButton > span { display: flex; flex-direction: column; gap: 2px; }
+.demoButton strong { font-size: 13px; font-weight: 650; }
+.demoButton small { color: #929292; font-size: 10px; }
+.demoButton svg { color: #a99bff; }
+.emailSwitch { min-height: 38px; border: 0; background: transparent; color: #d4ceff; font-size: 12px; font-weight: 600; }
+.emailMessage, .emailMessageError { margin: 0; padding: 10px 12px; border-radius: 12px; background: #1c1c1c; color: #d1d1d1; font-size: 11px; line-height: 1.45; }
+.emailMessageError { background: #321d20; color: #ffb8b8; }
+.setupError { margin: 0; padding: 11px 13px; border-radius: 13px; background: #fff1ef; color: #9a3222; font-size: 12px; line-height: 1.45; }
+.sectionHeading > span { text-align: right; }
+
+/* Quote of the day on Today */
+.quoteCard { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.quoteGlyph { grid-row: 1 / span 2; color: var(--violet); font: 600 43px/.85 "Inter Tight", sans-serif; }
+.quoteCopy { min-width: 0; }
+.quoteCopy p { margin: 0; font: 550 15px/1.35 "Inter Tight", var(--font-geist-sans, sans-serif); letter-spacing: -.02em; }
+.quoteCopy > span { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.quoteCard nav { display: flex; gap: 15px; grid-column: 2; margin-top: 10px; }
+.quoteCard nav a { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-size: 11px; font-weight: 650; text-decoration: none; }
+.quoteCard nav a svg { color: var(--violet); }
+
+@media (min-width: 760px) {
+  .quoteCard { grid-column: 8 / -1; grid-row: 2; align-self: start; }
+  .todayHeading { grid-row: 3; align-self: end; }
+  .todayMetrics { grid-row: 4; }
+  .royaleBanner { grid-row: 5; }
+  .crewBanner { grid-row: 6; }
+}
+
+@media (max-height: 760px) and (max-width: 759px) {
+  .signInArt { flex-basis: 220px; height: 220px; }
+  .emailAuth { gap: 8px; }
+  .emailAuth form { gap: 8px; }
+}
+@media (max-width: 759px) {
+  .page { padding-top: calc(env(safe-area-inset-top) + 16px); }
+}

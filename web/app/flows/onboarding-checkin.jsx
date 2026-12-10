@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, Bell, Check, CheckCircle2, ChevronRight, Clock3,
   Flame, Heart, House, ImageDown, LockKeyhole, Mail, MoreHorizontal,
@@ -8,11 +8,13 @@ import {
   Sparkles, Timer, Trophy, Users, X, Zap,
 } from 'lucide-react';
 import styles from './onboarding-checkin.module.css';
-import { upsertDailyCheckin } from '../../lib/supabase/flow-persistence';
+import { createSupabaseBrowserClient } from '../../lib/supabase/client';
+import { saveDailyCheckin, saveOnboardingProfile } from '../../lib/journey';
+import { getDailyQuote } from '../../lib/quotes';
 
 const asset = (name) => '/assets/' + name;
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const activities = ['Push', 'Pull', 'Legs', 'MMA', 'MMA', 'Run', 'MMA'];
+const activities = ['Push', 'Pull', 'Legs', 'Rest', 'MMA', 'Run', 'Rest'];
 const activityCycle = ['Push', 'Pull', 'Legs', 'MMA', 'Run', 'Rest'];
 const activityColors = { Push: '#5B3BFF', Pull: '#5B3BFF', Legs: '#5B3BFF', MMA: '#D36BFF', Run: '#5EA8FF', Rest: '#BDBDBD' };
 
@@ -77,8 +79,13 @@ export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () =
     if (checkinSaving) return;
     setCheckinSaving(true);
     try {
-      const result = await upsertDailyCheckin();
-      notify(result.persisted ? 'Workout check-in saved.' : 'Check-in saved in this demo. Sign in to sync it.');
+      let photoDataUrl = '';
+      try { photoDataUrl = window.localStorage.getItem('showupDayCardPhoto') || window.sessionStorage.getItem('showupDayCardPhoto') || ''; } catch { /* Photo can be added again later. */ }
+      const result = await saveDailyCheckin({ photoDataUrl });
+      if (!result.persisted) notify('Check-in saved in this demo. Sign in to sync it.');
+      else if (result.photoSaved) notify('Workout check-in and photo saved.');
+      else notify('Workout check-in saved. Add a photo next time to grow your gallery.');
+      try { window.localStorage.removeItem('showupDayCardPhoto'); window.sessionStorage.removeItem('showupDayCardPhoto'); } catch { /* The saved copy is already in Showup. */ }
     } catch {
       notify('Could not sync your check-in. You can keep going and try again later.');
     } finally {
@@ -100,7 +107,7 @@ export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () =
 
   const pages = {
     Onboarding: <OnboardingPage navigate={go} />,
-    SignIn: <SignInPage navigate={go} onApple={() => auth({ provider: 'apple' })} onPhone={() => { setAuthValue(''); setAuthError(''); setAuthMethod('phone'); }} />,
+    SignIn: <SignInPage navigate={go} />,
     Setup: <SetupPage navigate={go} goal={goal} setGoal={setGoal} plan={plan} setPlan={setPlan} protein={protein} setProtein={setProtein} />,
     Calibrate: <CalibratePage navigate={go} />,
     JoinCrew: <JoinCrewPage navigate={go} code={code} setCode={setCode} notify={notify} />,
@@ -143,36 +150,109 @@ function OnboardingPage({ navigate }) {
   </main>;
 }
 
-function SignInPage({ navigate, onApple, onPhone }) {
+function SignInPage({ navigate }) {
+  const [mode, setMode] = useState('signIn');
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const signIn = async (credentials) => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) throw new Error('Sign-in is unavailable until Showup is connected to Supabase.');
+    const { data, error: signInError } = await supabase.auth.signInWithPassword(credentials);
+    if (signInError) throw signInError;
+    return data.user;
+  };
+
+  const submit = async (event) => {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    try {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) throw new Error('Sign-in is unavailable until Showup is connected to Supabase.');
+      if (mode === 'signUp') {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+          options: { data: displayName.trim() ? { display_name: displayName.trim().slice(0, 80) } : {} },
+        });
+        if (signUpError) throw signUpError;
+        if (!data.session || !data.user) {
+          setNotice('Check your email to confirm your account. Then sign in here to set your plan.');
+          return;
+        }
+        navigate('Setup');
+        return;
+      }
+
+      const user = await signIn({ email: email.trim().toLowerCase(), password });
+      const { data: profile, error: profileError } = await supabase.from('profiles').select('onboarded_at').eq('id', user.id).maybeSingle();
+      if (profileError) throw profileError;
+      navigate(profile?.onboarded_at ? 'Main' : 'Setup');
+    } catch (cause) {
+      setError(cause?.message || 'Could not sign in. Check your details and try again.');
+    } finally { setBusy(false); }
+  };
+
+  const tryDemo = async () => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await signIn({ email: 'demo@showup.fit', password: 'ShowupDemo2026' });
+      navigate('Main');
+    } catch (cause) {
+      setError(cause?.message || 'The demo account could not be opened. Try again in a moment.');
+    } finally { setBusy(false); }
+  };
+
   return <main className={[styles.page, styles.darkPage].join(' ')}>
     <div className={styles.narrowPage}>
       <div className={styles.brandHeader}><BackButton to="Onboarding" navigate={navigate} dark /><span className={styles.wordmark}>showup</span><span className={styles.headerSpacer} /></div>
       <div className={styles.signInArt}><img src={asset('crew.jpg')} alt="Friends cheering each other on" /></div>
-      <Heading title={<>Your crew is<br />waiting.</>} detail="Sign in to save your streak, Day Cards and battle results." />
-      <div className={styles.bottomActions}>
-        <PrimaryButton light onClick={onApple}><AppleMark />Continue with Apple</PrimaryButton>
-        <button type="button" className={styles.darkOutlineButton} onClick={onPhone}><Smartphone size={18} strokeWidth={1.8} />Continue with phone</button>
+      <Heading title={mode === 'signUp' ? <>Start showing<br />up.</> : <>Your crew is<br />waiting.</>} detail={mode === 'signUp' ? 'Create an account, set a plan that fits your week, then log your first check-in.' : 'Sign in to save your streak, Day Cards, meal logs and crew progress.'} />
+      <div className={styles.emailAuth}>
+        {mode === 'signUp' && <label className={styles.emailField}>Name<input autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Your name" maxLength={80} /></label>}
+        <form onSubmit={submit}>
+          <label className={styles.emailField}>Email<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
+          <label className={styles.emailField}>Password<input type="password" autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === 'signIn' ? 'Your password' : 'At least 8 characters'} minLength={mode === 'signUp' ? 8 : 1} required /></label>
+          {error && <p className={styles.emailMessageError} role="alert">{error}</p>}
+          {notice && <p className={styles.emailMessage} role="status">{notice}</p>}
+          <PrimaryButton type="submit" light disabled={busy}>{busy ? 'Connecting…' : mode === 'signUp' ? 'Create account' : 'Sign in with email'}</PrimaryButton>
+        </form>
+        <button type="button" className={styles.demoButton} onClick={tryDemo} disabled={busy}><span><strong>Try the demo</strong><small>Open a ready-made Showup account</small></span><ArrowRight size={18} /></button>
+        <button type="button" className={styles.emailSwitch} onClick={() => { setMode(mode === 'signIn' ? 'signUp' : 'signIn'); setError(''); setNotice(''); }}>{mode === 'signIn' ? 'New to Showup? Create an account' : 'Already have an account? Sign in'}</button>
         <p className={styles.terms}>By continuing you agree to the Terms and Privacy Policy.</p>
       </div>
     </div>
   </main>;
 }
 
-function AppleMark() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8C6.9 7.4 5.4 8.3 4.6 9.8c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 2.9 2.4 1.2 0 1.6-.8 3-.8s1.8.8 3 .7c1.3 0 2.1-1.2 2.8-2.3.9-1.3 1.3-2.6 1.3-2.7 0 0-2.4-.9-2.4-4.1zM14.1 5.6c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z" fill="currentColor" /></svg>;
-}
-
 function SetupPage({ navigate, goal, setGoal, plan, setPlan, protein, setProtein }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const goals = ['Cut', 'Build', 'Stay consistent', 'Fight fit'];
   const cycleDay = (index) => setPlan((current) => current.map((activity, i) => i === index ? activityCycle[(activityCycle.indexOf(activity) + 1) % activityCycle.length] : activity));
+  const savePlan = async () => {
+    if (saving) return;
+    setSaving(true); setError('');
+    try {
+      await saveOnboardingProfile({ goal, plan, proteinTarget: protein });
+      navigate('Camera');
+    } catch (cause) {
+      setError(cause?.message || 'Your plan could not be saved. Please try again.');
+    } finally { setSaving(false); }
+  };
+  const trainingDays = plan.filter((activity) => activity !== 'Rest').length;
   return <main className={[styles.page, styles.lightPage].join(' ')}>
     <div className={styles.narrowPage}>
       <div className={styles.stepHeader}><BackButton to="SignIn" navigate={navigate} /><Progress step={2} /><span className={styles.stepCount}>2/4</span></div>
-      <Heading title="Set up your week" detail="Your crew sees your plan, so they know when to drag you to the gym." />
+      <Heading title="Set up your week" detail="Choose a plan you can keep. Save it to your profile, then take your first check-in." />
       <section className={styles.formSection} aria-labelledby="goal-heading"><h2 className={styles.sectionLabel} id="goal-heading">Goal</h2><div className={styles.goalOptions}>{goals.map((item) => <button key={item} type="button" onClick={() => setGoal(item)} aria-pressed={goal === item} className={[styles.choiceChip, goal === item ? styles.choiceSelected : ''].filter(Boolean).join(' ')}>{item}</button>)}</div></section>
-      <section className={styles.formSection} aria-labelledby="split-heading"><div className={styles.sectionHeading}><h2 className={styles.sectionLabel} id="split-heading">Weekly split</h2><span>Tap a day to change it</span></div><div className={styles.weekGrid}>{plan.map((activity, index) => <button key={days[index]} type="button" onClick={() => cycleDay(index)} aria-label={days[index] + ': ' + activity + '. Tap to change'} className={[styles.weekDay, activity === 'Rest' ? styles.restDay : ''].filter(Boolean).join(' ')}><span>{days[index]}</span><i style={{ backgroundColor: activityColors[activity] }} /><b>{activity}</b></button>)}</div></section>
+      <section className={styles.formSection} aria-labelledby="split-heading"><div className={styles.sectionHeading}><h2 className={styles.sectionLabel} id="split-heading">Weekly split</h2><span>{trainingDays} training days · tap a day to change it</span></div><div className={styles.weekGrid}>{plan.map((activity, index) => <button key={days[index]} type="button" onClick={() => cycleDay(index)} aria-label={days[index] + ': ' + activity + '. Tap to change'} className={[styles.weekDay, activity === 'Rest' ? styles.restDay : ''].filter(Boolean).join(' ')}><span>{days[index]}</span><i style={{ backgroundColor: activityColors[activity] }} /><b>{activity}</b></button>)}</div></section>
       <section className={styles.proteinCard} aria-label="Daily protein target"><div><span>Daily protein target</span><strong>{protein} <small>g</small></strong></div><div className={styles.stepper}><IconButton label="Less protein" onClick={() => setProtein((value) => Math.max(60, value - 5))}><span aria-hidden="true">−</span></IconButton><IconButton label="More protein" dark onClick={() => setProtein((value) => Math.min(250, value + 5))}><Plus size={17} /></IconButton></div></section>
-      <div className={styles.stickyAction}><PrimaryButton onClick={() => navigate('Calibrate')}>Continue</PrimaryButton></div>
+      {error && <p className={styles.setupError} role="alert">{error}</p>}
+      <div className={styles.stickyAction}><PrimaryButton disabled={saving} onClick={savePlan}>{saving ? 'Saving plan…' : 'Save plan and check in'}</PrimaryButton></div>
     </div>
   </main>;
 }
@@ -210,11 +290,20 @@ function JoinCrewPage({ navigate, code, setCode, notify }) {
 }
 
 function MainPage({ navigate }) {
+  const [quote, setQuote] = useState(null);
+  const [quoteState, setQuoteState] = useState('loading');
+  useEffect(() => {
+    let mounted = true;
+    getDailyQuote().then((value) => { if (mounted) { setQuote(value); setQuoteState(value ? 'ready' : 'empty'); } })
+      .catch(() => { if (mounted) setQuoteState('error'); });
+    return () => { mounted = false; };
+  }, []);
   const week = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   return <main className={[styles.page, styles.lightPage, styles.dashboardPage].join(' ')}><div className={styles.dashboard}>
     <header className={styles.todayHeader}><div className={styles.profileHello}><span className={styles.profileAvatar}>S</span><div><span>Thursday, 10 Dec</span><h1>Good evening, Soorya</h1></div></div><IconButton label="Notifications" onClick={() => navigate('Notifications')}><Bell size={19} strokeWidth={1.8} /></IconButton></header>
     <section className={styles.streakCard} aria-label="Current streak: 23 days"><img src={asset('icon_flame.png')} alt="" /><span className={styles.cardEyebrow}>Current streak</span><strong>23<small> days</small></strong><div className={styles.weekDots}>{week.map((day, index) => <span key={index}><i>{day}</i><b className={index < 3 ? styles.weekComplete : index === 3 ? styles.weekToday : ''} /></span>)}</div><button type="button" className={styles.checkinSlider} onClick={() => navigate('Camera')}><span><ScanLine size={19} /></span><b>Slide to check in · Push day</b><span aria-hidden="true">›››</span></button></section>
-    <div className={styles.todayHeading}><h2>Today</h2><button type="button" onClick={() => navigate('Progress')}>See journey</button></div>
+    <section className={styles.quoteCard} aria-label="Daily quote"><span className={styles.quoteGlyph}>“</span><div className={styles.quoteCopy}><p>{quote?.quote || (quoteState === 'loading' ? 'Loading today’s reminder…' : 'Today’s quote is unavailable right now.')}</p><span>{quote ? `— ${quote.author}` : 'DAILY QUOTE'}</span></div><nav aria-label="Progress links"><a href="/journey">Journey <ArrowRight size={14} /></a><a href="/meals">Meals <ArrowRight size={14} /></a></nav></section>
+    <div className={styles.todayHeading}><h2>Today</h2><button type="button" onClick={() => window.location.assign('/journey')}>See journey</button></div>
     <div className={styles.todayMetrics}><button type="button" className={styles.metricCard} onClick={() => navigate('Nutrition')}><span>Protein <small>46 g left</small></span><strong>84 <small>/ 130 g</small></strong><i className={styles.metricProgress}><b style={{ width: '65%' }} /></i></button><button type="button" className={styles.metricCard} onClick={() => navigate('Progress')}><span>This week <small>Goal 6</small></span><strong>4 <small>sessions</small></strong><i className={styles.sessionProgress}>{[1,2,3,4,5,6].map((x) => <b key={x} className={x <= 4 ? styles.sessionDone : ''} />)}</i></button></div>
     <button type="button" className={styles.royaleBanner} onClick={() => navigate('Lobby')}><span className={styles.royaleIcon}><Zap size={20} /></span><span className={styles.royaleText}><small>Rep Royale · today <i />4h left</small><b>60s squats · crew best 51</b></span><span className={styles.battleButton}>Battle</span></button>
     <button type="button" className={styles.crewBanner} onClick={() => navigate('Buddy')}><img src={asset('crew.jpg')} alt="" /><span><b>Gym Bros · 6:30 PM</b><small>Rahul and Ameen are in</small></span><span className={styles.crewOnline}><i />3 in</span></button>

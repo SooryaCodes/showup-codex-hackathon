@@ -1,0 +1,114 @@
+.mealsPage {
+  --ink: #0a0a0a;
+  --muted: #6b6b6b;
+  --soft: #9a9a9a;
+  --line: #e8e8e6;
+  --surface: #f4f4f3;
+  --violet: #5b3bff;
+  min-height: 100dvh;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(30px, env(safe-area-inset-bottom));
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-geist-sans, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+.mealsPage *, .mealsPage *::before, .mealsPage *::after { box-sizing: border-box; }
+.mealsPage button, .mealsPage input, .mealsPage select { font: inherit; }
+.pageWrap { width: min(100%, 1080px); margin: 0 auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; font-weight: 700; letter-spacing: -.3px; text-decoration: none; }
+.brandMark { display: grid; width: 28px; height: 28px; place-items: center; border: 1.5px solid var(--violet); border-radius: 50%; color: var(--violet); font: 700 16px/1 "Inter Tight", sans-serif; }
+.topNav { display: flex; align-items: center; gap: 22px; }
+.topNav a { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 13px; text-decoration: none; }
+.topNav a[aria-current="page"] { border-color: var(--violet); color: var(--ink); font-weight: 650; }
+.pageHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 32px 0 22px; }
+.pageHeading h1 { margin: 5px 0 6px; font: 600 clamp(34px, 6vw, 56px)/.96 "Inter Tight", var(--font-geist-sans, sans-serif); letter-spacing: -.055em; }
+.pageHeading p { max-width: 460px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.eyebrow { display: block; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .13em; line-height: 1.3; }
+.headingMark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #d6d0ff; border-radius: 50%; color: var(--violet); }
+.loadState { min-height: 220px; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.summary { padding: 18px; border-radius: 22px; background: var(--ink); color: #fff; }
+.summaryTitle { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
+.summaryTitle .eyebrow { color: var(--soft); }
+.summaryTitle h2 { margin: 4px 0 0; font: 600 24px/1.05 "Inter Tight", sans-serif; letter-spacing: -.04em; }
+.summaryTitle > strong { font: 600 19px "Inter Tight", sans-serif; }
+.summaryTitle > strong small { color: var(--soft); font: 500 11px var(--font-geist-sans, sans-serif); }
+.proteinHero { display: flex; align-items: center; gap: 16px; padding: 15px 0 17px; border-top: 1px solid #323232; border-bottom: 1px solid #323232; }
+.proteinRing { display: grid; flex: 0 0 84px; width: 84px; height: 84px; place-items: center; border-radius: 50%; background: conic-gradient(var(--violet) var(--protein-progress), #343434 0); }
+.proteinRing > div { display: flex; width: 66px; height: 66px; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: var(--ink); }
+.proteinRing strong { font: 600 24px/1 "Inter Tight", sans-serif; }
+.proteinRing small { margin-top: 3px; color: var(--soft); font-size: 9px; }
+.proteinCopy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; }
+.proteinCopy > span, .proteinCopy > small { color: var(--soft); font-size: 11px; }
+.proteinCopy > strong { font: 600 clamp(22px, 4vw, 30px)/1 "Inter Tight", sans-serif; letter-spacing: -.035em; }
+.proteinCopy > strong small { color: var(--soft); font: 500 13px var(--font-geist-sans, sans-serif); letter-spacing: 0; }
+.progressTrack { display: flex; width: 100%; height: 6px; overflow: hidden; border-radius: 5px; background: #343434; }
+.progressTrack i { display: block; height: 100%; border-radius: inherit; background: var(--violet); }
+.proteinCopy .progressTrack { max-width: 320px; }
+.macroGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding-top: 15px; }
+.macroCard { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+.macroCard > span { color: var(--soft); font-size: 11px; }
+.macroCard > strong { font: 600 22px/1 "Inter Tight", sans-serif; letter-spacing: -.035em; }
+.macroCard > strong small { color: var(--soft); font: 500 10px var(--font-geist-sans, sans-serif); letter-spacing: 0; }
+.macroMeta { min-height: 14px; color: var(--soft); font-size: 9px; line-height: 1.35; }
+.macroCard .progressTrack { height: 4px; }
+.macroAccent .macroMeta { color: #c5bcff; }
+.historyLayout { display: grid; grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr); gap: 28px; margin-top: 27px; }
+.sectionHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 11px; }
+.sectionHeading h2 { margin: 3px 0 0; font: 600 23px/1.05 "Inter Tight", sans-serif; letter-spacing: -.04em; }
+.sectionHeading > span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.dayList { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.dayRow { display: flex; align-items: center; gap: 11px; min-height: 65px; padding: 8px 5px; border: 0; border-bottom: 1px solid var(--line); background: #fff; color: var(--ink); text-align: left; cursor: pointer; }
+.dayRowSelected { background: linear-gradient(90deg, #f2efff, #fff 78%); }
+.dayStamp { display: flex; flex: 0 0 42px; width: 42px; height: 42px; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: var(--surface); }
+.dayStamp strong { font: 600 17px/1 "Inter Tight", sans-serif; }
+.dayStamp small { margin-top: 2px; color: var(--muted); font-size: 9px; text-transform: uppercase; }
+.dayRowCopy { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.dayRowCopy strong { font-size: 12px; font-weight: 650; }
+.dayRowCopy small { color: var(--muted); font-size: 10px; }
+.dayProtein { font: 600 15px "Inter Tight", sans-serif; }
+.dayProtein small { margin-left: 2px; color: var(--muted); font: 500 10px var(--font-geist-sans, sans-serif); }
+.dayRow > svg { color: #a7a7a4; }
+.mealList { min-width: 0; }
+.mealCard { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.mealImage, .mealImageFallback { display: flex; flex: 0 0 72px; width: 72px; height: 72px; align-items: center; justify-content: center; overflow: hidden; border-radius: 15px; background: var(--surface); object-fit: cover; }
+.mealImageFallback { flex-direction: column; gap: 3px; color: var(--violet); }
+.mealImageFallback small { max-width: 60px; overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; text-transform: capitalize; white-space: nowrap; }
+.mealCopy { flex: 1; min-width: 0; }
+.mealTitle { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mealTitle h3 { margin: 0; font-size: 14px; font-weight: 650; text-transform: capitalize; }
+.mealTitle > span { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+.mealCopy > p { margin: 5px 0 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.mealMacroLine { display: flex; flex-wrap: wrap; gap: 4px 11px; color: var(--muted); font-size: 9px; }
+.mealMacroLine b { color: var(--ink); font-size: 10px; }
+.targetNote { display: flex; align-items: flex-start; gap: 7px; margin: 10px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.targetNote svg { flex: 0 0 auto; margin-top: 1px; color: var(--violet); }
+.emptyState { display: flex; min-height: 270px; flex-direction: column; align-items: flex-start; justify-content: center; max-width: 520px; gap: 9px; padding: 28px 0; }
+.emptyMark { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #d6d0ff; border-radius: 50%; color: var(--violet); }
+.emptyState h2 { margin: 4px 0 0; font: 600 25px/1.05 "Inter Tight", sans-serif; letter-spacing: -.04em; }
+.emptyState p { max-width: 450px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.actionButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; margin-top: 7px; padding: 0 16px; border-radius: 22px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 650; text-decoration: none; }
+.footer { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 26px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.footer > span:first-child { color: var(--ink); font-weight: 700; }
+.footer a { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; color: var(--ink); text-decoration: none; }
+
+@media (max-width: 760px) {
+  .mealsPage { padding-right: 16px; padding-left: 16px; }
+  .pageHeading { align-items: flex-start; padding: 28px 0 18px; }
+  .pageHeading p { font-size: 13px; }
+  .historyLayout { grid-template-columns: 1fr; gap: 26px; }
+  .macroGrid { gap: 10px; }
+}
+@media (max-width: 480px) {
+  .summary { padding: 15px; border-radius: 19px; }
+  .summaryTitle h2 { font-size: 21px; }
+  .proteinRing { flex-basis: 68px; width: 68px; height: 68px; }
+  .proteinRing > div { width: 54px; height: 54px; }
+  .proteinRing strong { font-size: 21px; }
+  .proteinHero { gap: 12px; }
+  .macroGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .macroCard > strong { font-size: 20px; }
+  .mealImage, .mealImageFallback { flex-basis: 62px; width: 62px; height: 62px; }
+  .mealTitle h3 { font-size: 13px; }
+  .mealMacroLine { gap: 4px 7px; }
+}
