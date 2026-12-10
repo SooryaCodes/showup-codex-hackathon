@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createSupabaseBrowserClient } from '../supabase/client';
+import { dicebear } from '../avatar';
 
 const SPLITS = {
   PPL: ['Push', 'Pull', 'Legs', 'Push', 'Pull', 'Legs', 'Rest'],
@@ -78,7 +79,7 @@ export function useTodayData() {
         signedIn: true,
         name: (profile.display_name || user.email?.split('@')[0] || 'there').split(' ')[0],
         initial: (profile.display_name || user.email || 'S')[0].toUpperCase(),
-        avatar: profile.avatar_url || null,
+        avatar: profile.avatar_url || dicebear(user.id),
         dateLabel: now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' }),
         greeting: greeting(now.getHours()),
         streak: stats.streak ?? 0,
