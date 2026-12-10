@@ -76,7 +76,7 @@
 .heroStreaks { display: flex; }
 .crewStreaks { display: flex; flex-direction: column; gap: 4px; }
 .streakCard { position: relative; padding: 6px 14px; border-radius: 22px; background: var(--surface); }
-.streakFlame { position: absolute; z-index: 1; top: -30px; right: 10px; width: 58px; height: 62px; object-fit: contain; }
+.streakFlame { position: absolute; z-index: 0; top: -22px; right: 74px; width: 40px; height: 44px; object-fit: contain; pointer-events: none; }
 .streakRow { height: 44px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .streakRow:last-child { border-bottom: 0; }
 .streakRow .rank { width: 18px; color: var(--muted); font-size: 13px; }
