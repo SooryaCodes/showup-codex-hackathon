@@ -21,12 +21,13 @@ function roundedPhoto(ctx, image, x, y, width, height, radius) {
   ctx.restore();
 }
 
-function text(ctx, value, x, y, size, color, weight = 700, align = 'left') {
+function text(ctx, value, x, y, size, color, weight = 700, align = 'left', maxWidth) {
   ctx.fillStyle = color;
   ctx.font = `${weight} ${size}px "Inter Tight", Inter, sans-serif`;
   ctx.textAlign = align;
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(value, x, y);
+  if (maxWidth) ctx.fillText(value, x, y, maxWidth);
+  else ctx.fillText(value, x, y);
 }
 
 function scrim(ctx, x, y, width, height, color, opacity, direction = 'bottom') {
@@ -52,7 +53,7 @@ function drawStat(ctx, item, x, y, labelSize, valueSize, color, maxWidth) {
   ctx.rect(x, y - valueSize - labelSize, maxWidth, valueSize + labelSize + 12);
   ctx.clip();
   text(ctx, item.label, x, y - valueSize, labelSize, color, 500);
-  text(ctx, `${item.value}${suffix}`, x, y, valueSize, color, 700);
+  text(ctx, `${item.value}${suffix}`, x, y, valueSize, color, 700, 'left', maxWidth);
   ctx.restore();
 }
 
@@ -65,6 +66,8 @@ function drawCard(ctx, image, options) {
   const { layout, color, brightness, stats, selected } = options;
   const ink = color === 'auto' ? (brightness > 0.57 ? '#0A0A0A' : '#FFFFFF') : color === 'black' ? '#0A0A0A' : '#FFFFFF';
   const shown = activeStats(stats, selected);
+  const streakNumber = String(parseInt(valueFor('streak', stats)?.value, 10) || 1);
+  const dateLabel = (valueFor('date', stats)?.value || new Date().toLocaleDateString([], { day: 'numeric', month: 'short' })).toUpperCase();
   const pad = w * 0.055;
 
   if (layout === 'framed') {
@@ -75,8 +78,8 @@ function drawCard(ctx, image, options) {
     const pw = w - px * 2;
     const ph = h * 0.68;
     roundedPhoto(ctx, image, px, py, pw, ph, w * 0.025);
-    text(ctx, 'DAY 24', px + w * 0.01, py + ph + h * 0.085, w * 0.075, '#0A0A0A', 700);
-    text(ctx, '10 DEC · PUSH', w - px - w * 0.01, py + ph + h * 0.085, w * 0.031, '#6B6B6B', 600, 'right');
+    text(ctx, `DAY ${streakNumber}`, px + w * 0.01, py + ph + h * 0.085, w * 0.075, '#0A0A0A', 700);
+    text(ctx, `${dateLabel} · ${(valueFor('workout', stats)?.value || 'WORKOUT').toUpperCase()}`, w - px - w * 0.01, py + ph + h * 0.085, w * 0.031, '#6B6B6B', 600, 'right');
     shown.slice(0, 3).forEach((item, index) => {
       const x = px + index * (pw / 3);
       drawStat(ctx, item, x, h * 0.91, w * 0.028, w * 0.043, '#0A0A0A', pw / 3 - w * 0.025);
@@ -93,7 +96,7 @@ function drawCard(ctx, image, options) {
     ctx.fillRect(photoWidth - 2, 0, 2, h);
     const x = photoWidth + w * 0.055;
     text(ctx, 'DAY', x, h * 0.11, w * 0.035, '#6B6B6B', 600);
-    text(ctx, '24', x, h * 0.21, w * 0.115, '#0A0A0A', 800);
+    text(ctx, streakNumber, x, h * 0.21, w * 0.115, '#0A0A0A', 800);
     text(ctx, 'PUSH', x, h * 0.265, w * 0.033, '#0A0A0A', 700);
     shown.slice(0, 5).forEach((item, index) => {
       const y = h * (0.39 + index * Math.min(0.115, 0.5 / Math.max(1, shown.length)));
@@ -108,10 +111,10 @@ function drawCard(ctx, image, options) {
     ctx.fillStyle = '#5B3BFF';
     ctx.fillRect(0, 0, w, h);
     text(ctx, 'DAYS SHOWING UP', pad, h * 0.105, w * 0.036, '#FFFFFF', 700);
-    text(ctx, '23', pad, h * 0.28, w * 0.2, '#0A0A0A', 800);
+    text(ctx, streakNumber, pad, h * 0.28, w * 0.2, '#0A0A0A', 800);
     coverImage(ctx, image, 0, h * 0.33, w, h * 0.67);
     scrim(ctx, 0, h * 0.78, w, h * 0.22, '#FFFFFF', 0.58, 'bottom');
-    text(ctx, 'PUSH  ·  44 REPS VERIFIED', pad, h * 0.95, w * 0.036, ink, 700);
+    text(ctx, 'PUSH  ·  44 REPS VERIFIED', pad, h * 0.95, w * 0.036, ink, 700, 'left', w - pad * 2);
     return;
   }
 
@@ -120,9 +123,9 @@ function drawCard(ctx, image, options) {
     scrim(ctx, 0, 0, w, h * 0.4, '#FFFFFF', 0.74, 'top');
     text(ctx, 'SHOW', pad, h * 0.13, w * 0.15, ink, 800);
     text(ctx, 'UP.', pad, h * 0.265, w * 0.19, ink, 800);
-    text(ctx, 'DAY 24  ·  10 DEC', pad, h * 0.32, w * 0.036, ink, 600);
+    text(ctx, `DAY ${streakNumber}  ·  ${dateLabel}`, pad, h * 0.32, w * 0.036, ink, 600);
     scrim(ctx, 0, h * 0.78, w, h * 0.22, '#FFFFFF', 0.64, 'bottom');
-    text(ctx, shown[0] ? `${shown[0].value} ${shown[0].label.toLowerCase()}` : 'Push day, done', pad, h * 0.95, w * 0.04, ink, 700);
+    text(ctx, shown[0] ? `${shown[0].value} ${shown[0].label.toLowerCase()}` : 'Push day, done', pad, h * 0.95, w * 0.04, ink, 700, 'left', w - pad * 2);
     return;
   }
 
@@ -137,16 +140,16 @@ function drawCard(ctx, image, options) {
     ctx.beginPath();
     ctx.roundRect(tagX, tagY, tagWidth, h * 0.048, w * 0.018);
     ctx.fill();
-    text(ctx, `DAY 24 · ${tag.toUpperCase()}`, w - pad * 1.4, tagY + h * 0.033, w * 0.027, ink, 600, 'right');
+    text(ctx, `DAY ${streakNumber} · ${tag.toUpperCase()}`, w - pad * 1.4, tagY + h * 0.033, w * 0.027, ink, 600, 'right', tagWidth - w * 0.04);
     return;
   }
 
   if (layout === 'big') {
     scrim(ctx, 0, 0, w, h * 0.36, ink, brightness > 0.57 ? 0.52 : 0.68, 'top');
     scrim(ctx, 0, h * 0.76, w, h * 0.24, ink, brightness > 0.57 ? 0.52 : 0.74, 'bottom');
-    text(ctx, '23', pad, h * 0.195, w * 0.22, ink, 800);
+    text(ctx, streakNumber, pad, h * 0.195, w * 0.22, ink, 800);
     text(ctx, 'DAYS SHOWING UP', pad + w * 0.012, h * 0.235, w * 0.036, ink, 700);
-    text(ctx, shown.slice(0, 3).map((item) => item.value).join('  ·  '), pad, h * 0.94, w * 0.033, ink, 600);
+    text(ctx, shown.slice(0, 3).map((item) => item.value).join('  ·  '), pad, h * 0.94, w * 0.033, ink, 600, 'left', w - pad * 2);
     return;
   }
 
@@ -217,7 +220,7 @@ export async function downloadDayCard(options) {
   link.href = url;
   link.download = `showup-day-card-${options.size === 'story' ? 'story' : 'feed'}.png`;
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   return canvas;
 }
 
@@ -240,6 +243,6 @@ export async function shareDayCard(options) {
   link.href = url;
   link.download = `showup-day-card-${options.size}.png`;
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   return 'downloaded';
 }

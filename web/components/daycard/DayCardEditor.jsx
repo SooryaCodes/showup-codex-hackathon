@@ -3,13 +3,15 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Download, ImagePlus, Share2, Sparkles } from 'lucide-react';
-import { DAYCARD_CAPTIONS, DAYCARD_LAYOUTS, DAYCARD_STATS } from '../../lib/daycard/config';
+import { DAYCARD_LAYOUTS } from '../../lib/daycard/config';
+import { useDayCardData } from '../../lib/daycard/live';
 import { downloadDayCard, photoBrightness, shareDayCard } from '../../lib/daycard/canvas';
 import styles from './DayCardEditor.module.css';
 
 const INITIAL_FIELDS = ['workout', 'time', 'lift', 'reps', 'streak', 'crew'];
 
 export default function DayCardEditor() {
+  const { stats: DAYCARD_STATS, captions: DAYCARD_CAPTIONS, photo: latestPhoto, day: streakDay } = useDayCardData();
   const [photo, setPhoto] = useState('');
   const [layout, setLayout] = useState('stats');
   const [size, setSize] = useState('feed');
@@ -28,11 +30,13 @@ export default function DayCardEditor() {
       return;
     }
     try {
-      setPhoto(window.localStorage.getItem('showupDayCardPhoto') || '');
+      const stored = window.localStorage.getItem('showupDayCardPhoto') || window.sessionStorage.getItem('showupDayCardPhoto') || '';
+      if (stored) setPhoto(stored);
     } catch {
-      setPhoto('');
+      /* storage unavailable */
     }
   }, []);
+  useEffect(() => { if (latestPhoto) setPhoto((current) => current || latestPhoto); }, [latestPhoto]);
 
   useEffect(() => {
     let current = true;
@@ -40,7 +44,7 @@ export default function DayCardEditor() {
     return () => { current = false; };
   }, [photo, layout]);
 
-  const visibleStats = useMemo(() => selected.map((id) => DAYCARD_STATS.find((item) => item.id === id)).filter(Boolean), [selected]);
+  const visibleStats = useMemo(() => selected.map((id) => DAYCARD_STATS.find((item) => item.id === id)).filter(Boolean), [selected, DAYCARD_STATS]);
   const ink = textColor === 'auto' ? (brightness > 0.57 ? '#0A0A0A' : '#FFFFFF') : textColor === 'black' ? '#0A0A0A' : '#FFFFFF';
   const scrimColor = ink === '#FFFFFF' ? '0,0,0' : '255,255,255';
   const pro = DAYCARD_LAYOUTS.find((item) => item.id === layout)?.kind === 'Pro';
@@ -91,13 +95,13 @@ export default function DayCardEditor() {
   }
 
   const previewStyle = { aspectRatio: size === 'story' ? '9 / 16' : '4 / 5' };
-  const posterTop = layout === 'swiss' ? <div className={styles.swissHead}><span>DAYS SHOWING UP</span><strong>23</strong></div> : null;
+  const posterTop = layout === 'swiss' ? <div className={styles.swissHead}><span>DAYS SHOWING UP</span><strong>{streakDay}</strong></div> : null;
 
   return <main className={styles.studio}>
     <header className={styles.topBar}>
       <Link className={styles.backLink} href="/" aria-label="Back to Showup"><ArrowLeft size={18} /><span>Today</span></Link>
       <div className={styles.wordmark}>SHOWUP <span>DAY CARD</span></div>
-      <div className={styles.topActions}><span className={styles.saveStatus}><i />Saved on this device</span><button className={styles.shareTop} type="button" disabled={busy} onClick={() => exportCard('share')}><Share2 size={16} />Share</button></div>
+      <div className={styles.topActions}><span className={styles.saveStatus}><i />Photo stays on this device</span><button className={styles.shareTop} type="button" disabled={busy} onClick={() => exportCard('share')}><Share2 size={16} />Share</button></div>
     </header>
 
     <div className={styles.workspace}>
@@ -106,15 +110,15 @@ export default function DayCardEditor() {
           {[['feed', 'Feed'], ['story', 'Story']].map(([id, label]) => <button key={id} type="button" aria-pressed={size === id} onClick={() => setSize(id)}>{label}<small>{id === 'feed' ? '4:5' : '9:16'}</small></button>)}
         </div></div>
         <div className={styles.previewStage}>
-          <article className={`${styles.cardPreview} ${styles[`layout_${layout}`]}`} style={previewStyle} aria-label={`${DAYCARD_LAYOUTS.find((item) => item.id === layout)?.name} Day Card, ${size === 'feed' ? 'feed' : 'story'} size`}>
+          <article className={`${styles.cardPreview} ${size === 'story' ? styles.previewStory : styles.previewFeed} ${styles[`layout_${layout}`]}`} style={previewStyle} aria-label={`${DAYCARD_LAYOUTS.find((item) => item.id === layout)?.name} Day Card, ${size === 'feed' ? 'feed' : 'story'} size`}>
             {layout === 'framed' ? <div className={styles.framePhoto}>{photo && <img src={photo} alt="Your check-in photo, unchanged" />}{!photo && <PhotoPrompt onClick={() => inputRef.current?.click()} />}</div> : layout === 'split' ? <div className={styles.splitPhoto}>{photo && <img src={photo} alt="Your check-in photo, unchanged" />}{!photo && <PhotoPrompt onClick={() => inputRef.current?.click()} />}</div> : photo ? <img className={styles.cardPhoto} src={photo} alt="Your check-in photo, unchanged" /> : <PhotoPrompt onClick={() => inputRef.current?.click()} />}
             {layout === 'stats' && <div className={styles.statsOverlay} style={{ '--scrim-rgb': scrimColor, '--scrim-strength': brightness > 0.57 ? '.48' : '.8' }}>{visibleStats.map((item) => <PreviewStat key={item.id} item={item} ink={ink} />)}</div>}
-            {layout === 'big' && <><div className={styles.bigTopScrim} style={{ '--scrim-rgb': scrimColor, '--scrim-strength': brightness > 0.57 ? '.5' : '.68' }} /><div className={styles.bigBottomScrim} style={{ '--scrim-rgb': scrimColor, '--scrim-strength': brightness > 0.57 ? '.5' : '.74' }} /><div className={styles.bigNumber} style={{ color: ink }}><strong>23</strong><span>days showing up</span></div><div className={styles.bigLine} style={{ color: ink }}>{visibleStats.slice(0, 3).map((item) => item.value).join(' · ')}</div></>}
-            {layout === 'framed' && <div className={styles.framedDetails}><div className={styles.frameDay}><strong>Day 24</strong><span>10 Dec · Push</span></div><div className={styles.framedStats}>{visibleStats.slice(0, 3).map((item) => <PreviewStat key={item.id} item={item} ink="#0A0A0A" />)}</div></div>}
-            {layout === 'minimal' && <span className={styles.minimalTag} style={{ color: ink, background: ink === '#FFFFFF' ? 'rgba(10,10,10,.72)' : 'rgba(255,255,255,.84)' }}>DAY 24 · {DAYCARD_STATS.find((item) => item.id === 'workout')?.value.toUpperCase()}</span>}
-            {layout === 'swiss' && <><div className={styles.posterImage}>{photo && <img src={photo} alt="Your check-in photo, unchanged" />}{!photo && <PhotoPrompt onClick={() => inputRef.current?.click()} />}</div><div className={styles.posterSwissFooter}>PUSH <span>·</span> 44 REPS VERIFIED</div></>}
+            {layout === 'big' && <><div className={styles.bigTopScrim} style={{ '--scrim-rgb': scrimColor, '--scrim-strength': brightness > 0.57 ? '.5' : '.68' }} /><div className={styles.bigBottomScrim} style={{ '--scrim-rgb': scrimColor, '--scrim-strength': brightness > 0.57 ? '.5' : '.74' }} /><div className={styles.bigNumber} style={{ color: ink }}><strong>{streakDay}</strong><span>days showing up</span></div><div className={styles.bigLine} style={{ color: ink }}>{visibleStats.slice(0, 3).map((item) => item.value).join(' · ')}</div></>}
+            {layout === 'framed' && <div className={styles.framedDetails}><div className={styles.frameDay}><strong>Day {streakDay}</strong><span>{DAYCARD_STATS.find((i) => i.id === 'date')?.value} · {DAYCARD_STATS.find((i) => i.id === 'workout')?.value}</span></div><div className={styles.framedStats}>{visibleStats.slice(0, 3).map((item) => <PreviewStat key={item.id} item={item} ink="#0A0A0A" />)}</div></div>}
+            {layout === 'minimal' && <span className={styles.minimalTag} style={{ color: ink, background: ink === '#FFFFFF' ? 'rgba(10,10,10,.72)' : 'rgba(255,255,255,.84)' }}>DAY {streakDay} · {DAYCARD_STATS.find((item) => item.id === 'workout')?.value.toUpperCase()}</span>}
+            {layout === 'swiss' && <><div className={styles.posterImage}>{photo && <img src={photo} alt="Your check-in photo, unchanged" />}{!photo && <PhotoPrompt onClick={() => inputRef.current?.click()} />}</div><div className={styles.posterSwissFooter}>{(DAYCARD_STATS.find((i) => i.id === 'workout')?.value || 'WORKOUT').toUpperCase()} <span>·</span> {DAYCARD_STATS.find((i) => i.id === 'reps')?.value} REPS VERIFIED</div></>}
             {layout === 'swiss' && posterTop}
-            {layout === 'type' && <><div className={styles.typeScrim} style={{ '--scrim-rgb': scrimColor }} /><div className={styles.typeHead} style={{ color: ink }}><strong>SHOW<br />UP.</strong><span>DAY 24 · 10 DEC</span></div><div className={styles.typeFoot} style={{ color: ink }}>{visibleStats[0]?.value || 'Push day, done'}</div></>}
+            {layout === 'type' && <><div className={styles.typeScrim} style={{ '--scrim-rgb': scrimColor }} /><div className={styles.typeHead} style={{ color: ink }}><strong>SHOW<br />UP.</strong><span>DAY {streakDay} · {(DAYCARD_STATS.find((i) => i.id === 'date')?.value || '').toUpperCase()}</span></div><div className={styles.typeFoot} style={{ color: ink }}>{visibleStats[0]?.value || 'Push day, done'}</div></>}
             {layout === 'split' && <div className={styles.splitDetails}><span>DAY</span><strong>24</strong><b>PUSH</b><div>{visibleStats.slice(0, 5).map((item) => <PreviewStat key={item.id} item={item} ink="#0A0A0A" />)}</div></div>}
             {pro && <span className={styles.previewPro}>PRO</span>}
           </article>
