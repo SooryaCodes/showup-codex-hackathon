@@ -48,6 +48,7 @@ struct RoyaleFlowView: View {
     @State private var historyFilter = "All"
     @State private var toastMessage = ""
     @State private var signedInEmail: String?
+    @StateObject private var cameraModel = ShowupCameraModel()
 
     var body: some View {
         ZStack {
@@ -56,7 +57,7 @@ struct RoyaleFlowView: View {
             Group {
                 if let externalRoute {
                     if onboardingRoutes.contains(externalRoute) {
-                        OnboardingCheckinScreenView(screen: externalRoute, navigate: navigateRoute, toast: showToast, onAuth: handleAuth, onSaveSetup: saveSetupPreferences)
+                        OnboardingCheckinScreenView(screen: externalRoute, navigate: navigateRoute, toast: showToast, onAuth: handleAuth, onSaveSetup: saveSetupPreferences, cameraModel: cameraModel)
                     } else if foodProgressRoutes.contains(externalRoute) {
                         FoodProgressView(screen: externalRoute, navigate: navigateRoute, toast: showToast)
                     } else {

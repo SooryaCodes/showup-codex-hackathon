@@ -29,6 +29,10 @@
 	<string>$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)</string>
 	<key>SHOWUP_WEB_BASE_URL</key>
 	<string>$(SHOWUP_WEB_BASE_URL)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Showup uses your location only when you ask, to show activities near you and pin ones you host.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Showup uses the camera to capture progress photos and count workout reps on your device.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

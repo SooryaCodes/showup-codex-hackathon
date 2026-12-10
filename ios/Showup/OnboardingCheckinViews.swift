@@ -1,4 +1,260 @@
+import AVFoundation
 import SwiftUI
+import UIKit
+import Vision
+
+enum ShowupExercise: String, CaseIterable, Identifiable {
+    case squat
+    case pushUp
+
+    var id: String { rawValue }
+    var title: String { self == .squat ? "Squats" : "Push-ups" }
+    var jointLabel: String { self == .squat ? "Knee angle" : "Elbow angle" }
+    var downThreshold: CGFloat { self == .squat ? 100 : 90 }
+    var upThreshold: CGFloat { self == .squat ? 160 : 155 }
+}
+
+/// Captures a real front-camera photo and counts complete reps from on-device body poses.
+final class ShowupCameraModel: NSObject, ObservableObject, @unchecked Sendable {
+    @Published private(set) var repCount = 0
+    @Published private(set) var cameraMessage = "Starting camera…"
+    @Published private(set) var cameraReady = false
+    @Published private(set) var bodyVisible = false
+    @Published private(set) var currentAngle: Int?
+    @Published private(set) var phaseDescription = "Move into frame"
+    @Published private(set) var capturedPhotoData: Data?
+    @Published private(set) var isCapturing = false
+    @Published private(set) var lastRepPace: String?
+    @Published private(set) var frontCamera = true
+    @Published var exercise: ShowupExercise = .squat {
+        didSet { resetSet() }
+    }
+
+    let session = AVCaptureSession()
+
+    private let sessionQueue = DispatchQueue(label: "fit.showup.camera.session")
+    private let videoQueue = DispatchQueue(label: "fit.showup.camera.vision")
+    private let videoOutput = AVCaptureVideoDataOutput()
+    private let photoOutput = AVCapturePhotoOutput()
+    private var configured = false
+    private var activePosition: AVCaptureDevice.Position = .front
+    private var isInDownPhase = false
+    private var lastCountTime: CFTimeInterval = 0
+    private var previousCountTime: CFTimeInterval?
+    private var captureCompletion: ((Bool) -> Void)?
+
+    func start() {
+        Task { @MainActor [weak self] in await self?.authorizeAndStart() }
+    }
+
+    func stop() {
+        cameraReady = false
+        bodyVisible = false
+        cameraMessage = "Starting camera…"
+        sessionQueue.async { [weak self] in
+            guard let self, self.session.isRunning else { return }
+            self.session.stopRunning()
+        }
+    }
+
+    func resetSet() {
+        repCount = 0
+        isInDownPhase = false
+        lastCountTime = 0
+        previousCountTime = nil
+        currentAngle = nil
+        phaseDescription = "Move into frame"
+    }
+
+    func capturePhoto(completion: @escaping (Bool) -> Void) {
+        guard cameraReady, !isCapturing else { completion(false); return }
+        isCapturing = true
+        captureCompletion = completion
+        let settings = AVCapturePhotoSettings()
+        if let connection = photoOutput.connection(with: .video) {
+            if connection.isVideoRotationAngleSupported(90) { connection.videoRotationAngle = 90 }
+            if connection.isVideoMirroringSupported { connection.isVideoMirrored = frontCamera }
+        }
+        photoOutput.capturePhoto(with: settings, delegate: self)
+    }
+
+    func flipCamera() {
+        sessionQueue.async { [weak self] in
+            guard let self, self.configured else { return }
+            let nextPosition: AVCaptureDevice.Position = self.activePosition == .front ? .back : .front
+            guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: nextPosition),
+                  let newInput = try? AVCaptureDeviceInput(device: device) else { return }
+
+            self.session.beginConfiguration()
+            if let current = self.session.inputs.compactMap({ $0 as? AVCaptureDeviceInput }).first {
+                self.session.removeInput(current)
+            }
+            if self.session.canAddInput(newInput) {
+                self.session.addInput(newInput)
+                self.activePosition = nextPosition
+                Task { @MainActor in self.frontCamera = nextPosition == .front }
+            }
+            self.session.commitConfiguration()
+        }
+    }
+
+    private func authorizeAndStart() async {
+        let status = AVCaptureDevice.authorizationStatus(for: .video)
+        let granted: Bool
+        if status == .authorized {
+            granted = true
+        } else if status == .notDetermined {
+            granted = await AVCaptureDevice.requestAccess(for: .video)
+        } else {
+            granted = false
+        }
+
+        guard granted else {
+            cameraMessage = status == .denied || status == .restricted
+                ? "Allow camera access in Settings to take a check-in photo and count reps."
+                : "Camera access is unavailable."
+            return
+        }
+
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            if !self.configured {
+                guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
+                      let input = try? AVCaptureDeviceInput(device: camera) else {
+                    Task { @MainActor in self.cameraMessage = "A camera is not available on this device." }
+                    return
+                }
+
+                self.session.beginConfiguration()
+                self.session.sessionPreset = .photo
+                if self.session.canAddInput(input) { self.session.addInput(input) }
+                self.videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+                self.videoOutput.alwaysDiscardsLateVideoFrames = true
+                if self.session.canAddOutput(self.videoOutput) { self.session.addOutput(self.videoOutput) }
+                if self.session.canAddOutput(self.photoOutput) { self.session.addOutput(self.photoOutput) }
+                if let connection = self.videoOutput.connection(with: .video), connection.isVideoRotationAngleSupported(90) {
+                    connection.videoRotationAngle = 90
+                }
+                self.session.commitConfiguration()
+                self.videoOutput.setSampleBufferDelegate(self, queue: self.videoQueue)
+                self.configured = true
+            }
+            if !self.session.isRunning { self.session.startRunning() }
+            Task { @MainActor in
+                self.cameraReady = true
+                self.cameraMessage = "Camera ready · step back so your full body is visible"
+            }
+        }
+    }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        let request = VNDetectHumanBodyPoseRequest()
+        let orientation: CGImagePropertyOrientation = .up
+        do {
+            try VNImageRequestHandler(cmSampleBuffer: sampleBuffer, orientation: orientation).perform([request])
+            guard let observation = request.results?.first else {
+                Task { @MainActor in self.bodyVisible = false; self.currentAngle = nil; self.phaseDescription = "Move into frame" }
+                return
+            }
+
+            let pose = try observation.recognizedPoints(.all)
+            let selectedExercise = DispatchQueue.main.sync { self.exercise }
+            guard let angle = Self.measureAngle(pose, exercise: selectedExercise) else {
+                Task { @MainActor in self.bodyVisible = false; self.currentAngle = nil; self.phaseDescription = "Turn sideways and show your full body" }
+                return
+            }
+            let frameTime = CACurrentMediaTime()
+            Task { @MainActor in self.accept(angle: angle, at: frameTime) }
+        } catch {
+            Task { @MainActor in self.bodyVisible = false; self.currentAngle = nil; self.phaseDescription = "Move into frame" }
+        }
+    }
+
+    private func accept(angle: CGFloat, at time: CFTimeInterval) {
+        bodyVisible = true
+        currentAngle = Int(angle.rounded())
+        if angle < exercise.downThreshold {
+            isInDownPhase = true
+            phaseDescription = "Down · good depth"
+        } else if angle > exercise.upThreshold {
+            if isInDownPhase {
+                isInDownPhase = false
+                if time - lastCountTime >= 0.4 {
+                    repCount += 1
+                    if let previousCountTime { lastRepPace = String(format: "%.1f s per rep", time - previousCountTime) }
+                    previousCountTime = time
+                    lastCountTime = time
+                    phaseDescription = "Up · rep \(repCount) counted"
+                }
+            } else if repCount == 0 {
+                phaseDescription = "Up · lower with control"
+            }
+        }
+    }
+
+    private static func measureAngle(_ points: [VNHumanBodyPoseObservation.JointName: VNRecognizedPoint], exercise: ShowupExercise) -> CGFloat? {
+        let candidates: [(VNHumanBodyPoseObservation.JointName, VNHumanBodyPoseObservation.JointName, VNHumanBodyPoseObservation.JointName)]
+        switch exercise {
+        case .squat:
+            candidates = [(.leftHip, .leftKnee, .leftAnkle), (.rightHip, .rightKnee, .rightAnkle)]
+        case .pushUp:
+            candidates = [(.leftShoulder, .leftElbow, .leftWrist), (.rightShoulder, .rightElbow, .rightWrist)]
+        }
+        let angles: [CGFloat] = candidates.compactMap { firstName, centerName, lastName in
+            guard let first = points[firstName], let center = points[centerName], let last = points[lastName],
+                  first.confidence > 0.35, center.confidence > 0.35, last.confidence > 0.35 else { return nil }
+            let a = CGPoint(x: first.location.x - center.location.x, y: first.location.y - center.location.y)
+            let b = CGPoint(x: last.location.x - center.location.x, y: last.location.y - center.location.y)
+            let denominator = hypot(a.x, a.y) * hypot(b.x, b.y)
+            guard denominator > 0 else { return nil }
+            let cosine = max(-1, min(1, (a.x * b.x + a.y * b.y) / denominator))
+            return acos(cosine) * 180 / .pi
+        }
+        return angles.max()
+    }
+}
+
+extension ShowupCameraModel: AVCaptureVideoDataOutputSampleBufferDelegate, AVCapturePhotoCaptureDelegate {
+    func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
+        let data = error == nil ? photo.fileDataRepresentation() : nil
+        Task { @MainActor in
+            if let data { self.capturedPhotoData = data }
+            self.isCapturing = false
+            self.captureCompletion?(data != nil)
+            self.captureCompletion = nil
+        }
+    }
+}
+
+private struct ShowupCameraPreview: UIViewRepresentable {
+    let session: AVCaptureSession
+    let isMirrored: Bool
+
+    func makeUIView(context: Context) -> CameraPreviewView {
+        let view = CameraPreviewView()
+        view.previewLayer.session = session
+        view.previewLayer.videoGravity = .resizeAspectFill
+        updateMirroring(view.previewLayer.connection)
+        return view
+    }
+
+    func updateUIView(_ view: CameraPreviewView, context: Context) {
+        if view.previewLayer.session !== session { view.previewLayer.session = session }
+        updateMirroring(view.previewLayer.connection)
+    }
+
+    private func updateMirroring(_ connection: AVCaptureConnection?) {
+        guard let connection else { return }
+        connection.automaticallyAdjustsVideoMirroring = false
+        if connection.isVideoMirroringSupported { connection.isVideoMirrored = isMirrored }
+        if connection.isVideoRotationAngleSupported(90) { connection.videoRotationAngle = 90 }
+    }
+}
+
+private final class CameraPreviewView: UIView {
+    override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+    var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+}
 
 /// Route factory for the onboarding and daily check-in screens.
 /// The containing app owns the route value and passes navigation through `navigate`.
@@ -8,16 +264,14 @@ struct OnboardingCheckinScreenView: View {
     let toast: (String) -> Void
     let onAuth: (([String: String]) -> Void)?
     let onSaveSetup: (([String: String]) async throws -> Void)?
+    @ObservedObject var cameraModel: ShowupCameraModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var goal = "Cut"
     @State private var plan = ["Push", "Pull", "Legs", "MMA", "MMA", "Run", "MMA"]
     @State private var protein = 130
     @State private var inviteCode = "GYMBROS-24"
-    @State private var reps = 7
     @State private var cardStyle = "Poster"
-    @State private var cameraStyle = "Poster"
-    @State private var cameraSide = "1×"
     @State private var timerOn = true
     @State private var notice: String?
     @State private var authOpen = false
@@ -30,6 +284,7 @@ struct OnboardingCheckinScreenView: View {
     @State private var checkInMood = 4
     @State private var checkInEnergy = 4
     @State private var checkInNote = "Push day · 10 reps verified"
+    @State private var checkInWeightKg = ""
     @State private var checkInSaving = false
     @State private var checkInError = ""
     @State private var isSavingSetup = false
@@ -41,13 +296,15 @@ struct OnboardingCheckinScreenView: View {
         navigate: @escaping (String) -> Void,
         toast: @escaping (String) -> Void = { _ in },
         onAuth: (([String: String]) -> Void)? = nil,
-        onSaveSetup: (([String: String]) async throws -> Void)? = nil
+        onSaveSetup: (([String: String]) async throws -> Void)? = nil,
+        cameraModel: ShowupCameraModel
     ) {
         self.screen = screen
         self.navigate = navigate
         self.toast = toast
         self.onAuth = onAuth
         self.onSaveSetup = onSaveSetup
+        self.cameraModel = cameraModel
     }
 
     var body: some View {
@@ -217,6 +474,10 @@ struct OnboardingCheckinScreenView: View {
 
     private func saveCheckInAndPost() {
         guard !checkInSaving else { return }
+        guard let photoData = cameraModel.capturedPhotoData else {
+            checkInError = "Take a check-in photo before saving."
+            return
+        }
         checkInSaving = true
         checkInError = ""
         Task {
@@ -224,7 +485,10 @@ struct OnboardingCheckinScreenView: View {
                 let synced = try await ShowupDataService.upsertWorkoutCheckIn(
                     mood: checkInMood,
                     energy: checkInEnergy,
-                    note: checkInNote
+                    note: checkInNote,
+                    caption: checkInNote,
+                    weightKg: Double(checkInWeightKg.trimmingCharacters(in: .whitespacesAndNewlines)),
+                    photoData: photoData
                 )
                 await MainActor.run {
                     checkInSaving = false
@@ -263,9 +527,28 @@ struct OnboardingCheckinScreenView: View {
                             .tag(5)
                     }
                 }
-                Section("A note for today") {
+                Section("Caption") {
                     TextField("How did the session feel?", text: $checkInNote, axis: .vertical)
                         .lineLimit(2...4)
+                }
+                Section("Progress photo") {
+                    if let data = cameraModel.capturedPhotoData, let image = UIImage(data: data) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(height: 150)
+                            .frame(maxWidth: .infinity)
+                            .clipped()
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                        Text("Captured on this device · not edited")
+                            .font(.footnote)
+                            .foregroundStyle(ShowupStyle.muted)
+                    } else {
+                        Label("Take a camera photo before saving", systemImage: "camera.fill")
+                            .foregroundStyle(ShowupStyle.muted)
+                    }
+                    TextField("Weight in kg (optional)", text: $checkInWeightKg)
+                        .keyboardType(.decimalPad)
                 }
                 if !checkInError.isEmpty {
                     Section { Text(checkInError).foregroundStyle(.red) }
@@ -280,7 +563,7 @@ struct OnboardingCheckinScreenView: View {
                             Spacer()
                         }
                     }
-                    .disabled(checkInSaving)
+                    .disabled(checkInSaving || cameraModel.capturedPhotoData == nil)
                 }
             }
             .navigationTitle("Daily check-in")
@@ -525,43 +808,100 @@ struct OnboardingCheckinScreenView: View {
 
     private var camera: some View {
         VStack(spacing: 14) {
-            FlowHeader(title: "Day 24 check-in", detail: "Push day · 6:42 PM", back: "Main", dark: true, navigate: navigate, trailing: { FlowIconButton("Flip camera", symbol: "arrow.triangle.2.circlepath", dark: true) { cameraSide = cameraSide == "1×" ? "0.5×" : "1×" } })
+            FlowHeader(title: "Day 24 check-in", detail: "Push day · 6:42 PM", back: "Main", dark: true, navigate: navigate, trailing: { FlowIconButton("Flip camera", symbol: "arrow.triangle.2.circlepath", dark: true) { cameraModel.flipCamera() } })
             ZStack(alignment: .topLeading) {
-                (cameraStyle == "Sprint" ? Color(hex: 0x5B3BFF) : cameraStyle == "Night" ? ShowupStyle.dark : cameraStyle == "Clean" ? ShowupStyle.surface : Color(hex: 0xD36BFF))
-                if cameraStyle == "Poster" { Image("bg_pink").resizable().scaledToFill().opacity(0.65) }
-                if cameraStyle == "Sprint" { Image("bg_violet").resizable().scaledToFill().opacity(0.72) }
-                Image("athlete_cutout").resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                RoundedRectangle(cornerRadius: 140).stroke(style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])).foregroundStyle(.black.opacity(0.35)).padding(.horizontal, 50).padding(.top, 40).padding(.bottom, 24)
-                HStack(spacing: 6) { Circle().fill(ShowupStyle.violet).frame(width: 8, height: 8); Text("Body in frame") }.font(ShowupType.body(11, weight: .semibold)).padding(.horizontal, 12).frame(height: 30).background(.black.opacity(0.82), in: Capsule()).padding(14)
-                Text("0.5×   \(cameraSide)").font(ShowupType.body(11, weight: .semibold)).padding(.horizontal, 12).frame(height: 30).background(.black.opacity(0.82), in: Capsule()).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(14)
-                HStack(alignment: .top, spacing: 8) { Image(systemName: "checkmark.shield"); Text("Your photo is never edited. Only the background behind you changes.") }.font(ShowupType.body(11)).padding(11).background(.black.opacity(0.82), in: RoundedRectangle(cornerRadius: 16)).frame(maxHeight: .infinity, alignment: .bottom).padding(14)
+                ShowupCameraPreview(session: cameraModel.session, isMirrored: cameraModel.frontCamera)
+                RoundedRectangle(cornerRadius: 140).stroke(style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])).foregroundStyle(.white.opacity(cameraModel.cameraReady ? 0.7 : 0.2)).padding(.horizontal, 50).padding(.top, 44).padding(.bottom, 24)
+                if !cameraModel.cameraReady {
+                    VStack(spacing: 10) {
+                        Image(systemName: "camera.fill").font(.system(size: 28, weight: .medium))
+                        Text(cameraModel.cameraMessage).font(ShowupType.body(13, weight: .medium)).multilineTextAlignment(.center).frame(maxWidth: 240)
+                    }
+                    .padding(18)
+                    .background(.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 20))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                HStack(spacing: 6) { Circle().fill(cameraModel.cameraReady ? ShowupStyle.violet : Color.orange).frame(width: 8, height: 8); Text(cameraModel.cameraReady ? "Camera ready" : "Camera unavailable") }.font(ShowupType.body(11, weight: .semibold)).padding(.horizontal, 12).frame(height: 30).background(.black.opacity(0.82), in: Capsule()).padding(14)
+                Text(cameraModel.frontCamera ? "Front camera" : "Back camera").font(ShowupType.body(11, weight: .semibold)).padding(.horizontal, 12).frame(height: 30).background(.black.opacity(0.82), in: Capsule()).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(14)
+                HStack(alignment: .top, spacing: 8) { Image(systemName: "checkmark.shield"); Text("Your photo stays untouched. Rep counting runs on this device.") }.font(ShowupType.body(11)).padding(11).background(.black.opacity(0.82), in: RoundedRectangle(cornerRadius: 16)).frame(maxHeight: .infinity, alignment: .bottom).padding(14)
             }
-            .frame(height: 430).clipShape(RoundedRectangle(cornerRadius: 32)).accessibilityLabel("Example check-in camera preview")
-            HStack(spacing: 8) { ForEach(["Poster", "Sprint", "Clean", "Night"], id: \.self) { item in FlowChip(item, selected: cameraStyle == item, dark: true) { cameraStyle = item } } }.frame(maxWidth: .infinity)
-            HStack { Image("flex").resizable().scaledToFill().frame(width: 52, height: 52).clipShape(RoundedRectangle(cornerRadius: 16)); Spacer(); Button { showNotice("Camera preview is a demo. Tap a counted rep on the next screen."); navigate("RepVerify") } label: { Circle().stroke(.white, lineWidth: 4).frame(width: 82, height: 82).overlay(Circle().fill(.white).frame(width: 64, height: 64)) }.accessibilityLabel("Take photo"); Spacer(); FlowIconButton(timerOn ? "Turn timer off" : "Turn timer on", symbol: "timer", dark: true) { timerOn.toggle() } }
+            .frame(minHeight: 430, maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: 32)).accessibilityLabel("Live front camera preview")
+            HStack(spacing: 8) { ForEach(["Poster", "Sprint", "Clean", "Night"], id: \.self) { item in FlowChip(item, selected: cardStyle == item, dark: true) { cardStyle = item } } }.frame(maxWidth: .infinity).accessibilityLabel("Day Card style")
+            HStack {
+                Group {
+                    if let data = cameraModel.capturedPhotoData, let image = UIImage(data: data) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        Image("flex").resizable().scaledToFill()
+                    }
+                }.frame(width: 52, height: 52).clipShape(RoundedRectangle(cornerRadius: 16)).overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.2)))
+                Spacer()
+                Button {
+                    guard cameraModel.cameraReady, !cameraModel.isCapturing else { return }
+                    if timerOn {
+                        Task {
+                            try? await Task.sleep(for: .seconds(3))
+                            cameraModel.capturePhoto { success in
+                                if success { navigate("RepVerify") }
+                                else { showNotice("The photo could not be captured. Try again.") }
+                            }
+                        }
+                    } else {
+                        cameraModel.capturePhoto { success in
+                            if success { navigate("RepVerify") }
+                            else { showNotice("The photo could not be captured. Try again.") }
+                        }
+                    }
+                } label: { Circle().stroke(.white, lineWidth: 4).frame(width: 82, height: 82).overlay(Circle().fill(.white).frame(width: 64, height: 64)) }
+                    .disabled(!cameraModel.cameraReady || cameraModel.isCapturing)
+                    .opacity(cameraModel.cameraReady ? 1 : 0.4)
+                    .accessibilityLabel("Take check-in photo")
+                Spacer()
+                FlowIconButton(timerOn ? "Turn timer off" : "Turn timer on", symbol: "timer", dark: true) { timerOn.toggle() }
+            }
                 .padding(.horizontal, 22)
-            Text("Mirror selfie or front camera · \(timerOn ? "3 s timer" : "timer off")").font(ShowupType.body(11)).foregroundStyle(Color(hex: 0xA9A3B5)).frame(maxWidth: .infinity)
-        }.padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 12).foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).background(ShowupStyle.ink)
+            Text("Front camera · \(timerOn ? "3 s timer" : "timer off")").font(ShowupType.body(11)).foregroundStyle(Color(hex: 0xA9A3B5)).frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 12).foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).background(ShowupStyle.ink)
+        .onAppear { cameraModel.start() }
+        .onDisappear { cameraModel.stop() }
     }
 
     private var repVerify: some View {
-        VStack(spacing: 14) {
-            FlowHeader(title: "Earn your check-in", detail: "10 squats to unlock Day 24", back: "Camera", dark: true, navigate: navigate)
-            Button { withAnimation(.spring(response: 0.3, dampingFraction: 0.72)) { reps = reps >= 10 ? 7 : reps + 1 } } label: {
-                ZStack(alignment: .topLeading) {
-                    Color(hex: 0x1A1A1A)
-                    Image("athlete_cutout").resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    PoseFigureView().padding(.horizontal, 30).padding(.vertical, 8)
-                    HStack(spacing: 6) { Circle().fill(ShowupStyle.violet).frame(width: 8, height: 8); Text(reps >= 10 ? "Set complete" : reps.isMultiple(of: 2) ? "Down · go lower" : "Up · rep \(reps) counted") }.font(ShowupType.body(10, weight: .semibold)).padding(.horizontal, 12).frame(height: 30).background(.black.opacity(0.82), in: Capsule()).padding(14)
-                    ZStack { Circle().stroke(Color(hex: 0x2E2E2E), lineWidth: 6); Circle().trim(from: 0, to: CGFloat(reps) / 10).stroke(ShowupStyle.violet, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90)); VStack(spacing: 1) { Text("\(reps)").font(ShowupType.title(28)); Text("of 10").font(ShowupType.body(10)).foregroundStyle(Color(hex: 0xA9A3B5)) } }.frame(width: 82, height: 82).padding(11).background(.black.opacity(0.86), in: RoundedRectangle(cornerRadius: 22)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(14)
+        VStack(spacing: 11) {
+            FlowHeader(title: "Earn your check-in", detail: "10 \(cameraModel.exercise.title.lowercased()) to unlock Day 24", back: "Camera", dark: true, navigate: navigate)
+            HStack(spacing: 8) {
+                ForEach(ShowupExercise.allCases) { exercise in
+                    FlowChip(exercise.title, selected: cameraModel.exercise == exercise, dark: true) { cameraModel.exercise = exercise }
                 }
-            }.buttonStyle(.plain).frame(height: 420).clipShape(RoundedRectangle(cornerRadius: 32)).accessibilityLabel("Camera view, tap to add a demo rep. \(reps) of 10 reps")
-            HStack(spacing: 8) { repMetric("Depth", value: "Hips below knees"); repMetric("Pace", value: "2.1 s per rep") }
+                Spacer(minLength: 0)
+                Button("Reset") { cameraModel.resetSet() }.font(ShowupType.body(12, weight: .medium)).foregroundStyle(Color(hex: 0xA9A3B5))
+            }
+            ZStack(alignment: .topLeading) {
+                ShowupCameraPreview(session: cameraModel.session, isMirrored: cameraModel.frontCamera)
+                RoundedRectangle(cornerRadius: 140).stroke(style: StrokeStyle(lineWidth: 1.5, dash: [5, 5])).foregroundStyle(.white.opacity(cameraModel.bodyVisible ? 0.85 : 0.35)).padding(.horizontal, 48).padding(.top, 42).padding(.bottom, 20)
+                HStack(spacing: 6) { Circle().fill(cameraModel.bodyVisible ? ShowupStyle.violet : Color.orange).frame(width: 8, height: 8); Text(cameraModel.phaseDescription) }.font(ShowupType.body(10, weight: .semibold)).lineLimit(1).padding(.horizontal, 12).frame(height: 30).background(.black.opacity(0.82), in: Capsule()).padding(14)
+                ZStack {
+                    Circle().stroke(Color(hex: 0x2E2E2E), lineWidth: 6)
+                    Circle().trim(from: 0, to: min(CGFloat(cameraModel.repCount) / 10, 1)).stroke(ShowupStyle.violet, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
+                    VStack(spacing: 1) { Text("\(cameraModel.repCount)").font(ShowupType.title(28)); Text("of 10").font(ShowupType.body(10)).foregroundStyle(Color(hex: 0xA9A3B5)) }
+                }.frame(width: 82, height: 82).padding(11).background(.black.opacity(0.86), in: RoundedRectangle(cornerRadius: 22)).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(14)
+                if !cameraModel.cameraReady {
+                    VStack(spacing: 8) {
+                        Image(systemName: "camera.fill").font(.system(size: 26))
+                        Text(cameraModel.cameraMessage).font(ShowupType.body(12, weight: .medium)).multilineTextAlignment(.center).frame(maxWidth: 235)
+                    }.padding(16).background(.black.opacity(0.84), in: RoundedRectangle(cornerRadius: 18)).frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }.frame(height: 390).background(Color(hex: 0x1A1A1A)).clipShape(RoundedRectangle(cornerRadius: 32)).accessibilityLabel("Live camera view, \(cameraModel.repCount) camera-counted reps")
+            HStack(spacing: 8) { repMetric(cameraModel.exercise.jointLabel, value: cameraModel.currentAngle.map { "\($0)°" } ?? "—"); repMetric("Pace", value: cameraModel.lastRepPace ?? "—") }
             HStack(alignment: .top, spacing: 8) { Image(systemName: "checkmark.shield"); Text("Your crew only sees reps the camera counted. Half reps don't count.") }.font(ShowupType.body(11)).foregroundStyle(Color(hex: 0xA9A3B5)).frame(maxWidth: .infinity, alignment: .leading)
             Spacer(minLength: 0)
-            if reps >= 10 { FlowButton("Make my Day Card", light: true) { navigate("DayCard") } }
-            else { Text("\(10 - reps) more to unlock your Day Card").font(ShowupType.body(13, weight: .medium)).foregroundStyle(Color(hex: 0xA9A3B5)).frame(maxWidth: .infinity).frame(height: 54).overlay(Capsule().stroke(Color(hex: 0x333333))) }
-        }.padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 12).foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).background(ShowupStyle.ink)
+            if cameraModel.repCount >= 10 { FlowButton("Make my Day Card", light: true) { navigate("DayCard") } }
+            else { Text("\(max(10 - cameraModel.repCount, 0)) more to unlock your Day Card").font(ShowupType.body(13, weight: .medium)).foregroundStyle(Color(hex: 0xA9A3B5)).frame(maxWidth: .infinity).frame(height: 54).overlay(Capsule().stroke(Color(hex: 0x333333))) }
+        }
+        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 12).foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).background(ShowupStyle.ink)
+        .onAppear { cameraModel.start() }
+        .onDisappear { cameraModel.stop() }
     }
 
     private func repMetric(_ title: String, value: String) -> some View {

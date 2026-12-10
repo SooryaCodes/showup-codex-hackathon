@@ -210,12 +210,20 @@ enum ShowupDataService {
     /// Returns false when there is no signed-in Supabase session, allowing the demo
     /// screens to continue without writing sample data to the database.
     @discardableResult
-    static func upsertWorkoutCheckIn(mood: Int, energy: Int, note: String) async throws -> Bool {
+    static func upsertWorkoutCheckIn(
+        mood: Int,
+        energy: Int,
+        note: String,
+        caption: String,
+        weightKg: Double?,
+        photoData: Data
+    ) async throws -> Bool {
         let client = try ShowupSupabaseService.client()
-        guard try await optionalAuthenticatedUserID(client) != nil else { return false }
+        guard let userID = try await optionalAuthenticatedUserID(client) else { return false }
 
+        let checkInDate = localDateString(from: Date())
         let params = WorkoutCheckInParams(
-            checkInDate: localDateString(from: Date()),
+            checkInDate: checkInDate,
             checkInType: "workout",
             mood: Int16(min(max(mood, 1), 5)),
             energy: Int16(min(max(energy, 1), 5)),
@@ -224,7 +232,41 @@ enum ShowupDataService {
 
         // Use the authenticated-only database RPC: its conflict update does not
         // need to mutate user_id, which is intentionally immutable to clients.
-        try await client.rpc("upsert_daily_checkin", params: params).execute()
+        let checkInID: UUID = try await client.rpc("upsert_daily_checkin", params: params).execute().value
+
+        let storagePath = "\(userID.uuidString.lowercased())/\(checkInDate)/\(UUID().uuidString.lowercased()).jpg"
+        try await client.storage.from("progress").upload(
+            storagePath,
+            data: photoData,
+            options: FileOptions(contentType: "image/jpeg")
+        )
+
+        let boundedWeight: Double?
+        if let weightKg, weightKg > 20, weightKg < 400 {
+            boundedWeight = weightKg
+        } else {
+            boundedWeight = nil
+        }
+        let metadata = CheckInMediaUpdate(
+            photoPath: storagePath,
+            weightKg: boundedWeight,
+            caption: String(caption.trimmingCharacters(in: .whitespacesAndNewlines).prefix(280))
+        )
+
+        do {
+            let _: CheckInID = try await client
+                .from("check_ins")
+                .update(metadata)
+                .eq("id", value: checkInID.uuidString)
+                .eq("user_id", value: userID.uuidString)
+                .select("id")
+                .single()
+                .execute()
+                .value
+        } catch {
+            _ = try? await client.storage.from("progress").remove(paths: [storagePath])
+            throw error
+        }
         return true
     }
 
@@ -318,6 +360,22 @@ private struct WorkoutCheckInParams: Encodable {
         case energy = "p_energy"
         case note = "p_note"
     }
+}
+
+private struct CheckInMediaUpdate: Encodable {
+    let photoPath: String
+    let weightKg: Double?
+    let caption: String
+
+    enum CodingKeys: String, CodingKey {
+        case photoPath = "photo_path"
+        case weightKg = "weight_kg"
+        case caption
+    }
+}
+
+private struct CheckInID: Decodable {
+    let id: UUID
 }
 
 private struct MealInsert: Encodable {
