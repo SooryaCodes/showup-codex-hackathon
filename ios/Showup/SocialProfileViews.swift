@@ -24,6 +24,7 @@ struct SPCrewInviteRecord: Decodable {
 /// Independent route module for Flow 6–8. Route IDs use the design names such as
 /// "Crew", "MemberProfile", "Discover", "Paywall", and "Settings".
 struct SocialProfileViews: View {
+    @Environment(\.showupNativeShell) private var nativeShell
     let screenID: String
     let navigate: (String) -> Void
     let toast: (String) -> Void
@@ -102,7 +103,7 @@ struct SocialProfileViews: View {
     }
 
     @ViewBuilder private var bottomBar: some View {
-        if ["crew", "crewfeed", "members", "leaderboard", "discover", "profile"].contains(route) {
+        if !nativeShell && ["crew", "crewfeed", "members", "leaderboard", "discover", "profile"].contains(route) {
             SPTabBar(active: route == "profile" ? 4 : route == "discover" ? 2 : 3, navigate: navigate)
                 .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 8)
                 .background(LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom))

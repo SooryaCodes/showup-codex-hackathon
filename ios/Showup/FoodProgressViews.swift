@@ -49,6 +49,7 @@ struct FoodProgressView: View {
     let toast: (String) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.showupNativeShell) private var nativeShell
     @State private var mealItems = [
         FPMealItem(name: "Chicken", image: "meal_chicken", protein: 21),
         FPMealItem(name: "Rice", image: "meal_rice", protein: 4),
@@ -235,14 +236,14 @@ struct FoodProgressView: View {
             VStack(alignment: .leading, spacing: 12, content: content)
                 .padding(.horizontal, 20)
                 .padding(.top, 5)
-                .padding(.bottom, tabs ? 92 : 24)
+                .padding(.bottom, tabs && !nativeShell ? 92 : 24)
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity, alignment: .top)
         }
         .background(dark ? FPStyle.ink : Color.white)
         .foregroundStyle(dark ? Color.white : FPStyle.ink)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if tabs {
+            if tabs && !nativeShell {
                 FPTabBar(navigate: navigate)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 5)

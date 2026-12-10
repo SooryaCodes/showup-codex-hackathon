@@ -267,6 +267,7 @@ struct OnboardingCheckinScreenView: View {
     @ObservedObject var cameraModel: ShowupCameraModel
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.showupNativeShell) private var nativeShell
     @State private var goal = "Cut"
     @State private var plan = ["Push", "Pull", "Legs", "MMA", "MMA", "Run", "MMA"]
     @State private var protein = 130
@@ -734,7 +735,7 @@ struct OnboardingCheckinScreenView: View {
             }
             .padding(.horizontal, 20).padding(.top, 2).padding(.bottom, 18)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { FlowTabBar(active: 0, navigate: navigate).padding(.bottom, 5).padding(.horizontal, 20).background(LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom)) }
+        .safeAreaInset(edge: .bottom, spacing: 0) { if !nativeShell { FlowTabBar(active: 0, navigate: navigate).padding(.bottom, 5).padding(.horizontal, 20).background(LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom)) } }
         .task {
             do {
                 dailyQuote = try await ShowupDataService.fetchDailyQuote()

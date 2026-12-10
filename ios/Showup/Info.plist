@@ -2,13 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>UIAppFonts</key>
-	<array>
-		<string>Inter-Variable.ttf</string>
-		<string>InterTight-Variable.ttf</string>
-	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Showup</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -23,20 +20,42 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>SHOWUP_SUPABASE_URL</key>
-	<string>$(SHOWUP_SUPABASE_URL)</string>
-	<key>SHOWUP_SUPABASE_PUBLISHABLE_KEY</key>
-	<string>$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)</string>
-	<key>SHOWUP_WEB_BASE_URL</key>
-	<string>$(SHOWUP_WEB_BASE_URL)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Showup uses the camera to take your check-in photos and count your reps. Video never leaves your phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Showup uses your location only when you ask, to show activities near you and pin ones you host.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>Showup uses the camera to capture progress photos and count workout reps on your device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Showup saves your Day Card to your photos when you ask.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Showup lets you pick a photo of your meal or check-in from your library.</string>
+	<key>SHOWUP_SUPABASE_PUBLISHABLE_KEY</key>
+	<string>$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)</string>
+	<key>SHOWUP_SUPABASE_URL</key>
+	<string>$(SHOWUP_SUPABASE_URL)</string>
+	<key>SHOWUP_WEB_BASE_URL</key>
+	<string>$(SHOWUP_WEB_BASE_URL)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Inter-Variable.ttf</string>
+		<string>InterTight-Variable.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
 </dict>
 </plist>

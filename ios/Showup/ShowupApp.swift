@@ -14,15 +14,16 @@ extension Color {
 }
 
 struct ShowupType {
-    static func title(_ size: CGFloat) -> Font { .custom("InterTight-SemiBold", size: size) }
-    static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font { .custom("Inter-\(weight == .semibold ? "SemiBold" : weight == .medium ? "Medium" : "Regular")", size: size) }
+    // Sizes scale with the person's Text Size setting (Dynamic Type), relative to the closest system style.
+    static func title(_ size: CGFloat) -> Font { .custom("InterTight-SemiBold", size: size, relativeTo: size >= 28 ? .largeTitle : size >= 20 ? .title2 : .headline) }
+    static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font { .custom("Inter-\(weight == .semibold ? "SemiBold" : weight == .medium ? "Medium" : "Regular")", size: size, relativeTo: size >= 17 ? .body : size >= 13 ? .subheadline : .caption) }
 }
 
 @main
 struct ShowupApp: App {
     var body: some Scene {
         WindowGroup {
-            RoyaleFlowView()
+            ShowupRootView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { Color.white.ignoresSafeArea() }
                 .preferredColorScheme(.light)

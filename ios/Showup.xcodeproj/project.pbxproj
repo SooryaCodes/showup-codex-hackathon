@@ -7,32 +7,42 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E9CC480F4AF480C42C61E6E /* DiscoverNativeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F46DE2632CE518BE090CDD /* DiscoverNativeViews.swift */; };
+		14B5A58B0A98B6DC99789CA5 /* TodayNativeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C744FCF487F3A8D515B124A9 /* TodayNativeView.swift */; };
 		15DE370419BC4F8D55DF39AF /* FoodProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */; };
+		1D3916294920CA6A6FB4B9E9 /* InterTight-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CC00B7D553353ED9C90606EB /* InterTight-Variable.ttf */; };
 		274D9A8889E0CCB5B65C7A4B /* ShowupSupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18D2650DD22E5EAAE40409D7 /* ShowupSupabaseService.swift */; };
 		2877A3584609D03DE61A65CC /* OnboardingCheckinViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */; };
 		3B291A4D80C8F255243BCACA /* ShowupApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5674408C068061340505E68 /* ShowupApp.swift */; };
 		61DF13D4126DDFC0D2F86C61 /* SocialProfileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A5379C90B625D11124055B /* SocialProfileViews.swift */; };
+		9ED7994D11786953010CC04C /* ShowupRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87BC0E99FF01E3327144B1E /* ShowupRootView.swift */; };
+		A83930308765EF846D7A08E8 /* Inter-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A3B421E6E7446531AE79260C /* Inter-Variable.ttf */; };
 		C7784B26F716B9200A8DC97C /* ShowupDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C132C00C634CF4D4A58D0163 /* ShowupDataService.swift */; };
+		D7375BC5C5BDC466DF471DCC /* CrewProfileNativeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99FF4A43CA547CA2ED194591 /* CrewProfileNativeViews.swift */; };
+		E4C4DE8FB3202D0461B1F7E3 /* RoyaleLiveViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB5623B1AB77B870EEF81B2 /* RoyaleLiveViews.swift */; };
 		F2EE23D5A2CBD2B781F10252 /* ShowupCrewService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */; };
 		F62B16B0F72F48FC1B09EB95 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 3B6A870D45CD15E1F6883C76 /* Supabase */; };
-		B02400000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B02400000000000000000004 /* Assets.xcassets */; };
-		B02400000000000000000002 /* Inter-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B02400000000000000000005 /* Inter-Variable.ttf */; };
-		B02400000000000000000003 /* InterTight-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B02400000000000000000006 /* InterTight-Variable.ttf */; };
+		FD03F59EECD0C10F35B40805 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8E82FAB50DA3690A5ECF6E98 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		18D2650DD22E5EAAE40409D7 /* ShowupSupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupSupabaseService.swift; sourceTree = "<group>"; };
 		1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupCrewService.swift; sourceTree = "<group>"; };
+		1EB5623B1AB77B870EEF81B2 /* RoyaleLiveViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoyaleLiveViews.swift; sourceTree = "<group>"; };
 		44A5379C90B625D11124055B /* SocialProfileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialProfileViews.swift; sourceTree = "<group>"; };
-		4F751742B356F25916FE3377 /* Showup.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Showup.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4F751742B356F25916FE3377 /* Showup.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Showup.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		51F46DE2632CE518BE090CDD /* DiscoverNativeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverNativeViews.swift; sourceTree = "<group>"; };
+		8E82FAB50DA3690A5ECF6E98 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		99FF4A43CA547CA2ED194591 /* CrewProfileNativeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrewProfileNativeViews.swift; sourceTree = "<group>"; };
 		A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCheckinViews.swift; sourceTree = "<group>"; };
+		A3B421E6E7446531AE79260C /* Inter-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Variable.ttf"; sourceTree = "<group>"; };
 		C132C00C634CF4D4A58D0163 /* ShowupDataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupDataService.swift; sourceTree = "<group>"; };
+		C744FCF487F3A8D515B124A9 /* TodayNativeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayNativeView.swift; sourceTree = "<group>"; };
+		CC00B7D553353ED9C90606EB /* InterTight-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InterTight-Variable.ttf"; sourceTree = "<group>"; };
+		D87BC0E99FF01E3327144B1E /* ShowupRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupRootView.swift; sourceTree = "<group>"; };
 		F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodProgressViews.swift; sourceTree = "<group>"; };
 		F5674408C068061340505E68 /* ShowupApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupApp.swift; sourceTree = "<group>"; };
 		F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ShowupSecrets.xcconfig; sourceTree = "<group>"; };
-		B02400000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		B02400000000000000000005 /* Inter-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Variable.ttf"; sourceTree = "<group>"; };
-		B02400000000000000000006 /* InterTight-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InterTight-Variable.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,19 +56,6 @@
 		};
 /* End PBXFrameworksBuildPhase section */
 
-/* Begin PBXResourcesBuildPhase section */
-		B02400000000000000000007 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				B02400000000000000000001 /* Assets.xcassets in Resources */,
-				B02400000000000000000002 /* Inter-Variable.ttf in Resources */,
-				B02400000000000000000003 /* InterTight-Variable.ttf in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXResourcesBuildPhase section */
-
 /* Begin PBXGroup section */
 		2532A50764137BB709F6B4E1 /* Products */ = {
 			isa = PBXGroup;
@@ -71,14 +68,19 @@
 		D160C31A438BF10C204067CB /* Showup */ = {
 			isa = PBXGroup;
 			children = (
+				8E82FAB50DA3690A5ECF6E98 /* Assets.xcassets */,
+				99FF4A43CA547CA2ED194591 /* CrewProfileNativeViews.swift */,
+				51F46DE2632CE518BE090CDD /* DiscoverNativeViews.swift */,
 				F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */,
+				A3B421E6E7446531AE79260C /* Inter-Variable.ttf */,
+				CC00B7D553353ED9C90606EB /* InterTight-Variable.ttf */,
 				A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */,
+				1EB5623B1AB77B870EEF81B2 /* RoyaleLiveViews.swift */,
 				F5674408C068061340505E68 /* ShowupApp.swift */,
+				D87BC0E99FF01E3327144B1E /* ShowupRootView.swift */,
 				F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */,
-				B02400000000000000000004 /* Assets.xcassets */,
-				B02400000000000000000005 /* Inter-Variable.ttf */,
-				B02400000000000000000006 /* InterTight-Variable.ttf */,
 				44A5379C90B625D11124055B /* SocialProfileViews.swift */,
+				C744FCF487F3A8D515B124A9 /* TodayNativeView.swift */,
 				EFD9BB0C8AA65F2CA6E62B73 /* Services */,
 			);
 			path = Showup;
@@ -110,8 +112,8 @@
 			buildConfigurationList = 69465CFE17942FD159E8310A /* Build configuration list for PBXNativeTarget "Showup" */;
 			buildPhases = (
 				D51EA68562E8BEE848EE2B73 /* Sources */,
+				B3920E4296E3BC57917C3745 /* Resources */,
 				8A6CBD7DFCDCB6D6891212DC /* Frameworks */,
-				B02400000000000000000007 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -134,6 +136,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					CFC76296045F6C14AA5376FB = {
+						ProvisioningStyle = Automatic;
+					};
 				};
 			};
 			buildConfigurationList = 4F5F9AB0DC831427DCB2539C /* Build configuration list for PBXProject "Showup" */;
@@ -158,18 +163,36 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		B3920E4296E3BC57917C3745 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD03F59EECD0C10F35B40805 /* Assets.xcassets in Resources */,
+				A83930308765EF846D7A08E8 /* Inter-Variable.ttf in Resources */,
+				1D3916294920CA6A6FB4B9E9 /* InterTight-Variable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		D51EA68562E8BEE848EE2B73 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D7375BC5C5BDC466DF471DCC /* CrewProfileNativeViews.swift in Sources */,
+				0E9CC480F4AF480C42C61E6E /* DiscoverNativeViews.swift in Sources */,
 				15DE370419BC4F8D55DF39AF /* FoodProgressViews.swift in Sources */,
 				2877A3584609D03DE61A65CC /* OnboardingCheckinViews.swift in Sources */,
+				E4C4DE8FB3202D0461B1F7E3 /* RoyaleLiveViews.swift in Sources */,
 				3B291A4D80C8F255243BCACA /* ShowupApp.swift in Sources */,
 				F2EE23D5A2CBD2B781F10252 /* ShowupCrewService.swift in Sources */,
 				C7784B26F716B9200A8DC97C /* ShowupDataService.swift in Sources */,
+				9ED7994D11786953010CC04C /* ShowupRootView.swift in Sources */,
 				274D9A8889E0CCB5B65C7A4B /* ShowupSupabaseService.swift in Sources */,
 				61DF13D4126DDFC0D2F86C61 /* SocialProfileViews.swift in Sources */,
+				14B5A58B0A98B6DC99789CA5 /* TodayNativeView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -179,9 +202,10 @@
 		61B68378A91C9C4D9E880FE4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				CODE_SIGNING_ALLOWED = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5YYRKGM97M;
 				INFOPLIST_FILE = Showup/Info.plist;
 				INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY = "$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)";
 				INFOPLIST_KEY_SHOWUP_SUPABASE_URL = "$(SHOWUP_SUPABASE_URL)";
@@ -190,10 +214,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.showup.royale;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sooryakrishna.showup;
 				PRODUCT_NAME = Showup;
-				SHOWUP_WEB_BASE_URL = "https://showup.fit";
 				SDKROOT = iphoneos;
+				SHOWUP_WEB_BASE_URL = "https://showup.zevora.io";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -202,9 +226,10 @@
 		7687D5D8B9CB8234F4E49C22 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				CODE_SIGNING_ALLOWED = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5YYRKGM97M;
 				INFOPLIST_FILE = Showup/Info.plist;
 				INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY = "$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)";
 				INFOPLIST_KEY_SHOWUP_SUPABASE_URL = "$(SHOWUP_SUPABASE_URL)";
@@ -213,10 +238,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = app.showup.royale;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sooryakrishna.showup;
 				PRODUCT_NAME = Showup;
-				SHOWUP_WEB_BASE_URL = "https://showup.fit";
 				SDKROOT = iphoneos;
+				SHOWUP_WEB_BASE_URL = "https://showup.zevora.io";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

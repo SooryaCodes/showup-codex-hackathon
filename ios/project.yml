@@ -20,30 +20,51 @@ targets:
       - path: Showup
         includes:
           - "**/*.swift"
-    dependencies:
-      - package: Supabase
-        product: Supabase
-    resources:
       - path: Showup/Assets.xcassets
         buildPhase: resources
       - path: Showup/Inter-Variable.ttf
         buildPhase: resources
       - path: Showup/InterTight-Variable.ttf
         buildPhase: resources
+    dependencies:
+      - package: Supabase
+        product: Supabase
     info:
       path: Showup/Info.plist
       properties:
+        CFBundleDisplayName: Showup
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
         UILaunchScreen:
           UIColorName: LaunchBackground
+        UIAppFonts:
+          - Inter-Variable.ttf
+          - InterTight-Variable.ttf
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: Showup uses the camera to take your check-in photos and count your reps. Video never leaves your phone.
+        NSPhotoLibraryUsageDescription: Showup lets you pick a photo of your meal or check-in from your library.
+        NSPhotoLibraryAddUsageDescription: Showup saves your Day Card to your photos when you ask.
+        NSLocationWhenInUseUsageDescription: Showup uses your location only when you ask, to show activities near you and pin ones you host.
+        SHOWUP_SUPABASE_URL: $(SHOWUP_SUPABASE_URL)
+        SHOWUP_SUPABASE_PUBLISHABLE_KEY: $(SHOWUP_SUPABASE_PUBLISHABLE_KEY)
+        SHOWUP_WEB_BASE_URL: $(SHOWUP_WEB_BASE_URL)
     settings:
       base:
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
-        PRODUCT_BUNDLE_IDENTIFIER: app.showup.royale
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: com.sooryakrishna.showup
         PRODUCT_NAME: Showup
         INFOPLIST_KEY_SHOWUP_SUPABASE_URL: $(SHOWUP_SUPABASE_URL)
         INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY: $(SHOWUP_SUPABASE_PUBLISHABLE_KEY)
         INFOPLIST_KEY_SHOWUP_WEB_BASE_URL: $(SHOWUP_WEB_BASE_URL)
-        SHOWUP_WEB_BASE_URL: https://showup.fit
+        SHOWUP_WEB_BASE_URL: https://showup.zevora.io
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
-        CODE_SIGNING_ALLOWED: NO
+        # Signed with the developer's own Personal Team, chosen in Xcode > Signing & Capabilities.
+        CODE_SIGN_STYLE: Automatic
