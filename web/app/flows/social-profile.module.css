@@ -495,3 +495,7 @@
 .proCard > span { max-width: 58%; }
 .proCard img { width: 118px !important; height: 118px !important; right: 6px !important; top: -26px !important; }
 .activityProgress > button { color: var(--ink) !important; background: #fff !important; font-weight: 600; min-width: 76px; }
+@media (min-width: 1024px) {
+  .screen .content, .chatScreen .content, .formScreen .content, .detailScreen .content, .settingsScreen .content, .paywallScreen .content { max-width: 960px !important; margin-inline: auto !important; }
+  .screen { padding: 40px 48px 64px !important; }
+}

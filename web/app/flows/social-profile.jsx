@@ -1,5 +1,6 @@
 'use client';
 
+import EventsMap, { distanceKm } from '../../components/EventsMap';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight, Clock3, Copy,
@@ -13,6 +14,7 @@ import {
   useSocialData, photoUrl, initials, timeAgo, clockTime, dateTile,
   joinActivity, leaveActivity, hostActivity, sendCrewMessage, loadHeadToHead,
 } from '../../lib/social/data';
+import { dicebear } from '../../lib/avatar';
 
 const A = '/assets/';
 const SPLITS = {
@@ -20,7 +22,8 @@ const SPLITS = {
   'Upper/Lower': ['Upper', 'Lower', 'Rest', 'Upper', 'Lower', 'Run', 'Rest'],
   'Full body': ['Full', 'Rest', 'Full', 'Rest', 'Full', 'Run', 'Rest'],
 };
-const GOALS = { build_muscle: 'Building muscle', lose_fat: 'Cutting', get_fit: 'Getting fit', stay_consistent: 'Staying consistent' };
+const GOALS = { build_muscle: 'Building muscle', lose_fat: 'Losing fat', get_fit: 'Getting fitter', stay_consistent: 'Staying consistent' };
+const PLAN_NAMES = { PPL: 'Push, pull & legs', 'Upper/Lower': 'Upper & lower body', 'Full body': 'Full body' };
 const CAT_DOT = { Runs: '#5EA8FF', Combat: '#D36BFF', Turf: '#FFB23F', Gym: '#5B3BFF', Yoga: '#14B87A' };
 
 function crewSlug(name) {
@@ -73,7 +76,7 @@ function Avatar({ children, tone = '', src = null }) {
   return <span className={`${styles.avatar} ${tone ? styles[tone] : ''}`} style={style}>{children}</span>;
 }
 function MemberAvatar({ m, tone = '' }) {
-  return <Avatar tone={m?.isMe && !tone ? 'avatarViolet' : tone} src={photoUrl(m?.avatar_url)}>{initials(m?.display_name)}</Avatar>;
+  return <Avatar tone={m?.isMe && !tone ? 'avatarViolet' : tone} src={photoUrl(m?.avatar_url) || dicebear(m?.user_id || m?.display_name)}>{initials(m?.display_name)}</Avatar>;
 }
 function TabBar({ active = 'Crew', navigate }) {
   const tabs = [['Today', House, 'Main'], ['Royale', Zap, 'RoyaleHub'], ['Check in', Plus, 'Camera'], ['Crew', UsersRound, 'Crew'], ['Profile', UserRound, 'Profile']];
@@ -110,7 +113,7 @@ function Gate({ social, navigate, activeTab = 'Crew', title, needsCrew = false, 
   if (needsCrew && !social.data.crew) {
     return <ScreenFrame tabbar activeTab={activeTab} navigate={navigate}>
       <header className={styles.pageHeading}><div><span className={styles.eyebrow}>No crew yet</span><h1>Crew</h1></div></header>
-      <section className={styles.dataCard}><div className={styles.sectionTitle}>Training is easier with a crew</div>
+      <section className={styles.dataCard}><img src="/art/empty-crew.jpg" alt="" style={{ width: 160, height: 160, objectFit: 'contain', display: 'block', margin: '0 auto' }} /><div className={styles.sectionTitle}>Training is easier with a crew</div>
         <p className={styles.muted}>Start a crew and share the code, or join friends with theirs. Crews see each other's check-ins, battle live and keep each other honest.</p>
         <div className={styles.buttonRow}><button className={styles.buttonSecondary} onClick={() => navigate('Members')}>Join with code</button><button className={styles.buttonDark} onClick={() => navigate('CreateCrew')}>Start a crew</button></div></section>
       <button className={styles.createCrewLink} onClick={() => navigate('Discover')}>Find people near you <ArrowRight /></button>
@@ -146,7 +149,7 @@ function Crew({ navigate, toast, social }) {
           <div className={styles.sectionHeading}><h2>Streaks</h2><button className={styles.textAction} onClick={() => navigate('Leaderboard')}>See all</button></div>
           <div className={styles.streakCard}><img className={styles.streakFlame} src={`${A}icon_flame.png`} alt="3D flame, streak leader" />{members.slice(0, 3).map((m, i) => <div className={styles.streakRow} key={m.user_id}><span className={styles.rank}>{i + 1}</span><span className={m.isMe ? styles.semibold : ''}>{m.isMe ? 'You' : m.display_name}</span><strong>{m.streak}<small> days</small></strong></div>)}</div>
         </section>
-        <nav className={styles.crewLinks} aria-label="Crew sections">{[['Feed', 'CrewFeed'], ['Chat', 'CrewChat'], ['Plan', 'SessionPlan'], ['Pact', 'Pact'], ['Discover', 'Discover']].map(([label, id]) => <button key={id} onClick={() => navigate(id)}>{label}</button>)}</nav>
+        <nav className={styles.crewLinks} aria-label="Crew sections">{[['Feed', 'CrewFeed'], ['Chat', 'CrewChat'], ['Plan', 'SessionPlan'], ['Promise', 'Pact'], ['Discover', 'Discover']].map(([label, id]) => <button key={id} onClick={() => navigate(id)}>{label}</button>)}</nav>
       </div>
     </ScreenFrame>;
   }} />;
@@ -306,7 +309,7 @@ function MemberProfile({ navigate, toast, social, memberId }) {
     return <ScreenFrame footer={<div className={styles.buttonRow}><button className={styles.buttonSecondary} onClick={() => toast(`Nudged ${m.display_name}`)}>Nudge</button><button className={styles.buttonDark} onClick={() => navigate('Lobby')}><Zap />Challenge to battle</button></div>}>
       <Header title={m.display_name} subtitle={`${crew.name} · ${m.role}`} back={() => navigate('Members')} />
       <section className={styles.memberHero}><MemberAvatar m={m} tone="avatarLarge" /><div><h1>{m.display_name}</h1><span>@{m.handle || 'athlete'} · {m.latest_caption || 'Showing up'}</span></div></section>
-      <section className={styles.statsThree}>{[[m.streak, 'day streak'], [m.total_reps.toLocaleString(), 'verified reps'], [m.battles_won, 'battles won']].map(([n, l]) => <div key={l}><strong>{n}</strong><span>{l}</span></div>)}</section>
+      <section className={styles.statsThree}>{[[m.streak, 'day streak'], [m.total_reps.toLocaleString(), 'reps counted'], [m.battles_won, 'battles won']].map(([n, l]) => <div key={l}><strong>{n}</strong><span>{l}</span></div>)}</section>
       <section className={styles.dataCard}><div className={styles.sectionTitle}>Head to head</div>{total
         ? <><div className={styles.headToHead}><span>You <b>{h2h.my_wins}</b></span><small>{total} battles</small><span>{m.display_name} <b>{h2h.their_wins}</b></span></div><div className={styles.battleDots}>{Array.from({ length: total }, (_, i) => <i className={i < h2h.their_wins ? styles.dotViolet : styles.dotGrey} key={i} />)}</div><span className={styles.muted}>Last: {h2h.last_exercise} · {m.display_name} {h2h.their_reps}, you {h2h.my_reps} · {timeAgo(h2h.last_at)}</span></>
         : <span className={styles.muted}>You haven't battled yet.</span>}</section>
@@ -321,8 +324,8 @@ function Pact({ navigate, toast, social }) {
   const target = 4;
   return <Gate social={social} navigate={navigate} title="Pact" needsCrew render={({ members }) => {
     const done = members.filter((m) => m.week_sessions >= target).length;
-    return <ScreenFrame footer={<button className={styles.buttonDarkFull} onClick={() => { setSigned(true); toast('You signed the crew pact'); }}>{signed ? 'Pact signed' : 'Sign the pact'}</button>}>
-      <Header title="Crew pact" subtitle="Resets Sunday 11:59 PM" back={() => navigate('Crew')} />
+    return <ScreenFrame footer={<button className={styles.buttonDarkFull} onClick={() => { setSigned(true); toast('You made the promise'); }}>{signed ? 'Promise made' : 'Make the promise'}</button>}>
+      <Header title="Crew promise" subtitle="Resets every Sunday night" back={() => navigate('Crew')} />
       <section className={styles.pactHero}><span>The rule</span><h1>{target} sessions a week, each.</h1><div className={styles.pactDivider} /><div><span><small>The stake</small><strong>Losers buy the crew shakes</strong></span><img src={`${A}icon_shaker.png`} alt="3D protein shaker" /></div></section>
       <div className={styles.sectionHeading}><h2>This week</h2><span>{done} of {members.length} done</span></div>
       <section className={styles.pactPeople}>{members.map((m) => {
@@ -351,7 +354,7 @@ function Leaderboard({ navigate, toast, social }) {
       <div className={styles.metricPills}>{['Streak', 'Reps', 'Battles'].map((item) => <button className={metric === item ? styles.metricSelected : ''} key={item} onClick={() => setMetric(item)}>{item}</button>)}</div>
       {leader && <section className={styles.leaderCard}><img src={`${A}icon_crown.png`} alt="3D crown for first place" /><span>1st · {crew.name}</span><strong>{leader.isMe ? 'You' : leader.display_name}</strong><b>{value(leader).toLocaleString()}<small> {unit}</small></b></section>}
       <section className={styles.rankList}>{rest.map((r, i) => <div className={styles.rankItem} key={r.user_id}><span>{i + 2}</span><MemberAvatar m={r} /><span className={styles.grow}><strong>{r.isMe ? 'You' : r.display_name}</strong><small>@{r.handle || 'athlete'}</small></span><b>{value(r).toLocaleString()}</b></div>)}</section>
-      {me && <section className={`${styles.rankItem} ${styles.youRank}`}><span>{myRank}</span><MemberAvatar m={me} tone="avatarViolet" /><span className={styles.grow}><strong>You</strong><small>Camera-counted only</small></span><b>{value(me).toLocaleString()}</b></section>}
+      {me && <section className={`${styles.rankItem} ${styles.youRank}`}><span>{myRank}</span><MemberAvatar m={me} tone="avatarViolet" /><span className={styles.grow}><strong>You</strong><small>Counted by camera</small></span><b>{value(me).toLocaleString()}</b></section>}
     </ScreenFrame>;
   }} />;
 }
@@ -384,24 +387,44 @@ function CreateCrew({ navigate, toast, social, user }) {
   </ScreenFrame>;
 }
 
+const CATEGORY_ART = { Runs: 'runs', Combat: 'combat', Turf: 'turf', Gym: 'gym', Yoga: 'yoga' };
+const categoryArt = (category) => `/art/cover-${CATEGORY_ART[category] || 'runs'}.jpg`;
+
 /* ---------- Discover ---------- */
-function Discover({ navigate, social, openActivity }) {
+function Discover({ navigate, social, openActivity, toast }) {
   const [filter, setFilter] = useState('All');
-  return <Gate social={social} navigate={navigate} title="Discover" render={({ activities }) => {
+  const [view, setView] = useState('Map');
+  const [myLocation, setMyLocation] = useState(null);
+  const locate = () => {
+    if (!navigator.geolocation) { toast?.('Your browser cannot share your location.'); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setMyLocation([pos.coords.latitude, pos.coords.longitude]),
+      () => toast?.('Allow location access to see activities near you.'),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
+  };
+  return <Gate social={social} navigate={navigate} title="Discover" render={({ activities: raw }) => {
+    const activities = myLocation
+      ? raw.map((a) => Number.isFinite(a.latitude) ? { ...a, distance_km: Math.round(distanceKm(myLocation, [a.latitude, a.longitude]) * 10) / 10 } : a)
+      : raw;
     const list = filter === 'All' ? activities : activities.filter((a) => a.category === filter);
     const featured = activities.find((a) => a.featured) || activities[0];
     const area = activities.find((a) => a.area)?.area;
     return <ScreenFrame tabbar activeTab="Crew" navigate={navigate}>
       <header className={styles.pageHeading}><div><span className={styles.eyebrow}>{area ? `Near ${area} · ` : ''}coming up</span><h1>Discover</h1></div><button className={styles.hostButton} onClick={() => navigate('HostActivity')}><Plus />Host</button></header>
       <div className={styles.filterRow}>{['All', 'Runs', 'Combat', 'Turf', 'Gym', 'Yoga'].map((f) => <button className={filter === f ? styles.filterActive : ''} key={f} onClick={() => setFilter(f)}>{f}</button>)}</div>
-      {featured && filter === 'All' && <section className={styles.featuredActivity}>
-        <div className={styles.featuredImage}><img src={photoUrl(featured.cover_path) || `${A}hero.jpg`} alt="" style={{ objectFit: 'cover' }} /><span>Featured</span></div>
+      <div role="tablist" aria-label="Show activities as" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 999, background: '#f4f4f3', alignSelf: 'flex-start' }}>
+        {['Map', 'List'].map((v) => <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} style={{ height: 36, padding: '0 18px', borderRadius: 999, border: 0, font: '600 13px Inter, system-ui', background: view === v ? '#0a0a0a' : 'transparent', color: view === v ? '#fff' : '#0a0a0a' }}>{v}</button>)}
+      </div>
+      {view === 'Map' && <EventsMap activities={list} onOpen={openActivity} myLocation={myLocation} onLocate={locate} />}
+      {view === 'List' && featured && filter === 'All' && <section className={styles.featuredActivity}>
+        <div className={styles.featuredImage}><img src={photoUrl(featured.cover_path) || categoryArt(featured.category)} alt="" style={{ objectFit: 'cover' }} /><span>Featured</span></div>
         <div className={styles.ticketLine}><i /><i /></div>
         <div className={styles.featuredCopy}><h2>{featured.title}</h2><span>{dayLabel(featured.starts_at)} · {clockTime(featured.starts_at)}{featured.distance_km != null ? ` · ${featured.distance_km} km away` : ''}</span>
           <div className={styles.activityProgress}><div><span>{featured.going} of {featured.spots} going</span><span>{featured.left} spots left</span><i><b style={{ width: `${Math.min(100, (featured.going / featured.spots) * 100)}%` }} /></i></div><button onClick={() => openActivity(featured.id)}>{featured.joined ? 'Going' : 'Join'}</button></div></div>
       </section>}
       <div className={styles.sectionHeading}><h2>Coming up</h2><span>{list.length} {list.length === 1 ? 'activity' : 'activities'}</span></div>
-      {list.length === 0 && <section className={styles.dataCard}><p className={styles.muted}>Nothing here yet. Host the first one.</p></section>}
+      {list.length === 0 && <section className={styles.dataCard}><img src="/art/empty-crew.jpg" alt="" style={{ width: 140, height: 140, objectFit: 'contain', display: 'block', margin: '0 auto 8px' }} /><p className={styles.muted} style={{ textAlign: 'center' }}>Nothing here yet. Host the first one.</p></section>}
       <section className={styles.activityList}>{list.map((a) => {
         const t = dateTile(a.starts_at);
         return <div className={styles.activityRow} key={a.id}><div className={styles.dateTile}><span>{t.dow}</span><strong>{t.day}</strong></div><div className={styles.grow}><strong>{a.title}</strong><span><i style={{ background: CAT_DOT[a.category] || '#5B3BFF' }} />{clockTime(a.starts_at)}{a.distance_km != null ? ` · ${a.distance_km} km` : ''} · {a.left} spots{a.visibility === 'crew' ? ' · crew' : ''}</span></div><button onClick={() => openActivity(a.id)}>{a.joined ? 'Going' : 'Join'}</button></div>;
@@ -427,8 +450,8 @@ function ActivityDetail({ navigate, toast, social, user, activityId }) {
     const share = () => shareText(a.title, `${a.title} — ${dayLabel(a.starts_at)}, ${clockTime(a.starts_at)} at ${a.location_name || a.area}. Join on Showup.`, toast);
     return <ScreenFrame className={styles.detailScreen} footer={<div className={styles.buttonRow}><button className={styles.buttonSecondary} onClick={share}>Share</button><button className={styles.buttonDark} disabled={busy} onClick={toggle}><UserRoundPlus />{a.joined ? 'Leave' : 'Join'}</button></div>}>
       <Header title="Activity" subtitle={`Discover · ${a.area || 'near you'}`} back={() => navigate('Discover')} right={<IconButton label="Share activity" onClick={share}><Share2 /></IconButton>} />
-      <div className={styles.activityHeroImage}><img src={photoUrl(a.cover_path) || `${A}hero.jpg`} alt="" style={{ objectFit: 'cover' }} /><span><Zap />{a.category}{a.fee_inr ? ` · ₹${a.fee_inr}` : ' · free'}</span></div>
-      <div className={styles.activityTitle}><h1>{a.title}</h1><div><Avatar>{initials(a.host_label)}</Avatar><span>Hosted by <b>{a.host_label || 'a Showup member'}</b></span></div></div>
+      <div className={styles.activityHeroImage}><img src={photoUrl(a.cover_path) || categoryArt(a.category)} alt="" style={{ objectFit: 'cover' }} /><span><Zap />{a.category}{a.fee_inr ? ` · ₹${a.fee_inr}` : ' · free'}</span></div>
+      <div className={styles.activityTitle}><h1>{a.title}</h1><div><Avatar src={dicebear(a.host_label || a.host_id)}>{initials(a.host_label)}</Avatar><span>Hosted by <b>{a.host_label || 'a Showup member'}</b></span></div></div>
       {a.description && <p className={styles.muted}>{a.description}</p>}
       <section className={styles.detailGrid}>{[['When', `${dayLabel(a.starts_at)} · ${clockTime(a.starts_at)}`], ['Entry', a.fee_inr ? `₹${a.fee_inr}` : 'Free'], ['Spots', `${a.going} of ${a.spots} filled`], ['Meet at', a.location_name || '—']].map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong>{label === 'Spots' && <i><b style={{ width: `${Math.min(100, (a.going / a.spots) * 100)}%` }} /></i>}</div>)}</section>
       <div className={styles.goingRow}><span>{a.going} going{a.joined ? ' · including you' : ''}</span></div>
@@ -491,10 +514,10 @@ function Profile({ navigate, user, social }) {
     const sub = [GOALS[profile?.goal], profile?.target_weight_kg ? `to ${profile.target_weight_kg} kg` : null, crew?.name].filter(Boolean).join(' · ');
     const rows = [['Journey', `${stats?.photo_days ?? 0} photos`, 'Gallery'], ['Streak history', `best ${stats?.best_streak ?? 0} days`, 'History'], ['What Buddy knows', 'Memory', 'BuddyMemory']];
     return <ScreenFrame tabbar activeTab="Profile" navigate={navigate}>
-      <header className={styles.profileHead}><Avatar tone="avatarProfile" src={photoUrl(profile?.avatar_url)}>{initials(name)}</Avatar><div className={styles.grow}><h1>{name}</h1><span>{sub || user?.email}</span></div><IconButton label="Settings" onClick={() => navigate('Settings')}><Settings2 /></IconButton></header>
-      <section className={styles.statsThree}>{[[stats?.streak ?? 0, 'Day streak'], [stats?.check_ins ?? 0, 'Check-ins'], [stats?.protein_days ?? 0, 'Protein days']].map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}</section>
-      <section className={styles.statsThree}>{[[(stats?.verified_reps ?? 0).toLocaleString(), 'Verified reps'], [`${stats?.battles_won ?? 0}/${stats?.battles_played ?? 0}`, 'Battles won'], [diff == null ? '—' : `${diff <= 0 ? '−' : '+'}${Math.abs(diff).toFixed(1)}`, 'kg since start']].map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}</section>
-      <section className={styles.weekCard}><div className={styles.sectionHeading}><h2>Weekly split</h2><span>{profile?.split || 'PPL'} · {profile?.days_per_week || 6} days</span></div><div className={styles.weekStrip}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => <div key={d}><span>{d}</span><b className={styles[split[i] === 'Rest' ? 'light' : split[i] === 'Run' ? 'violet' : 'dark']}>{split[i]}</b></div>)}</div></section>
+      <header className={styles.profileHead}><Avatar tone="avatarProfile" src={photoUrl(profile?.avatar_url) || dicebear(user?.id)}>{initials(name)}</Avatar><div className={styles.grow}><h1>{name}</h1><span>{sub || user?.email}</span></div><IconButton label="Settings" onClick={() => navigate('Settings')}><Settings2 /></IconButton></header>
+      <section className={styles.statsThree}>{[[stats?.streak ?? 0, 'Day streak'], [stats?.check_ins ?? 0, 'Check-ins'], [stats?.protein_days ?? 0, 'Protein goal days']].map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}</section>
+      <section className={styles.statsThree}>{[[(stats?.verified_reps ?? 0).toLocaleString(), 'Reps counted'], [`${stats?.battles_won ?? 0}/${stats?.battles_played ?? 0}`, 'Battles won'], [diff == null ? '—' : `${diff <= 0 ? '−' : '+'}${Math.abs(diff).toFixed(1)}`, 'kg since start']].map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}</section>
+      <section className={styles.weekCard}><div className={styles.sectionHeading}><h2>Your week</h2><span>{PLAN_NAMES[profile?.split] || 'Push, pull & legs'} · {profile?.days_per_week || 6} workouts</span></div><div className={styles.weekStrip}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => <div key={d}><span>{d}</span><b className={styles[split[i] === 'Rest' ? 'light' : split[i] === 'Run' ? 'violet' : 'dark']}>{split[i]}</b></div>)}</div></section>
       <section className={styles.proCard}><img src={`${A}icon_chest.png`} alt="3D reward chest" /><strong>Showup Pro</strong><span>Reels, every card style, unlimited crews</span><div><b>₹149<small> / month</small></b><button onClick={() => navigate('Paywall')}>Try 7 days free</button></div></section>
       <section className={styles.profileRows}>{rows.map(([label, value, id]) => <button key={id} onClick={() => navigate(id)}><span>{label}</span><span>{value}<ChevronRight /></span></button>)}</section>
     </ScreenFrame>;
@@ -524,13 +547,38 @@ function Settings({ navigate, toast, user, onSignOut, social }) {
     return next;
   });
   const profile = social.data?.profile;
+  const [deleting, setDeleting] = useState(false);
+  const deleteAccount = async () => {
+    if (!user || profile?.is_demo) return;
+    const ok = window.confirm('Delete your Showup account? Your check-ins, photos, meals and battles are removed for good. This cannot be undone.');
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      const supabase = social.supabase;
+      for (const folder of [user.id, `${user.id}/meals`]) {
+        const { data: files } = await supabase.storage.from('progress').list(folder, { limit: 1000 });
+        const paths = (files || []).filter((f) => f.id).map((f) => `${folder}/${f.name}`);
+        if (paths.length) await supabase.storage.from('progress').remove(paths);
+      }
+      const { error } = await supabase.rpc('delete_my_account');
+      if (error) throw error;
+      await supabase.auth.signOut();
+      toast('Your account was deleted.');
+      navigate('Onboarding');
+    } catch (e) {
+      toast(e?.message || 'Could not delete your account. Try again.');
+    } finally {
+      setDeleting(false);
+    }
+  };
   const row = (label, value, action) => <button className={styles.settingsRow} key={label} onClick={action}><span>{label}</span><span>{value && <small>{value}</small>}<ChevronRight /></span></button>;
   return <ScreenFrame className={styles.settingsScreen} footer={<button className={styles.signOut} onClick={() => (user && onSignOut ? onSignOut() : navigate('SignIn'))}>{user ? 'Sign out' : 'Sign in'}</button>}>
     <Header title="Settings" back={() => navigate('Profile')} />
-    <section className={styles.accountCard}><Avatar tone="avatarViolet" src={photoUrl(profile?.avatar_url)}>{initials(profile?.display_name || user?.email)}</Avatar><span className={styles.grow}><strong>{profile?.display_name || user?.displayName || 'Not signed in'}</strong><small>{user?.email || 'Sign in to sync'}{profile?.is_demo ? ' · demo account' : ''}</small></span></section>
+    <section className={styles.accountCard}><Avatar tone="avatarViolet" src={photoUrl(profile?.avatar_url) || dicebear(user?.id)}>{initials(profile?.display_name || user?.email)}</Avatar><span className={styles.grow}><strong>{profile?.display_name || user?.displayName || 'Not signed in'}</strong><small>{user?.email || 'Sign in to sync'}{profile?.is_demo ? ' · demo account' : ''}</small></span></section>
     <section className={styles.settingsGroup}><h2>Notifications</h2>{['Crew check-ins', 'Battle invites', 'Buddy nudges'].map((label, i) => <div className={styles.toggleRow} key={label}><span>{label}</span><button role="switch" aria-checked={toggles[i]} aria-label={label} className={`${styles.toggle} ${toggles[i] ? styles.toggleOn : ''}`} onClick={() => change(i)}><i /></button></div>)}</section>
     <section className={styles.settingsGroup}><h2>Camera and privacy</h2>{row('Rep counting', 'On device', () => toast('Pose detection runs on your device'))}{row('Video', 'Never uploaded', () => toast('Workout video never leaves your phone'))}{row('Day Card photos', 'Crew only', () => toast('Photos are visible to your crew only'))}</section>
-    <section className={styles.settingsGroup}><h2>Training</h2>{row('Goal', GOALS[profile?.goal] || 'Not set', () => navigate('Setup'))}{row('Protein target', profile?.protein_target_g ? `${profile.protein_target_g} g` : 'Not set', () => navigate('Setup'))}{row('Split', profile?.split || 'Not set', () => navigate('Setup'))}{row('Buddy memory', '', () => navigate('BuddyMemory'))}</section>
+    <section className={styles.settingsGroup}><h2>Training</h2>{row('Goal', GOALS[profile?.goal] || 'Not set', () => navigate('Setup'))}{row('Daily protein goal', profile?.protein_target_g ? `${profile.protein_target_g} g` : 'Not set', () => navigate('Setup'))}{row('Workout plan', PLAN_NAMES[profile?.split] || 'Not set', () => navigate('Setup'))}{row('Buddy memory', '', () => navigate('BuddyMemory'))}</section>
+    {user && !profile?.is_demo && <section className={styles.settingsGroup}><h2>Account</h2><button className={styles.settingsRow} onClick={deleteAccount} disabled={deleting} style={{ color: '#d92d20' }}><span>{deleting ? 'Deleting…' : 'Delete account'}</span><span><ChevronRight /></span></button></section>}
   </ScreenFrame>;
 }
 
