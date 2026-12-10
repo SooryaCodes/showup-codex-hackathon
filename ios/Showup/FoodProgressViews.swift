@@ -206,14 +206,28 @@ struct FoodProgressView: View {
 
     @ViewBuilder
     private func journeyImage(_ day: ShowupJourneyDay) -> some View {
+        let fallbackAsset = day.bundledPhotoAssetName
         if let url = day.photoURL {
             AsyncImage(url: url, transaction: Transaction(), content: { phase in
                 if let image = phase.image { image.resizable().scaledToFill() }
-                else { Image("selfie").resizable().scaledToFill() }
+                else if let fallbackAsset { Image(fallbackAsset).resizable().scaledToFill() }
+                else { unavailableJourneyPhoto }
             })
+        } else if let fallbackAsset {
+            Image(fallbackAsset).resizable().scaledToFill()
         } else {
-            Image("selfie").resizable().scaledToFill()
+            unavailableJourneyPhoto
         }
+    }
+
+    private var unavailableJourneyPhoto: some View {
+        VStack(spacing: 7) {
+            Image(systemName: "photo").font(.system(size: 22, weight: .medium))
+            Text("Photo unavailable").font(FPFont.body(11, weight: .medium))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(FPStyle.surface)
+        .foregroundStyle(FPStyle.muted)
     }
 
     private func page<Content: View>(dark: Bool = false, tabs: Bool = false, @ViewBuilder content: () -> Content) -> some View {

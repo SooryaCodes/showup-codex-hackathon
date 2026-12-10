@@ -32,6 +32,19 @@ struct ShowupJourneyDay: Decodable, Identifiable, Equatable {
         case photoPath = "photo_path", weightKg = "weight_kg", caption, note
         case photoURL = "photo_url"
     }
+
+    var bundledPhotoAssetName: String? {
+        let source = photoPath ?? photoURL?.path ?? ""
+        switch URL(fileURLWithPath: source).lastPathComponent.lowercased() {
+        case "selfie.jpg": return "DemoProgressSelfie"
+        case "hero.jpg": return "DemoProgressHero"
+        case "lift.jpg": return "DemoProgressLift"
+        case "flex.jpg": return "DemoProgressFlex"
+        case "user_bench.jpg": return "DemoProgressBench"
+        case "user_mirror.jpg": return "DemoProgressMirror"
+        default: return nil
+        }
+    }
 }
 
 struct ShowupMealMacro: Decodable, Equatable {
@@ -126,11 +139,10 @@ enum ShowupDataService {
 
     static func fetchJourneyDays() async throws -> [ShowupJourneyDay] {
         let client = try ShowupSupabaseService.client()
-        guard let userID = try await authenticatedUserID(client) else { return [] }
+        _ = try await authenticatedUserID(client)
         let rows: [RawJourneyDay] = try await client
             .from("check_ins")
             .select("id,check_in_date,check_in_type,photo_path,weight_kg,caption,note")
-            .eq("user_id", value: userID.uuidString)
             .order("check_in_date", ascending: false)
             .limit(90)
             .execute()
@@ -160,11 +172,10 @@ enum ShowupDataService {
 
     static func fetchMealHistory() async throws -> [ShowupMealHistory] {
         let client = try ShowupSupabaseService.client()
-        guard let userID = try await authenticatedUserID(client) else { return [] }
+        _ = try await authenticatedUserID(client)
         return try await client
             .from("meals")
             .select("id,meal_type,eaten_at,photo_path,notes,meal_items(name,calories,protein_g,carbs_g,fat_g)")
-            .eq("user_id", value: userID.uuidString)
             .order("eaten_at", ascending: false)
             .limit(100)
             .execute()
@@ -173,11 +184,10 @@ enum ShowupDataService {
 
     static func fetchWorkoutHistory() async throws -> [ShowupWorkoutHistory] {
         let client = try ShowupSupabaseService.client()
-        guard let userID = try await authenticatedUserID(client) else { return [] }
+        _ = try await authenticatedUserID(client)
         return try await client
             .from("workout_sessions")
             .select("id,activity,started_at,duration_seconds,notes")
-            .eq("user_id", value: userID.uuidString)
             .order("started_at", ascending: false)
             .limit(100)
             .execute()
@@ -202,7 +212,7 @@ enum ShowupDataService {
     @discardableResult
     static func upsertWorkoutCheckIn(mood: Int, energy: Int, note: String) async throws -> Bool {
         let client = try ShowupSupabaseService.client()
-        guard try await authenticatedUserID(client) != nil else { return false }
+        guard try await optionalAuthenticatedUserID(client) != nil else { return false }
 
         let params = WorkoutCheckInParams(
             checkInDate: localDateString(from: Date()),
@@ -231,7 +241,7 @@ enum ShowupDataService {
         guard !items.isEmpty else { throw ShowupDataServiceError.noMealItems }
 
         let client = try ShowupSupabaseService.client()
-        guard let userID = try await authenticatedUserID(client) else { return false }
+        guard let userID = try await optionalAuthenticatedUserID(client) else { return false }
 
         let meal = MealInsert(
             userID: userID,
@@ -277,9 +287,13 @@ enum ShowupDataService {
         return true
     }
 
-    private static func authenticatedUserID(_ client: SupabaseClient) async throws -> UUID? {
-        guard client.auth.currentSession != nil else { return nil }
+    private static func authenticatedUserID(_ client: SupabaseClient) async throws -> UUID {
         return try await client.auth.session.user.id
+    }
+
+    private static func optionalAuthenticatedUserID(_ client: SupabaseClient) async throws -> UUID? {
+        guard client.auth.currentSession != nil else { return nil }
+        return try await authenticatedUserID(client)
     }
 
     private static func localDateString(from date: Date) -> String {

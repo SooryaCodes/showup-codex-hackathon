@@ -39,7 +39,7 @@ private let socialProfileRoutes: Set<String> = ["Crew", "CrewFeed", "CrewChat", 
 struct RoyaleFlowView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var screen: RoyaleScreen = .hub
-    @State private var externalRoute: String?
+    @State private var externalRoute: String? = "Onboarding"
     @State private var mode: BattleMode = .squats
     @State private var countdownSeconds = 3
     @State private var seconds = 60
@@ -103,8 +103,16 @@ struct RoyaleFlowView: View {
         .onDisappear { timer?.invalidate() }
         .task {
             guard let client = try? ShowupSupabaseService.client() else { return }
-            for await (_, session) in client.auth.authStateChanges {
+            for await (event, session) in client.auth.authStateChanges {
                 signedInEmail = session?.user.email
+                switch event {
+                case .initialSession:
+                    navigateRoute(session == nil ? "Onboarding" : "Main")
+                case .signedOut:
+                    navigateRoute("Onboarding")
+                default:
+                    break
+                }
             }
         }
     }
