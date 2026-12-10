@@ -247,3 +247,20 @@ img.avatar{object-fit:cover;padding:0;background:#f4f4f3}
 @media (min-width: 1024px) {
   .screen-view.view-hub, .screen-view.view-lobby, .screen-view.view-results { max-width: 960px; padding: 40px 48px 48px; }
 }
+
+/* Rep Royale hub on desktop: one clean column instead of the old 12-column grid */
+@media (min-width: 760px) {
+  .screen-view.view-hub { display: flex; flex-direction: column; gap: 20px; }
+  .screen-view.view-hub > * { grid-column: auto !important; grid-row: auto !important; }
+  .screen-view.view-hub > .recent { flex-direction: row; }
+  .screen-view.view-hub > .hero { min-height: 0; }
+}
+
+/* Desktop frame hardening (production CSS order can differ from dev) */
+@media (min-width: 1024px) {
+  html, body { background: #fff !important; }
+  .app-frame { min-height: 100dvh; }
+  .app-sidebar { position: sticky !important; top: 0; height: 100dvh !important; align-self: start; overflow-y: auto; }
+  .app-main { min-width: 0 !important; background: #fff; overflow-x: clip; }
+  .app-main .device, .app-main .screen-view { max-width: 100%; }
+}

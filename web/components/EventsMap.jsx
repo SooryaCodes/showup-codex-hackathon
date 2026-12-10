@@ -65,11 +65,13 @@ export default function EventsMap({ activities, onOpen, myLocation, onLocate, he
       if (cancelled || !box.current || map.current) return;
       map.current = L.map(box.current, { zoomControl: false, attributionControl: true }).setView(THRISSUR, 13);
       L.control.zoom({ position: 'bottomright' }).addTo(map.current);
-      // Clean, light basemap so the pins stand out (CARTO Positron, open data from OpenStreetMap).
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 20,
-        subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+      // Clean light-grey basemap with labels on top, so the pins stand out (Esri, free with attribution).
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16,
+        attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
+      }).addTo(map.current);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 16,
       }).addTo(map.current);
       layer.current = L.layerGroup().addTo(map.current);
       setStatus('ready');
@@ -106,7 +108,7 @@ export default function EventsMap({ activities, onOpen, myLocation, onLocate, he
       points.push([a.latitude, a.longitude]);
     }
     if (myLocation) points.push(myLocation);
-    if (points.length > 1) map.current.fitBounds(points, { padding: [36, 36], maxZoom: 14 });
+    if (points.length > 1) map.current.fitBounds(points, { padding: [48, 48], maxZoom: 14 });
     else if (points.length === 1) map.current.setView(points[0], 14);
   }, [status, activities, myLocation]); // eslint-disable-line react-hooks/exhaustive-deps
 

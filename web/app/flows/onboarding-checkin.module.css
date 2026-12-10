@@ -463,6 +463,7 @@
 .goalCard small { font-size: 12px; color: var(--muted); line-height: 1.3; }
 .goalCardOn { border-color: var(--ink); background: var(--ink); color: #fff; }
 .goalCardOn small { color: #bdbdbd; }
+.goalCardOn b, .goalCard.goalCardOn b { color: #fff !important; }
 .setupHint { display: block; margin: 8px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .onboardingPage .welcomeArt { flex: 0 0 auto !important; height: min(28vh, 240px) !important; margin-top: 6px !important; }
 .onboardingInner { padding-top: max(20px, calc(env(safe-area-inset-top) + 8px)) !important; }
@@ -471,3 +472,48 @@
 .onboardingPage .welcomeFlame { width: 64px !important; height: 64px !important; }
 .onboardingPage .onboardingInner { gap: 14px !important; }
 @media (max-width: 759px) { .onboardingPage { padding-top: calc(env(safe-area-inset-top) + 12px) !important; } }
+
+/* Daily checklist + level */
+.checklist { border: 1px solid var(--line); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.checklistHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.checklistHead strong { display: block; font: 600 18px/1.2 var(--tight, 'InterTight'), Inter, sans-serif; margin-top: 2px; }
+.checklistEyebrow { font-size: 12px; color: var(--muted); }
+.levelBadge { display: flex; flex-direction: column; align-items: flex-end; padding: 6px 12px; border-radius: 14px; background: #ece8ff; color: #5b3bff; }
+.levelBadge b { font-size: 15px; }
+.levelBadge small { font-size: 11px; color: #5b3bff; opacity: .8; }
+.levelBar { height: 6px; border-radius: 3px; background: var(--surface, #f4f4f3); overflow: hidden; }
+.levelBar i { display: block; height: 100%; border-radius: 3px; background: #5b3bff; transition: width .6s cubic-bezier(.2,.7,.2,1); }
+.levelHint { font-size: 12px; color: var(--muted); }
+.checklistItems { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; }
+.checklistItems li + li { border-top: 1px solid var(--line); }
+.checklistItems button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 2px; border: 0; background: transparent; text-align: left; min-height: 52px; }
+.checkBox { width: 24px; height: 24px; flex: none; border-radius: 8px; border: 2px solid #d4d4d1; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; }
+.checkDone .checkBox { background: #5b3bff; border-color: #5b3bff; }
+.checkText { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.checkText b { font-size: 14px; font-weight: 600; }
+.checkDone .checkText b { color: var(--muted); text-decoration: line-through; text-decoration-color: #c4c4c1; }
+.checkText small { font-size: 12px; color: var(--muted); }
+.checkGo { font-size: 20px; color: var(--muted); }
+
+/* Today loading / error states */
+.todaySkeleton { display: grid; gap: 12px; padding-top: 12px; }
+.todaySkeleton i { display: block; height: 120px; border-radius: 24px; background: linear-gradient(90deg, #f4f4f3 0%, #ececea 50%, #f4f4f3 100%); background-size: 200% 100%; animation: todayShimmer 1.2s ease-in-out infinite; }
+.todaySkeleton i:first-child { height: 210px; background-color: #0a0a0a; }
+@keyframes todayShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.todayError { padding: 32px 20px; border: 1px solid var(--line); border-radius: 24px; text-align: center; }
+.todayError h2 { margin: 0 0 6px; font-size: 18px; }
+.todayError p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.todayError button { height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: #0a0a0a; color: #fff; font-weight: 600; }
+
+/* Desktop: the checklist gets its own full-width row under the streak card */
+@media (min-width: 760px) {
+  .dashboard > .checklist { grid-column: 1 / -1; grid-row: 6; }
+  .dashboard > .royaleBanner { grid-column: 1 / -1 !important; grid-row: 5 !important; }
+  .dashboard > .crewBanner { grid-row: 7; }
+  .dashboard > .checklistItems, .checklist .checklistItems { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .checklist .checklistItems li + li { border-top: 0; }
+  .checklist .checklistItems li { border-top: 1px solid var(--line); }
+}
+
+/* Dark icon buttons keep a white icon on light pages */
+.iconButton.iconButtonDark, .iconButton.iconButtonDark * { color: #fff !important; }

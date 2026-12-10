@@ -320,6 +320,34 @@ function JoinCrewPage({ navigate, code, setCode, notify }) {
   </div></main>;
 }
 
+/** Today's to-dos. Each one earns points; finishing them keeps the streak alive. */
+function DailyChecklist({ progress: p, navigate }) {
+  const items = [
+    { key: 'checkin', label: 'Check in for today', hint: '+10 points, +5 with a photo', done: p.today_checked_in, action: () => navigate('Camera') },
+    { key: 'meal', label: p.today_meals ? `Meals logged · ${p.today_meals}` : 'Log a meal', hint: '+5 points each', done: p.today_meals > 0, action: () => navigate('MealCapture') },
+    { key: 'protein', label: `Protein ${p.today_protein} / ${p.protein_target} g`, hint: '+10 points when you hit it', done: p.today_protein >= p.protein_target, action: () => navigate('MealCapture') },
+    { key: 'move', label: 'Move: a battle or a counted set', hint: '+15 points a battle', done: p.today_moved, action: () => navigate('RoyaleHub') },
+  ];
+  const done = items.filter((i) => i.done).length;
+  const span = Math.max(1, p.next_level - p.level_floor);
+  const pct = Math.min(100, Math.round(((p.points - p.level_floor) / span) * 100));
+  return <section className={styles.checklist} aria-label="Today's checklist">
+    <div className={styles.checklistHead}>
+      <div><span className={styles.checklistEyebrow}>Today · {done} of {items.length} done</span><strong>{done === items.length ? 'All done. See you tomorrow.' : 'Your daily checklist'}</strong></div>
+      <div className={styles.levelBadge} title={`${p.points} points`}><b>Lv {p.level}</b><small>+{p.today_points} today</small></div>
+    </div>
+    <div className={styles.levelBar} role="progressbar" aria-label="Progress to next level" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>
+    <span className={styles.levelHint}>{p.points} points · {p.next_level - p.points} to level {p.level + 1}</span>
+    <ul className={styles.checklistItems}>{items.map((item) => <li key={item.key}>
+      <button type="button" onClick={item.action} className={item.done ? styles.checkDone : ''} aria-pressed={item.done}>
+        <span className={styles.checkBox} aria-hidden="true">{item.done ? '✓' : ''}</span>
+        <span className={styles.checkText}><b>{item.label}</b><small>{item.hint}</small></span>
+        {!item.done && <span className={styles.checkGo} aria-hidden="true">›</span>}
+      </button>
+    </li>)}</ul>
+  </section>;
+}
+
 function MainPage({ navigate }) {
   const [quote, setQuote] = useState(null);
   const [quoteState, setQuoteState] = useState('loading');
@@ -332,6 +360,15 @@ function MainPage({ navigate }) {
   const week = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   const t = useTodayData();
   const live = t?.signedIn && !t.error;
+  // Signed-out visitors go to the welcome screen instead of seeing placeholder numbers.
+  useEffect(() => { if (t && t.signedIn === false) navigate('Onboarding'); }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!live) {
+    return <main className={[styles.page, styles.lightPage, styles.dashboardPage].join(' ')}><div className={styles.dashboard}>
+      {t?.error
+        ? <section className={styles.todayError} role="alert"><h2>We couldn't load today</h2><p>Check your connection and try again.</p><button type="button" onClick={() => window.location.reload()}>Try again</button></section>
+        : <div className={styles.todaySkeleton} aria-busy="true" aria-label="Loading today"><i /><i /><i /><i /></div>}
+    </div></main>;
+  }
   const weekState = (index) => { if (!live) return index < 3 ? styles.weekComplete : index === 3 ? styles.weekToday : ''; const d = t.week[index]; return d.done ? styles.weekComplete : d.today ? styles.weekToday : ''; };
   const streak = live ? t.streak : 23;
   const sessionGoal = live ? t.sessionGoal : 6;
@@ -341,6 +378,7 @@ function MainPage({ navigate }) {
     <section className={styles.streakCard} aria-label={`Current streak: ${streak} days`}><img src={asset('icon_flame.png')} alt="" /><span className={styles.cardEyebrow}>Current streak</span><strong>{streak}<small> {streak === 1 ? 'day' : 'days'}</small></strong><div className={styles.weekDots}>{week.map((day, index) => <span key={index}><i>{day}</i><b className={weekState(index)} /></span>)}</div><button type="button" className={styles.checkinSlider} onClick={() => navigate('Camera')}><span><ScanLine size={19} /></span><b>{live && t.checkedInToday ? `Checked in · day ${streak} · make a Day Card` : `Slide to check in · ${live ? t.todaySplit : 'Push'}${live && /day$/i.test(t.todaySplit) ? '' : ' day'}`}</b><span aria-hidden="true">›››</span></button></section>
     <section className={styles.quoteCard} aria-label="Daily quote"><span className={styles.quoteGlyph}>“</span><div className={styles.quoteCopy}><p>{quote?.quote || (quoteState === 'loading' ? 'Loading today’s reminder…' : 'Today’s quote is unavailable right now.')}</p><span>{quote ? `— ${quote.author}` : 'DAILY QUOTE'}</span></div><nav aria-label="Progress links"><a href="/journey">Journey <ArrowRight size={14} /></a><a href="/meals">Meals <ArrowRight size={14} /></a></nav></section>
     <div className={styles.todayHeading}><h2>Today</h2><button type="button" onClick={() => window.location.assign('/journey')}>See journey</button></div>
+    {live && t.progress && <DailyChecklist progress={t.progress} navigate={navigate} />}
     <div className={styles.todayMetrics}><button type="button" className={styles.metricCard} onClick={() => navigate('Nutrition')}><span>Protein <small>{live ? (t.proteinLeft ? `${t.proteinLeft} g left` : 'target hit') : '46 g left'}</small></span><strong>{live ? t.protein : 84} <small>/ {live ? t.proteinTarget : 130} g</small></strong><i className={styles.metricProgress}><b style={{ width: `${live ? Math.min(100, Math.round((t.protein / t.proteinTarget) * 100)) : 65}%` }} /></i></button><button type="button" className={styles.metricCard} onClick={() => navigate('Progress')}><span>This week <small>Goal {sessionGoal}</small></span><strong>{sessions} <small>{sessions === 1 ? 'session' : 'sessions'}</small></strong><i className={styles.sessionProgress}>{Array.from({ length: sessionGoal }, (_, i) => i + 1).map((x) => <b key={x} className={x <= sessions ? styles.sessionDone : ''} />)}</i></button></div>
     <button type="button" className={styles.royaleBanner} onClick={() => navigate('Lobby')}><span className={styles.royaleIcon}><Zap size={20} /></span><span className={styles.royaleText}><small>Rep Royale · {live && t.challenge ? <>today <i />{t.challenge.hoursLeft}h left</> : 'live crew battles'}</small><b>{live && t.challenge ? `${t.challenge.title}${t.challenge.best != null ? ` · crew best ${t.challenge.best}` : ''}` : live ? 'Start a battle with your crew' : '60s squats · crew best 51'}</b></span><span className={styles.battleButton}>Battle</span></button>
     <button type="button" className={styles.crewBanner} onClick={() => navigate(live && t.crewName ? 'SessionPlan' : live ? 'Crew' : 'Buddy')}><img src={asset('crew.jpg')} alt="" /><span><b>{live ? (t.crewName ? `${t.crewName}${t.plan ? ` · ${t.plan.time}` : ''}` : 'Find your crew') : 'Gym Bros · 6:30 PM'}</b><small>{live ? (t.plan ? (t.plan.others.length ? `${t.plan.others.slice(0, 2).join(' and ')} ${t.plan.others.length === 1 ? 'is' : 'are'} in` : 'Be the first in') : t.crewName ? 'No session planned yet' : 'Start one or join with a code') : 'Rahul and Ameen are in'}</small></span><span className={styles.crewOnline}><i />{live ? (t.plan ? `${t.plan.going} in` : '') : '3 in'}</span></button>

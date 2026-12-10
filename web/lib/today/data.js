@@ -32,13 +32,15 @@ export function useTodayData() {
       const now = new Date();
       const start = weekStart(now);
       const today0 = new Date(now); today0.setHours(0, 0, 0, 0);
-      const [profileRes, statsRes, weekRes, mealsRes, sessionsRes, crewRes] = await Promise.all([
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+      const [profileRes, statsRes, weekRes, mealsRes, sessionsRes, crewRes, progressRes] = await Promise.all([
         supabase.from('profiles').select('display_name,avatar_url,split,days_per_week,protein_target_g').eq('id', user.id).maybeSingle(),
         supabase.rpc('my_stats'),
         supabase.from('check_ins').select('check_in_date').eq('user_id', user.id).gte('check_in_date', iso(start)),
         supabase.from('meals').select('meal_items(protein_g)').eq('user_id', user.id).gte('eaten_at', today0.toISOString()),
         supabase.from('workout_sessions').select('id').eq('user_id', user.id).gte('started_at', start.toISOString()),
         supabase.from('crew_members').select('crew_id,crews(name)').eq('user_id', user.id).order('joined_at', { ascending: true }).limit(1).maybeSingle(),
+        supabase.rpc('my_progress', { p_tz: tz }),
       ]);
       const profile = profileRes.data || {};
       const stats = statsRes.data?.[0] || {};
@@ -88,6 +90,7 @@ export function useTodayData() {
         protein, proteinTarget, proteinLeft: Math.max(0, proteinTarget - protein),
         sessions: sessionsRes.data?.length ?? 0, sessionGoal: profile.days_per_week || 5,
         crewName, challenge, plan,
+        progress: progressRes.data?.[0] || null,
       });
     })().catch(() => { if (active) setData({ signedIn: true, error: true }); });
     return () => { active = false; };

@@ -8,3 +8,5 @@ build/
 .DS_Store
 design_v2_tmp/
 supabase/.temp/
+
+web/.vercel/
