@@ -517,3 +517,15 @@
 /* Long AI item names wrap inside their tile instead of overflowing */
 .foodItem { min-width: 0; overflow: hidden; }
 .foodName { display: block; min-width: 0; overflow-wrap: anywhere; word-break: break-word; line-height: 1.3; }
+
+/* Buddy: keep the composer above the fixed tab bar on phones */
+@media (max-width: 1023px) {
+  .buddyPage { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .buddyPage .messageComposer { position: fixed; z-index: 26; left: 50%; transform: translateX(-50%); width: min(calc(100vw - 32px), 430px); bottom: calc(max(12px, env(safe-area-inset-bottom)) + 76px); background: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / 10%); }
+  .buddyPage .promptRow { margin-bottom: 64px; }
+}
+
+/* Breakdown tiles: protein is labelled, name and portion wrap instead of being cut off */
+.proteinUnit { font-size: 11px; font-weight: 500; color: var(--muted); }
+.foodItem .foodName { white-space: normal; text-align: center; line-height: 1.25; color: var(--ink, #0a0a0a); font-weight: 600; }
+.foodMeta { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }

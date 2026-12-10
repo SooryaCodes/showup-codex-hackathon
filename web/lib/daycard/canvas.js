@@ -47,7 +47,7 @@ function valueFor(id, stats) {
 }
 
 function drawStat(ctx, item, x, y, labelSize, valueSize, color, maxWidth) {
-  const suffix = item.id === 'reps' ? ' ✓' : '';
+  const suffix = item.id === 'reps' && Number(item.value) > 0 ? ' ✓' : '';
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y - valueSize - labelSize, maxWidth, valueSize + labelSize + 12);

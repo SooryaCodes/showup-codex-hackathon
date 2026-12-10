@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { OnboardingCheckinScreen } from './flows/onboarding-checkin';
+import Landing from '../components/landing/Landing';
 import { FoodProgressScreen } from './flows/food-progress';
 import { SocialProfileScreen } from './flows/social-profile';
 import { signIn as signInWithPassword, signOut as signOutFromSupabase, signUp as signUpWithPassword } from './actions/auth';
@@ -373,7 +374,7 @@ export default function Home() {
     if (h && routeNames[h.toLowerCase()]) setScreen(routeNames[h.toLowerCase()]);
     else {
       const supabase = createSupabaseBrowserClient();
-      const start = (signedIn) => { const r = signedIn ? 'Main' : 'Onboarding'; window.history.replaceState(null, '', `#${r}`); window.dispatchEvent(new Event('showup:route')); setScreen(r); };
+      const start = (signedIn) => { if (!signedIn) { setScreen('landing'); return; } window.history.replaceState(null, '', '#Main'); window.dispatchEvent(new Event('showup:route')); setScreen('Main'); };
       if (supabase) supabase.auth.getUser().then(({ data }) => start(!!data?.user)).catch(() => start(false)); else start(false);
     }
     window.addEventListener('popstate', onPop);
@@ -396,6 +397,8 @@ export default function Home() {
     if (!result?.ok) { toast(result?.message || 'Could not sign out.'); return; }
     setAuthUser(null); navigate('Onboarding'); toast('You’re signed out.');
   };
+
+  if (screen === 'landing') return <Landing />;
 
   return <main id="app" aria-live="polite">
     <section className="device">

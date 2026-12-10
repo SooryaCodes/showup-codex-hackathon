@@ -42,6 +42,19 @@ export function useTodayData() {
         supabase.from('crew_members').select('crew_id,crews(name)').eq('user_id', user.id).order('joined_at', { ascending: true }).limit(1).maybeSingle(),
         supabase.rpc('my_progress', { p_tz: tz }),
       ]);
+      // Latest photo check-in, for the camera thumbnail, Day Card and Posted screens.
+      const lastPhotoRes = await supabase.from('check_ins').select('check_in_date,photo_path').eq('user_id', user.id)
+        .not('photo_path', 'is', null).order('check_in_date', { ascending: false }).limit(1).maybeSingle();
+      let lastPhotoUrl = null; let lastPhotoDate = null;
+      const lastPath = lastPhotoRes.data?.photo_path;
+      if (lastPath) {
+        lastPhotoDate = lastPhotoRes.data.check_in_date;
+        if (/^https?:|^\//.test(lastPath)) lastPhotoUrl = lastPath;
+        else {
+          const { data: signed } = await supabase.storage.from('progress').createSignedUrl(lastPath, 3600);
+          lastPhotoUrl = signed?.signedUrl || null;
+        }
+      }
       const profile = profileRes.data || {};
       const stats = statsRes.data?.[0] || {};
       const doneDays = new Set((weekRes.data || []).map((r) => r.check_in_date));
@@ -51,7 +64,7 @@ export function useTodayData() {
       const split = SPLITS[profile.split] || SPLITS.PPL;
       const todaySplit = split[(now.getDay() + 6) % 7];
 
-      let challenge = null; let plan = null; let crewName = null;
+      let challenge = null; let plan = null; let crewName = null; let crewOthers = [];
       const crewId = crewRes.data?.crew_id;
       if (crewId) {
         crewName = crewRes.data?.crews?.name || null;
@@ -63,6 +76,7 @@ export function useTodayData() {
           supabase.rpc('crew_overview', { p_crew_id: crewId }),
         ]);
         const names = Object.fromEntries((overviewRes.data || []).map((m) => [m.user_id, m.display_name]));
+        crewOthers = (overviewRes.data || []).filter((m) => m.user_id !== user.id).map((m) => m.display_name).filter(Boolean);
         if (chRes.data) {
           const parts = chRes.data.challenge_participants || [];
           const best = parts.reduce((b, p) => (Number(p.progress_value) > Number(b?.progress_value || -1) ? p : b), null);
@@ -88,8 +102,11 @@ export function useTodayData() {
         checkedInToday: doneDays.has(iso(now)),
         week, todaySplit,
         protein, proteinTarget, proteinLeft: Math.max(0, proteinTarget - protein),
-        sessions: sessionsRes.data?.length ?? 0, sessionGoal: profile.days_per_week || 5,
-        crewName, challenge, plan,
+        sessions: Math.max(sessionsRes.data?.length ?? 0, doneDays.size), sessionGoal: profile.days_per_week || 5,
+        crewName, crewId: crewId || null, crewOthers, challenge, plan,
+        lastPhotoUrl, lastPhotoDate, todayPhotoUrl: lastPhotoDate === iso(now) ? lastPhotoUrl : null,
+        timeLabel: now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }),
+        nextDay: doneDays.has(iso(now)) ? (stats.streak ?? 0) : (stats.streak ?? 0) + 1,
         progress: progressRes.data?.[0] || null,
       });
     })().catch(() => { if (active) setData({ signedIn: true, error: true }); });

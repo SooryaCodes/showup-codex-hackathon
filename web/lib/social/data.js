@@ -79,7 +79,12 @@ export async function loadCrewBundle(supabase, userId) {
   const sign = (p) => (p && signed[p]) || p;
   return {
     crew,
-    members: members.map((m) => ({ ...m, latest_photo: sign(m.latest_photo), avatar_url: sign(m.avatar_url), isMe: m.user_id === userId })),
+    members: members.map((m) => ({
+      ...m,
+      // The server's "today" is UTC; judge "checked in today" in the viewer's own timezone, like the feed does.
+      checked_in_today: Boolean(m.last_check_in && new Date(m.last_check_in).toDateString() === new Date().toDateString()) || (m.checked_in_today && !m.last_check_in),
+      latest_photo: sign(m.latest_photo), avatar_url: sign(m.avatar_url), isMe: m.user_id === userId,
+    })),
     feed: feed.map((f) => ({ ...f, photo_path: sign(f.photo_path) })),
     messages: messagesRes.data ?? [],
     plan: planRes.data ?? null,

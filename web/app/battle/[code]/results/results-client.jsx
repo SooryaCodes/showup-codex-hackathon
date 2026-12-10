@@ -81,8 +81,10 @@ export default function ResultsClient({ code }) {
   const winner = players[0];
   const mine = players.find((player) => player.id === room?.viewer_player_id);
   const mineIndex = mine ? players.findIndex((player) => player.id === mine.id) : -1;
-  const isTie = winner && players.filter((player) => player.reps === winner.reps).length > 1;
-  const isWinner = winner && mine && winner.id === mine.id && !isTie;
+  const noReps = !winner || winner.reps <= 0;
+  const solo = players.length <= 1;
+  const isTie = !noReps && winner && players.filter((player) => player.reps === winner.reps).length > 1;
+  const isWinner = !noReps && !solo && winner && mine && winner.id === mine.id && !isTie;
   const gap = winner && mine ? Math.max(0, winner.reps - mine.reps) : 0;
   const rankAt = (index) => {
     if (index < 0) return '—';
@@ -94,7 +96,7 @@ export default function ResultsClient({ code }) {
   };
 
   async function shareResult() {
-    const summary = winner
+    const summary = winner && !noReps && !solo
       ? winner.display_name + ' won Rep Royale with ' + winner.reps + ' reps. Join the next battle: ' + window.location.origin + '/battle'
       : 'Join my next Rep Royale battle: ' + window.location.origin + '/battle';
     try {
@@ -135,10 +137,12 @@ export default function ResultsClient({ code }) {
 
         <section className="result-hero">
           <Crown className="crown" aria-hidden="true" />
-          <span className="hint" style={{ color: '#9a9a9a' }}>{isTie ? 'Tie game' : 'Winner'}</span>
+          <span className="hint" style={{ color: '#9a9a9a' }}>{noReps ? 'Battle finished' : solo ? 'Solo battle' : isTie ? 'Tie game' : 'Winner'}</span>
           <div className="winner-line">
-            <span className="winner">{isTie ? 'It’s a tie' : winner?.id === room.viewer_player_id ? 'You' : winner?.display_name || 'Battle winner'}</span>
-            {mine && !isWinner && !isTie && <span className="small" style={{ color: '#9a9a9a' }}>beat you by {gap} {gap === 1 ? 'rep' : 'reps'}</span>}
+            <span className="winner">{noReps ? 'No reps counted' : solo ? `${mine?.reps ?? 0} ${room.exercise.toLowerCase()}` : isTie ? 'It’s a tie' : winner?.id === room.viewer_player_id ? 'You' : winner?.display_name || 'Battle winner'}</span>
+            {noReps && <span className="small" style={{ color: '#9a9a9a' }}>Stand where the camera sees your whole body and try again.</span>}
+            {!noReps && solo && <span className="small" style={{ color: '#9a9a9a' }}>Invite your crew next time to make it a race.</span>}
+            {!noReps && !solo && mine && !isWinner && !isTie && <span className="small" style={{ color: '#9a9a9a' }}>beat you by {gap} {gap === 1 ? 'rep' : 'reps'}</span>}
             {isWinner && <span className="small" style={{ color: '#9a9a9a' }}>You took the top spot.</span>}
             {isTie && <span className="small" style={{ color: '#9a9a9a' }}>You tied for the top spot.</span>}
           </div>

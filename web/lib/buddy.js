@@ -21,8 +21,20 @@ async function invokeBuddy(action, payload = {}) {
   return data;
 }
 
-export function chatWithBuddy({ message, history = [] }) {
-  return invokeBuddy('chat', { message, history: history.slice(-8) });
+export function chatWithBuddy({ message, history = [], profile = null }) {
+  // The function reads check-ins and meals itself; the plan targets come along as a short opening exchange.
+  const facts = profile ? [
+    profile.goal && `goal: ${String(profile.goal).replace(/_/g, ' ')}`,
+    profile.proteinTarget && `daily protein target: ${profile.proteinTarget} g`,
+    profile.proteinToday != null && `protein so far today: ${profile.proteinToday} g`,
+    profile.daysPerWeek && `trains ${profile.daysPerWeek} days a week`,
+    profile.split && `plan: ${profile.split}`,
+  ].filter(Boolean) : [];
+  const context = facts.length ? [
+    { role: 'user', content: `About me: ${facts.join('; ')}.` },
+    { role: 'assistant', content: 'Got it, I will keep that in mind.' },
+  ] : [];
+  return invokeBuddy('chat', { message, history: [...context, ...history.slice(-6)] });
 }
 
 export function estimateMealPhoto({ image, description }) {

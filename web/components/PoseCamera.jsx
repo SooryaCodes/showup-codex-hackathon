@@ -75,7 +75,7 @@ const PHASE_LABELS = {
   jumpingJack: { unknown: 'Ready', moving: 'Move through range', closed: 'Closed', open: 'Open' },
 };
 
-export default function PoseCamera({ exercise = 'squat', reps = 0, target = 10, demo = false, onRep, onDemoRep }) {
+export default function PoseCamera({ exercise = 'squat', reps = 0, target = 10, demo = false, onRep, onDemoRep, onStatus }) {
   const canvasRef = useRef(null);
   const counter = useRepCounter({ exercise, onRep });
   const kind = String(exercise).toLowerCase().replace(/s$/, '').replaceAll('-', '').replaceAll(' ', '');
@@ -86,6 +86,7 @@ export default function PoseCamera({ exercise = 'squat', reps = 0, target = 10, 
       ? 'Camera unavailable'
       : counter.status === 'loading-model' ? 'Loading pose tracking' : 'Starting camera';
   const done = reps >= target;
+  useEffect(() => { if (typeof onStatus === 'function') onStatus(counter.status); }, [counter.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let animationFrame = 0;

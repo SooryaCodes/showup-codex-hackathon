@@ -1,13 +1,14 @@
+// Neutral placeholders until the signed-in user's real numbers load.
 export const DAYCARD_STATS = [
-  { id: 'workout', label: 'Workout', value: 'Push' },
-  { id: 'time', label: 'Time', value: '58 min' },
-  { id: 'lift', label: 'Top lift', value: 'Bench 62.5 kg PR' },
-  { id: 'reps', label: 'Reps counted', value: '44' },
-  { id: 'streak', label: 'Streak', value: '23 days' },
-  { id: 'crew', label: 'Crew', value: 'Gym Bros' },
-  { id: 'protein', label: 'Protein', value: '116 / 130 g' },
-  { id: 'date', label: 'Date', value: '10 Dec' },
-  { id: 'battle', label: 'Battle', value: 'Won · 44 reps' },
+  { id: 'workout', label: 'Workout', value: 'Workout' },
+  { id: 'time', label: 'Time', value: '—' },
+  { id: 'lift', label: 'Top lift', value: '—' },
+  { id: 'reps', label: 'Reps counted', value: '0' },
+  { id: 'streak', label: 'Streak', value: '—' },
+  { id: 'crew', label: 'Crew', value: 'Solo' },
+  { id: 'protein', label: 'Protein', value: '—' },
+  { id: 'date', label: 'Date', value: '—' },
+  { id: 'battle', label: 'Battle', value: '—' },
 ];
 
 export const DAYCARD_LAYOUTS = [
@@ -21,7 +22,7 @@ export const DAYCARD_LAYOUTS = [
 ];
 
 export const DAYCARD_CAPTIONS = {
-  Hype: 'Day 23. Bench moved 62.5 for five. Not stopping now.',
-  Funny: 'Day 23 of telling my bed “not today”. Bench 62.5, ego intact.',
-  Savage: '23 days straight. Rahul, the push-up challenge is waiting.',
+  Hype: 'Showed up today. Not stopping now.',
+  Funny: 'Chose the gym over my bed. Bed is furious.',
+  Savage: 'Showed up again. Your move.',
 };

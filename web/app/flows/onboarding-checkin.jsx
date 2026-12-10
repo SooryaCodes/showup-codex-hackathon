@@ -17,6 +17,7 @@ import { dicebear } from '../../lib/avatar';
 import PoseCamera from '../../components/PoseCamera';
 
 const asset = (name) => '/assets/' + name;
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const activities = ['Push', 'Pull', 'Legs', 'Rest', 'MMA', 'Run', 'Rest'];
 const activityCycle = ['Push', 'Pull', 'Legs', 'MMA', 'Run', 'Rest'];
@@ -65,6 +66,8 @@ export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () =
   const [authError, setAuthError] = useState('');
   const [localNotice, setLocalNotice] = useState('');
   const [checkinSaving, setCheckinSaving] = useState(false);
+  const [verified, setVerified] = useState(true);
+  const today = useTodayData();
 
   const notify = (message) => {
     setLocalNotice(message);
@@ -79,12 +82,16 @@ export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () =
     if (typeof onAuth === 'function') onAuth(form);
     else notify('Authentication is not connected yet. Your details were not sent.');
   };
-  const completeCheckin = async () => {
+  const [justPhoto, setJustPhoto] = useState('');
+  const completeCheckin = async (skipped = false) => {
     if (checkinSaving) return;
     setCheckinSaving(true);
+    if (skipped) setVerified(false);
     try {
       let photoDataUrl = '';
       try { photoDataUrl = window.localStorage.getItem('showupDayCardPhoto') || window.sessionStorage.getItem('showupDayCardPhoto') || ''; } catch { /* Photo can be added again later. */ }
+      setJustPhoto(photoDataUrl);
+      try { window.sessionStorage.setItem('showup:lastReps', String(skipped ? 0 : reps)); } catch { /* optional */ }
       const result = await saveDailyCheckin({ photoDataUrl });
       if (!result.persisted) notify('Check-in saved in this demo. Sign in to sync it.');
       else if (result.photoSaved) notify('Workout check-in and photo saved.');
@@ -116,10 +123,10 @@ export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () =
     Calibrate: <CalibratePage navigate={go} />,
     JoinCrew: <JoinCrewPage navigate={go} code={code} setCode={setCode} notify={notify} />,
     Main: <MainPage navigate={go} />,
-    Camera: <CameraPage navigate={go} style={cameraStyle} setStyle={setCameraStyle} side={cameraSide} setSide={setCameraSide} timerOn={timerOn} setTimerOn={setTimerOn} notify={notify} />,
-    RepVerify: <RepVerifyPage navigate={go} reps={reps} setReps={setReps} onComplete={completeCheckin} saving={checkinSaving} />,
-    DayCard: <DayCardPage navigate={go} style={cardStyle} setStyle={setCardStyle} notify={notify} />,
-    Posted: <PostedPage navigate={go} />,
+    Camera: <CameraPage navigate={go} style={cameraStyle} setStyle={setCameraStyle} side={cameraSide} setSide={setCameraSide} timerOn={timerOn} setTimerOn={setTimerOn} notify={notify} today={today} />,
+    RepVerify: <RepVerifyPage navigate={go} reps={reps} setReps={setReps} onComplete={() => completeCheckin(false)} onSkip={() => completeCheckin(true)} saving={checkinSaving} today={today} />,
+    DayCard: <DayCardPage navigate={go} style={cardStyle} setStyle={setCardStyle} notify={notify} today={today} reps={verified ? reps : 0} photo={justPhoto} />,
+    Posted: <PostedPage navigate={go} today={today} reps={verified ? reps : 0} photo={justPhoto} />,
     Notifications: <NotificationsPage navigate={go} notify={notify} />,
   };
 
@@ -202,7 +209,24 @@ function SignInPage({ navigate }) {
       if (profileError) throw profileError;
       navigate(profile?.onboarded_at ? 'Main' : 'Setup');
     } catch (cause) {
-      setError(cause?.message || 'Could not sign in. Check your details and try again.');
+      const msg = cause?.message || '';
+      setError(/invalid login credentials/i.test(msg) ? 'Email or password is wrong. Try again or reset your password.'
+        : /already registered|already exists/i.test(msg) ? 'An account with this email already exists. Sign in instead.'
+        : msg || 'Could not sign in. Check your details and try again.');
+    } finally { setBusy(false); }
+  };
+
+  const forgotPassword = async () => {
+    const value = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { setError('Enter your email above, then tap Forgot password.'); return; }
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(value, { redirectTo: 'https://showup.zevora.io' });
+      if (resetError) throw resetError;
+      setNotice('Check your email for a link to reset your password.');
+    } catch (cause) {
+      setError(cause?.message || 'Could not send the reset email. Try again in a minute.');
     } finally { setBusy(false); }
   };
 
@@ -237,6 +261,7 @@ function SignInPage({ navigate }) {
           {notice && <p className={styles.emailMessage} role="status">{notice}</p>}
           <PrimaryButton type="submit" light disabled={busy}>{busy ? 'Connecting…' : mode === 'signUp' ? 'Create account' : 'Sign in with email'}</PrimaryButton>
         </form>
+        {mode === 'signIn' && <button type="button" className={styles.emailSwitch} onClick={forgotPassword} disabled={busy}>Forgot password?</button>}
         <button type="button" className={styles.demoButton} onClick={tryDemo} disabled={busy}><span><strong>Try the demo</strong><small>See the app with a month of example data</small></span><ArrowRight size={18} /></button>
         <button type="button" className={styles.emailSwitch} onClick={() => { setMode(mode === 'signIn' ? 'signUp' : 'signIn'); setError(''); setNotice(''); }}>{mode === 'signIn' ? 'New to Showup? Create an account' : 'Already have an account? Sign in'}</button>
         <p className={styles.terms}>By continuing you agree to the Terms and Privacy Policy.</p>
@@ -250,6 +275,24 @@ function SetupPage({ navigate, goal, setGoal, protein, setProtein }) {
   const [error, setError] = useState('');
   const [daysPerWeek, setDaysPerWeek] = useState(4);
   const [touchedProtein, setTouchedProtein] = useState(false);
+  const [editing, setEditing] = useState(false);
+  // Opened from Settings: start from the saved plan and go back there after saving.
+  useEffect(() => {
+    let edit = false;
+    try { edit = sessionStorage.getItem('showup:editPlan') === '1'; sessionStorage.removeItem('showup:editPlan'); } catch { /* storage off */ }
+    if (!edit) return;
+    setEditing(true);
+    const supabase = createSupabaseBrowserClient();
+    supabase?.auth.getUser().then(async ({ data }) => {
+      if (!data?.user) return;
+      const { data: profile } = await supabase.from('profiles').select('goal,days_per_week,protein_target_g').eq('id', data.user.id).maybeSingle();
+      if (!profile) return;
+      const label = { lose_fat: 'Lose fat', build_muscle: 'Build muscle', get_fit: 'Get fitter', stay_consistent: 'Stay consistent' }[profile.goal];
+      if (label) setGoal(label);
+      if (profile.days_per_week) setDaysPerWeek(profile.days_per_week);
+      if (profile.protein_target_g) { setProtein(profile.protein_target_g); setTouchedProtein(true); }
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const goals = [['Lose fat', 'Get leaner, keep strength'], ['Build muscle', 'Get bigger and stronger'], ['Get fitter', 'More energy and stamina'], ['Stay consistent', 'Just keep showing up']];
   const suggested = { 'Lose fat': 130, 'Build muscle': 150, 'Get fitter': 110, 'Stay consistent': 100 };
   const chooseGoal = (item) => { setGoal(item); if (!touchedProtein) setProtein(suggested[item] || 120); };
@@ -258,7 +301,7 @@ function SetupPage({ navigate, goal, setGoal, protein, setProtein }) {
     setSaving(true); setError('');
     try {
       await saveOnboardingProfile({ goal, daysPerWeek, proteinTarget: protein });
-      navigate('JoinCrew');
+      navigate(editing ? 'Settings' : 'JoinCrew');
     } catch (cause) {
       setError(cause?.message || 'Your plan could not be saved. Please try again.');
     } finally { setSaving(false); }
@@ -266,16 +309,16 @@ function SetupPage({ navigate, goal, setGoal, protein, setProtein }) {
   const planName = daysPerWeek <= 3 ? 'full-body workouts' : daysPerWeek === 4 ? 'upper body / lower body days' : 'push, pull and leg days';
   return <main className={[styles.page, styles.lightPage].join(' ')}>
     <div className={styles.narrowPage}>
-      <div className={styles.stepHeader}><BackButton to="SignIn" navigate={navigate} /><Progress step={1} /><span className={styles.stepCount}>Step 1 of 2</span></div>
-      <Heading title="What are you training for?" detail="You can change all of this later in Settings." />
+      <div className={styles.stepHeader}><BackButton to={editing ? 'Settings' : 'SignIn'} navigate={navigate} />{editing ? <span className={styles.stepCount}>Your plan</span> : <><Progress step={1} /><span className={styles.stepCount}>Step 1 of 2</span></>}</div>
+      <Heading title={editing ? 'Edit your plan' : 'What are you training for?'} detail={editing ? 'Changes apply from today.' : 'You can change all of this later in Settings.'} />
       <section className={styles.formSection} aria-labelledby="goal-heading"><h2 className={styles.sectionLabel} id="goal-heading">Your goal</h2>
-        <div className={styles.goalList}>{goals.map(([item, hint]) => <button key={item} type="button" onClick={() => chooseGoal(item)} aria-pressed={goal === item} className={[styles.goalCard, goal === item ? styles.goalCardOn : ''].filter(Boolean).join(' ')}><b>{item}</b><small>{hint}</small></button>)}</div></section>
+        <div className={styles.goalList}>{goals.map(([item, hint]) => <button key={item} type="button" aria-label={`${item}: ${hint}`} onClick={() => chooseGoal(item)} aria-pressed={goal === item} className={[styles.goalCard, goal === item ? styles.goalCardOn : ''].filter(Boolean).join(' ')}><b>{item}</b><small>{hint}</small></button>)}</div></section>
       <section className={styles.formSection} aria-labelledby="days-heading"><h2 className={styles.sectionLabel} id="days-heading">Workouts per week</h2>
         <div className={styles.goalOptions}>{[2, 3, 4, 5, 6].map((n) => <button key={n} type="button" onClick={() => setDaysPerWeek(n)} aria-pressed={daysPerWeek === n} className={[styles.choiceChip, daysPerWeek === n ? styles.choiceSelected : ''].filter(Boolean).join(' ')}>{n} days</button>)}</div>
         <p className={styles.setupHint}>We'll plan {planName} for you.</p></section>
       <section className={styles.proteinCard} aria-label="Daily protein goal"><div><span>Daily protein goal</span><strong>{protein} <small>grams</small></strong><small className={styles.setupHint}>Protein helps your muscles recover. We suggested this from your goal.</small></div><div className={styles.stepper}><IconButton label="Less protein" onClick={() => { setTouchedProtein(true); setProtein((value) => Math.max(60, value - 10)); }}><span aria-hidden="true">−</span></IconButton><IconButton label="More protein" dark onClick={() => { setTouchedProtein(true); setProtein((value) => Math.min(250, value + 10)); }}><Plus size={17} /></IconButton></div></section>
       {error && <p className={styles.setupError} role="alert">{error}</p>}
-      <div className={styles.stickyAction}><PrimaryButton disabled={saving || !goal} onClick={savePlan}>{saving ? 'Saving…' : 'Continue'}</PrimaryButton></div>
+      <div className={styles.stickyAction}><PrimaryButton disabled={saving || !goal} onClick={savePlan}>{saving ? 'Saving…' : editing ? 'Save plan' : 'Continue'}</PrimaryButton></div>
     </div>
   </main>;
 }
@@ -374,7 +417,7 @@ function MainPage({ navigate }) {
   const sessionGoal = live ? t.sessionGoal : 6;
   const sessions = live ? t.sessions : 4;
   return <main className={[styles.page, styles.lightPage, styles.dashboardPage].join(' ')}><div className={styles.dashboard}>
-    <header className={styles.todayHeader}><div className={styles.profileHello}><span className={styles.profileAvatar} style={live && t.avatar ? { backgroundImage: `url(${t.avatar})`, backgroundSize: 'cover', color: 'transparent' } : undefined}>{live ? t.initial : 'S'}</span><div><span>{live ? t.dateLabel : new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}</span><h1>{live ? `${t.greeting}, ${t.name}` : 'Welcome to Showup'}</h1></div></div><IconButton label="Notifications" onClick={() => navigate('Notifications')}><Bell size={19} strokeWidth={1.8} /></IconButton></header>
+    <header className={styles.todayHeader}><div className={styles.profileHello}><span className={styles.profileAvatar} style={live && t.avatar ? { backgroundImage: `url(${t.avatar})`, backgroundSize: 'cover', color: 'transparent' } : undefined}>{live ? t.initial : 'S'}</span><div><span>{live ? t.dateLabel : new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}</span><h1>{live ? `${t.greeting}, ${t.name}` : 'Welcome to Showup'}</h1></div></div><IconButton label="Crew activity" onClick={() => navigate('CrewFeed')}><Bell size={19} strokeWidth={1.8} /></IconButton></header>
     <section className={styles.streakCard} aria-label={`Current streak: ${streak} days`}><img src={asset('icon_flame.png')} alt="" /><span className={styles.cardEyebrow}>Current streak</span><strong>{streak}<small> {streak === 1 ? 'day' : 'days'}</small></strong><div className={styles.weekDots}>{week.map((day, index) => <span key={index}><i>{day}</i><b className={weekState(index)} /></span>)}</div><button type="button" className={styles.checkinSlider} onClick={() => navigate('Camera')}><span><ScanLine size={19} /></span><b>{live && t.checkedInToday ? `Checked in · day ${streak} · make a Day Card` : `Slide to check in · ${live ? t.todaySplit : 'Push'}${live && /day$/i.test(t.todaySplit) ? '' : ' day'}`}</b><span aria-hidden="true">›››</span></button></section>
     <section className={styles.quoteCard} aria-label="Daily quote"><span className={styles.quoteGlyph}>“</span><div className={styles.quoteCopy}><p>{quote?.quote || (quoteState === 'loading' ? 'Loading today’s reminder…' : 'Today’s quote is unavailable right now.')}</p><span>{quote ? `— ${quote.author}` : 'DAILY QUOTE'}</span></div><nav aria-label="Progress links"><a href="/journey">Journey <ArrowRight size={14} /></a><a href="/meals">Meals <ArrowRight size={14} /></a></nav></section>
     <div className={styles.todayHeading}><h2>Today</h2><button type="button" onClick={() => window.location.assign('/journey')}>See journey</button></div>
@@ -386,7 +429,7 @@ function MainPage({ navigate }) {
   </div></main>;
 }
 
-function CameraPage({ navigate, style, setStyle, side, setSide, timerOn, setTimerOn, notify }) {
+function CameraPage({ navigate, style, setStyle, side, setSide, timerOn, setTimerOn, notify, today }) {
   const photoInput = useRef(null);
   const stylesList = ['Poster', 'Sprint', 'Clean', 'Night'];
   const background = style === 'Poster' ? 'bg_pink.jpg' : style === 'Sprint' ? 'bg_violet.jpg' : style === 'Clean' ? null : 'flex.jpg';
@@ -407,75 +450,82 @@ function CameraPage({ navigate, style, setStyle, side, setSide, timerOn, setTime
     reader.readAsDataURL(file);
   };
   return <main className={[styles.page, styles.cameraPage].join(' ')}><div className={styles.cameraScreen}>
-    <Header back="Main" navigate={navigate} title="Day 24 check-in" detail="Push day · 6:42 PM" dark right={<IconButton dark label="Flip camera" onClick={() => setSide(side === '1×' ? '0.5×' : '1×')}><RotateCw size={18} /></IconButton>} />
+    <Header back="Main" navigate={navigate} title={today?.signedIn && !today.error ? `Day ${today.nextDay} check-in` : 'Check-in'} detail={today?.signedIn && !today.error ? `${today.todaySplit === 'Rest' ? 'Rest day' : `${today.todaySplit} day`} · ${today.timeLabel}` : 'Today'} dark right={<IconButton dark label="Flip camera" onClick={() => setSide(side === '1×' ? '0.5×' : '1×')}><RotateCw size={18} /></IconButton>} />
     <div className={[styles.cameraPreview, !background ? styles.cameraClean : ''].filter(Boolean).join(' ')} style={background ? { backgroundImage: 'url("' + asset(background) + '")' } : undefined}>
       <img className={styles.cameraAthlete} src={asset('athlete_cutout.png')} alt="Example mirror check-in framing" />
       <div className={styles.frameGuide} aria-hidden="true" /><span className={styles.cameraPill}><i />Body in frame</span><span className={styles.zoomPill}>{side === '1×' ? '0.5×　1×' : '0.5×　1×'}</span>
       <p className={styles.privacyPill}><ShieldCheck size={16} />Your photo is never edited. Only the background behind you changes.</p>
     </div>
     <div className={styles.styleChoices} aria-label="Day Card background">{stylesList.map((item) => <button key={item} type="button" onClick={() => setStyle(item)} aria-pressed={style === item} className={style === item ? styles.styleSelected : ''}>{item}</button>)}</div>
-    <div className={styles.cameraControls}><button type="button" aria-label="Last Day Card" className={styles.lastCardThumb} onClick={() => navigate('DayCard')}><img src={asset('flex.jpg')} alt="" /></button><input ref={photoInput} type="file" accept="image/*" capture="environment" aria-label="Take or choose your check-in photo" style={{ display: 'none' }} onChange={(event) => { capturePhoto(event.target.files?.[0]); event.target.value = ''; }} /><button type="button" aria-label="Take photo" className={styles.shutter} onClick={() => photoInput.current?.click()}><span /></button><IconButton dark label={timerOn ? 'Turn timer off' : 'Turn timer on'} onClick={() => setTimerOn(!timerOn)}><Timer size={19} /></IconButton></div>
+    <div className={styles.cameraControls}>{today?.lastPhotoUrl ? <button type="button" aria-label="Your last check-in" className={styles.lastCardThumb} onClick={() => window.location.assign('/journey')}><img src={today.lastPhotoUrl} alt="" /></button> : <span className={styles.lastCardThumb} aria-hidden="true" style={{ visibility: 'hidden' }} />}<input ref={photoInput} type="file" accept="image/*" capture="environment" aria-label="Take or choose your check-in photo" style={{ display: 'none' }} onChange={(event) => { capturePhoto(event.target.files?.[0]); event.target.value = ''; }} /><button type="button" aria-label="Take photo" className={styles.shutter} onClick={() => photoInput.current?.click()}><span /></button><IconButton dark label={timerOn ? 'Turn timer off' : 'Turn timer on'} onClick={() => setTimerOn(!timerOn)}><Timer size={19} /></IconButton></div>
     <p className={styles.cameraFootnote}>Mirror selfie or front camera · {timerOn ? '3 s timer' : 'timer off'}</p>
   </div></main>;
 }
 
-function RepVerifyPage({ navigate, reps, setReps, onComplete, saving }) {
+function RepVerifyPage({ navigate, reps, setReps, onComplete, onSkip, saving, today }) {
   const [demo, setDemo] = useState(false);
+  const [cameraStatus, setCameraStatus] = useState('starting');
+  const [slow, setSlow] = useState(false);
   const done = reps >= 10;
   useEffect(() => {
     setDemo(new URLSearchParams(window.location.search).get('demo') === '1');
+    const timer = window.setTimeout(() => setSlow(true), 20000);
+    return () => window.clearTimeout(timer);
   }, []);
+  const canSkip = !done && (cameraStatus === 'error' || (slow && reps === 0));
   const recordRep = () => setReps((value) => Math.min(10, value + 1));
+  const dayLabel = today?.signedIn && !today.error ? `Day ${today.nextDay}` : 'today';
   return <main className={[styles.page, styles.darkPage, styles.verifyPage].join(' ')}><div className={styles.verifyScreen}>
-    <Header back="Camera" navigate={navigate} title="Earn your check-in" detail="10 squats to unlock Day 24" dark />
-    <div className={styles.repCamera}><PoseCamera exercise="squat" reps={reps} target={10} demo={demo} onRep={recordRep} onDemoRep={recordRep} /></div>
-    <div className={styles.repMetrics}><div><span>Depth</span><b>Knee angle under 100°</b></div><div><span>Rep pace</span><b>400 ms minimum</b></div></div>
+    <Header back="Camera" navigate={navigate} title="Earn your check-in" detail={`10 squats to unlock ${dayLabel}`} dark />
+    <div className={styles.repCamera}><PoseCamera exercise="squat" reps={reps} target={10} demo={demo} onRep={recordRep} onDemoRep={recordRep} onStatus={setCameraStatus} /></div>
+    <div className={styles.repMetrics}><div><span>Depth</span><b>Thighs near parallel</b></div><div><span>Rep pace</span><b>Steady, not rushed</b></div></div>
     <p className={styles.repPrivacy}><ShieldCheck size={16} />Your crew only sees reps the camera counted. Half reps don't count.</p>
-    <div className={styles.repBottom}>{done ? <PrimaryButton light disabled={saving} onClick={onComplete}>{saving ? 'Saving check-in…' : 'Make my Day Card'}</PrimaryButton> : <span>{10 - reps} more to unlock your Day Card</span>}</div>
+    <div className={styles.repBottom}>{done
+      ? <PrimaryButton light disabled={saving} onClick={onComplete}>{saving ? 'Saving check-in…' : 'Make my Day Card'}</PrimaryButton>
+      : canSkip
+        ? <div style={{ display: 'grid', gap: 8, width: '100%' }}><span>{cameraStatus === 'error' ? 'No camera? You can still check in.' : 'Camera not seeing you? You can still check in.'}</span><PrimaryButton light disabled={saving} onClick={onSkip}>{saving ? 'Saving check-in…' : 'Skip rep check and check in'}</PrimaryButton></div>
+        : <span>{plural(10 - reps, 'more rep')} to unlock your Day Card</span>}</div>
   </div></main>;
 }
 
-function DayCardPage({ navigate, style, setStyle, notify }) {
+function DayCardPage({ navigate, style, setStyle, notify, today, reps, photo }) {
   const background = style === 'poster' ? 'bg_pink.jpg' : style === 'sprint' ? 'bg_violet.jpg' : null;
+  const live = today?.signedIn && !today.error;
+  const day = live ? Math.max(1, today.checkedInToday ? today.streak : today.nextDay) : null;
+  const split = live ? today.todaySplit : null;
+  const title = split && split !== 'Rest' ? `${split} day, done` : 'Showed up today';
+  const image = photo || today?.todayPhotoUrl || null;
+  const dateLabel = new Date().toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
   const saveCard = async () => {
-    if (navigator.share) { try { await navigator.share({ title: 'My Showup Day Card', text: 'Day 23 · Push day, done' }); return; } catch { return; } }
-    notify('Day Card is ready to save from your browser.');
+    if (navigator.share) { try { await navigator.share({ title: 'My Showup Day Card', text: `${day ? `Day ${day} · ` : ''}${title}` }); return; } catch { return; } }
+    notify('Open the Day Card editor to save it as an image.');
   };
   return <main className={[styles.page, styles.dayCardPage].join(' ')}><div className={styles.dayCardScreen}>
     <Header back="Main" navigate={navigate} title="Day Card" dark right={<IconButton dark label="Share Day Card" onClick={saveCard}><Share2 size={18} /></IconButton>} />
-    <article className={styles.dayCardArtwork} aria-label="Preview: Day 23, Push day done"><div className={styles.artPhoto} style={background ? { backgroundImage: 'url("' + asset(background) + '")' } : undefined}><img src={asset('athlete_cutout.png')} alt="Your check-in photo, cut out" /><span className={styles.artDay}>Day 23</span><span className={styles.artDate}>Thu, 10 Dec</span></div><div className={styles.artTitle}><strong>Push day, done</strong><span>Gym Bros</span></div><div className={styles.ticketPerforation} aria-hidden="true" /><div className={styles.artMetrics}><div><span>Time</span><b>6:42 PM</b></div><div><span>Duration</span><b>58 min</b></div><div><span>New best</span><b>Bench 62.5 kg</b></div><div><span>Crew</span><b>3 showed up</b></div></div><div className={styles.barcode}><span>{Array.from({ length: 34 }, (_, index) => <i key={index} style={{ width: [1, 2, 3][index % 3] }} />)}</span><small>#0023</small></div></article>
+    <article className={styles.dayCardArtwork} aria-label={`Preview: ${day ? `Day ${day}, ` : ''}${title}`}><div className={styles.artPhoto} style={background ? { backgroundImage: 'url("' + asset(background) + '")' } : undefined}>{image ? <img src={image} alt="Your check-in photo" style={{ objectFit: 'cover', width: '100%', height: '100%' }} /> : null}{day && <span className={styles.artDay}>Day {day}</span>}<span className={styles.artDate}>{dateLabel}</span></div><div className={styles.artTitle}><strong>{title}</strong><span>{live && today.crewName ? today.crewName : 'Showup'}</span></div><div className={styles.ticketPerforation} aria-hidden="true" /><div className={styles.artMetrics}><div><span>Time</span><b>{live ? today.timeLabel : '—'}</b></div><div><span>Reps counted</span><b>{reps > 0 ? reps : 'Not checked'}</b></div><div><span>Streak</span><b>{live ? plural(Math.max(1, today.checkedInToday ? today.streak : today.nextDay), 'day') : '—'}</b></div><div><span>Crew</span><b>{live && today.crewName ? plural(today.crewOthers.length + 1, 'member') : 'Solo'}</b></div></div><div className={styles.barcode}><span>{Array.from({ length: 34 }, (_, index) => <i key={index} style={{ width: [1, 2, 3][index % 3] }} />)}</span><small>#{String(day || 0).padStart(4, '0')}</small></div></article>
     <div className={styles.cardStyleSwitch} role="group" aria-label="Day Card style">{[['poster', 'Poster'], ['sprint', 'Sprint'], ['clean', 'Clean']].map(([id, label]) => <button key={id} type="button" aria-pressed={style === id} className={style === id ? styles.selected : ''} onClick={() => setStyle(id)}>{label}</button>)}</div>
-    <div className={styles.dayCardActions}><IconButton dark label="Save to photos" onClick={() => notify('Day Card is ready to save from your browser.')}><ImageDown size={19} /></IconButton><PrimaryButton onClick={() => navigate('Posted')}><span className={styles.sendBubble}><Share2 size={17} /></span>Slide to post to crew <span className={styles.slideArrows}>›››</span></PrimaryButton></div>
+    <div className={styles.dayCardActions}><IconButton dark label="Edit and save your Day Card" onClick={() => window.location.assign('/daycard')}><ImageDown size={19} /></IconButton><PrimaryButton onClick={() => navigate('Posted')}><span className={styles.sendBubble}><Share2 size={17} /></span>{live && today.crewName ? `Show ${today.crewName}` : 'Done'} <span className={styles.slideArrows}>›››</span></PrimaryButton></div>
   </div></main>;
 }
 
-function PostedPage({ navigate }) {
-  const reactions = [['R', 'Rahul', 'beat my 41 then talk', 'now', '#0a0a0a'], ['A', 'Ameen', 'ok ok, coming tomorrow', '1m', '#5b3bff']];
+function PostedPage({ navigate, today, reps, photo }) {
+  const live = today?.signedIn && !today.error;
+  const day = live ? Math.max(1, today.checkedInToday ? today.streak : today.nextDay) : null;
+  const crew = live ? today.crewName : null;
+  const others = live ? today.crewOthers : [];
+  const image = photo || today?.todayPhotoUrl || null;
+  const othersLine = others.length ? (others.length <= 2 ? others.join(' and ') : `${others.slice(0, 2).join(', ')} and ${plural(others.length - 2, 'other')}`) : '';
   return <main className={[styles.page, styles.lightPage, styles.postedPage].join(' ')}><div className={styles.narrowPage}>
     <div className={styles.closeHeader}><span /><IconButton label="Close" onClick={() => navigate('Main')}><X size={18} /></IconButton></div>
-    <div className={styles.postedArtwork}><img src={asset('bg_violet.jpg')} alt="" /><img className={styles.postedAthlete} src={asset('athlete_cutout.png')} alt="Your Day 24 check-in card" /><span>Day 24</span><b>10 reps counted</b></div>
-    <Heading centered title="Posted to Gym Bros" detail="Rahul and Ameen will see it on their Today screen." />
-    <div className={styles.streakSummary}><img src={asset('icon_flame.png')} alt="" /><div><strong>Day 24 streak</strong><span>+1 today · best is 41</span></div><b>+1</b></div>
-    <section className={styles.reactions} aria-labelledby="reaction-heading"><h2 id="reaction-heading">Crew reactions</h2>{reactions.map(([initial, name, text, time]) => <div key={initial} className={styles.reactionRow}><span style={{ backgroundImage: `url(${dicebear(name)})`, backgroundSize: 'cover', color: 'transparent' }}>{initial}</span><p><b>{name}</b> {text}</p><small>{time}</small></div>)}</section>
-    <div className={styles.postedActions}><Link href="/daycard" style={{ minHeight: 48, border: '1px solid #e8e8e6', borderRadius: 24, background: '#fff', color: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}><ImageDown size={17} />Edit and share your Day Card</Link><PrimaryButton onClick={() => navigate('Lobby')}><Zap size={18} />Challenge Rahul to a battle</PrimaryButton><button type="button" onClick={() => navigate('Main')}>Back to Today</button></div>
+    <div className={styles.postedArtwork}><img src={asset('bg_violet.jpg')} alt="" />{image && <img className={styles.postedAthlete} src={image} alt={day ? `Your Day ${day} check-in` : 'Your check-in'} style={{ objectFit: 'cover', borderRadius: 18 }} />}{day && <span>Day {day}</span>}<b>{reps > 0 ? `${plural(reps, 'rep')} counted` : 'Checked in'}</b></div>
+    <Heading centered title={crew ? `Shared with ${crew}` : 'Saved to your journey'} detail={crew ? (othersLine ? `${othersLine} will see it in the crew feed.` : 'Your crew will see it in the feed.') : 'Start or join a crew so friends see your check-ins.'} />
+    {day && <div className={styles.streakSummary}><img src={asset('icon_flame.png')} alt="" /><div><strong>{plural(day, 'day')} streak</strong><span>Come back tomorrow to keep it going</span></div><b>+1</b></div>}
+    <div className={styles.postedActions}><Link href="/daycard" style={{ minHeight: 48, border: '1px solid #e8e8e6', borderRadius: 24, background: '#fff', color: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}><ImageDown size={17} />Edit and share your Day Card</Link>{crew ? <PrimaryButton onClick={() => navigate('RoyaleHub')}><Zap size={18} />Challenge your crew to a battle</PrimaryButton> : <PrimaryButton onClick={() => navigate('Crew')}><Users size={18} />Find a crew</PrimaryButton>}<button type="button" onClick={() => navigate('Main')}>Back to Today</button></div>
   </div></main>;
 }
 
-function NotificationsPage({ navigate, notify }) {
-  const today = [
-    { icon: <Zap size={18} />, title: 'Rahul challenged you', detail: 'Squats · 60 seconds · now', time: 'Accept', action: () => navigate('Lobby'), unread: true },
-    { icon: <ScanLine size={18} />, title: 'Ameen checked in', detail: 'Pull day · Day 41', time: '6:12 PM', unread: true },
-    { icon: <Trophy size={18} />, title: '100 push-ups this week', detail: 'Crew at 64 / 100 · you did 18', time: '5:30 PM', unread: true },
-    { icon: <Sparkles size={18} />, title: 'Buddy', detail: '14 g protein left. Paneer roll after push?', time: '4:00 PM', unread: true },
-  ];
-  const earlier = [
-    { icon: <Heart size={18} />, title: 'Nikhil and 5 others reacted', detail: 'Your Day 22 card', time: 'Yesterday' },
-    { icon: <Zap size={18} />, title: 'You won vs Rahul', detail: '51 to 46 squats · form 94%', time: 'Tue' },
-    { icon: <Trophy size={18} />, title: 'New challenge from Gym Bros', detail: '7-day plank streak starts Monday', time: 'Mon' },
-  ];
-  const row = (item) => <div className={styles.notificationRow} key={item.title}><span className={styles.notificationIcon}>{item.icon}{item.unread && <i />}</span><div className={styles.notificationCopy}><b>{item.title}</b><span>{item.detail}</span></div>{item.action ? <button type="button" className={styles.acceptButton} onClick={item.action}>{item.time}</button> : <span className={styles.notificationTime}>{item.time}</span>}</div>;
-  return <main className={[styles.page, styles.lightPage, styles.notificationsPage].join(' ')}><div className={styles.narrowPage}>
-    <Header back="Main" navigate={navigate} title="Notifications" detail="4 new" right={<IconButton label="Notification settings" onClick={() => navigate('Settings')}><Settings2 size={19} /></IconButton>} />
-    <h2 className={styles.notificationSection}>Today</h2><div>{today.map(row)}</div><h2 className={styles.notificationSection}>Earlier</h2><div>{earlier.map(row)}</div>
-  </div></main>;
+function NotificationsPage({ navigate }) {
+  // Activity lives in the crew feed; this route forwards there so nothing here is made up.
+  useEffect(() => { navigate('CrewFeed'); }, [navigate]);
+  return null;
 }

@@ -15,6 +15,7 @@ import {
   joinActivity, leaveActivity, hostActivity, sendCrewMessage, loadHeadToHead,
 } from '../../lib/social/data';
 import { dicebear } from '../../lib/avatar';
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 const A = '/assets/';
 const SPLITS = {
@@ -130,7 +131,7 @@ function Crew({ navigate, toast, social }) {
     const isToday = plan && new Date(plan.starts_at).toDateString() === new Date().toDateString();
     return <ScreenFrame tabbar activeTab="Crew" navigate={navigate} className={styles.crewScreen}>
       <div className={styles.crewGrid}>
-        <header className={styles.pageHeading}><div><span className={styles.eyebrow}>Crew · {members.length} members</span><h1>{crew.name}</h1></div><IconButton label="Members and invite" onClick={() => navigate('Members')}><UserRoundPlus /></IconButton></header>
+        <header className={styles.pageHeading}><div><span className={styles.eyebrow}>Crew · {plural(members.length, 'member')}</span><h1>{crew.name}</h1></div><IconButton label="Members and invite" onClick={() => navigate('Members')}><UserRoundPlus /></IconButton></header>
         <section className={styles.crewHero}>
           <div className={styles.heroTop}>
             <div><span className={styles.heroMeta}>{plan ? `${isToday ? 'Tonight' : new Date(plan.starts_at).toLocaleDateString([], { weekday: 'short' })} · ${clockTime(plan.starts_at)}` : 'No session planned'}</span><h2>{plan?.title || 'Plan a session'}</h2><span className={styles.heroMeta}>{plan?.location_name || crew.description || ''}</span></div>
@@ -198,7 +199,7 @@ function CrewChat({ navigate, toast, social, user }) {
     };
     let lastDay = '';
     return <ScreenFrame className={styles.chatScreen} footer={<form className={styles.composer} onSubmit={send}><IconButton label="Start a battle" onClick={() => navigate('Lobby')}><Plus /></IconButton><label className={styles.srOnly} htmlFor="crew-message">Message</label><input id="crew-message" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message the crew" maxLength={1000} /><button className={styles.sendButton} aria-label="Send" type="submit" disabled={sending}><Send /></button></form>}>
-      <Header title={crew.name} subtitle={`${members.length} members · live`} back={() => navigate('Crew')} right={<IconButton label="Crew members" onClick={() => navigate('Members')}><UsersRound /></IconButton>} />
+      <Header title={crew.name} subtitle={`${plural(members.length, 'member')} · live`} back={() => navigate('Crew')} right={<IconButton label="Crew members" onClick={() => navigate('Members')}><UsersRound /></IconButton>} />
       <div className={styles.chatMessages}>
         {messages.length === 0 && <span className={styles.dayLabel}>Say hi to your crew</span>}
         {messages.map((m) => {
@@ -252,6 +253,19 @@ function Members({ navigate, toast, user, social, openMember }) {
   const [code, setCode] = useState(null);
   const crew = social.data?.crew;
   const members = social.data?.members ?? [];
+  // Show the invite code right away for owners and admins (reuse the active one or make one).
+  useEffect(() => {
+    if (!user || !crew || code || (crew.role !== 'owner' && crew.role !== 'admin')) return undefined;
+    let alive = true;
+    (async () => {
+      try {
+        const { supabase, user: u } = await getSignedInClient();
+        const c = (await getActiveCrewInvite(supabase, crew.id)) || await createCrewInvite(supabase, crew.id, u.id);
+        if (alive && c) setCode(c);
+      } catch { /* the Copy button still works */ }
+    })();
+    return () => { alive = false; };
+  }, [user, crew?.id, crew?.role]); // eslint-disable-line react-hooks/exhaustive-deps
   const inviteAction = async (mode) => {
     if (!user) { navigate('SignIn'); return; }
     if (!crew) { toast('Create a crew or join one first.'); return; }
@@ -283,7 +297,7 @@ function Members({ navigate, toast, user, social, openMember }) {
   };
   const checkedIn = members.filter((m) => m.checked_in_today).length;
   return <ScreenFrame tabbar activeTab="Crew" navigate={navigate}>
-    <Header title="Members" subtitle={crew ? `${crew.name} · ${members.length} people` : 'No crew yet'} back={() => navigate('Crew')} right={<IconButton label="Invite member" onClick={() => inviteAction('share')}><UserRoundPlus /></IconButton>} />
+    <Header title="Members" subtitle={crew ? `${crew.name} · ${plural(members.length, 'person', 'people')}` : 'No crew yet'} back={() => navigate('Crew')} right={<IconButton label="Invite member" onClick={() => inviteAction('share')}><UserRoundPlus /></IconButton>} />
     {crew && <section className={styles.inviteCard}><span className={styles.inviteIcon}><UserRoundPlus /></span><div className={styles.grow}><strong>Invite to {crew.name}</strong><span>{code ? `Invite code ${code}` : crew.role === 'member' ? 'Ask a crew owner for an invite code.' : 'Create a shareable code for your crew.'}</span><div className={styles.inlineButtons}><button disabled={inviteBusy} onClick={() => inviteAction('copy')}><Copy />{inviteBusy ? 'Working…' : 'Copy code'}</button><button disabled={inviteBusy} onClick={() => inviteAction('share')}><Share2 />Share</button></div></div></section>}
     <section className={styles.dataCard}><div className={styles.sectionTitle}>Join a crew</div><form className={styles.inlineButtons} onSubmit={join}><input className={styles.textInput} aria-label="Crew invite code" autoCapitalize="characters" maxLength={24} value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} placeholder="Enter invite code" /><button className={styles.buttonDarkSmall} disabled={joining}>{joining ? 'Joining…' : 'Join'}</button></form><p className={styles.muted} role="status">{joinMessage || (!user ? 'Sign in to join a crew.' : 'Invite codes are case-insensitive.')}</p></section>
     {members.length > 0 && <>
@@ -427,7 +441,7 @@ function Discover({ navigate, social, openActivity, toast }) {
       {list.length === 0 && <section className={styles.dataCard}><img src="/art/empty-crew.jpg" alt="" style={{ width: 140, height: 140, objectFit: 'contain', display: 'block', margin: '0 auto 8px' }} /><p className={styles.muted} style={{ textAlign: 'center' }}>Nothing here yet. Host the first one.</p></section>}
       <section className={styles.activityList}>{list.map((a) => {
         const t = dateTile(a.starts_at);
-        return <div className={styles.activityRow} key={a.id}><div className={styles.dateTile}><span>{t.dow}</span><strong>{t.day}</strong></div><div className={styles.grow}><strong>{a.title}</strong><span><i style={{ background: CAT_DOT[a.category] || '#5B3BFF' }} />{clockTime(a.starts_at)}{a.distance_km != null ? ` · ${a.distance_km} km` : ''} · {a.left} spots{a.visibility === 'crew' ? ' · crew' : ''}</span></div><button onClick={() => openActivity(a.id)}>{a.joined ? 'Going' : 'Join'}</button></div>;
+        return <div className={styles.activityRow} key={a.id}><div className={styles.dateTile}><span>{t.dow}</span><strong>{t.day}</strong></div><div className={styles.grow} role="button" tabIndex={0} style={{ cursor: 'pointer' }} onClick={() => openActivity(a.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openActivity(a.id); } }} aria-label={`Open ${a.title}`}><strong>{a.title}</strong><span><i style={{ background: CAT_DOT[a.category] || '#5B3BFF' }} />{clockTime(a.starts_at)}{a.distance_km != null ? ` · ${a.distance_km} km` : ''} · {a.left} spots{a.visibility === 'crew' ? ' · crew' : ''}</span></div><button onClick={() => openActivity(a.id)}>{a.joined ? 'Going' : 'Join'}</button></div>;
       })}</section>
     </ScreenFrame>;
   }} />;
@@ -512,14 +526,14 @@ function Profile({ navigate, user, social }) {
     const split = SPLITS[profile?.split] || SPLITS.PPL;
     const diff = stats?.start_weight && stats?.current_weight ? Number(stats.current_weight) - Number(stats.start_weight) : null;
     const sub = [GOALS[profile?.goal], profile?.target_weight_kg ? `to ${profile.target_weight_kg} kg` : null, crew?.name].filter(Boolean).join(' · ');
-    const rows = [['Journey', `${stats?.photo_days ?? 0} photos`, 'Gallery'], ['Streak history', `best ${stats?.best_streak ?? 0} days`, 'History'], ['What Buddy knows', 'Memory', 'BuddyMemory']];
+    const rows = [['Journey', plural(stats?.photo_days ?? 0, 'photo'), '/journey'], ['Transformation reel', 'Make a video', '/journey'], ['Streak history', `best ${plural(stats?.best_streak ?? 0, 'day')}`, '/journey'], ['Meals', 'History', '/meals'], ['What Buddy knows', 'Memory', 'BuddyMemory']];
     return <ScreenFrame tabbar activeTab="Profile" navigate={navigate}>
       <header className={styles.profileHead}><Avatar tone="avatarProfile" src={photoUrl(profile?.avatar_url) || dicebear(user?.id)}>{initials(name)}</Avatar><div className={styles.grow}><h1>{name}</h1><span>{sub || user?.email}</span></div><IconButton label="Settings" onClick={() => navigate('Settings')}><Settings2 /></IconButton></header>
       <section className={styles.statsThree}>{[[stats?.streak ?? 0, 'Day streak'], [stats?.check_ins ?? 0, 'Check-ins'], [stats?.protein_days ?? 0, 'Protein goal days']].map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}</section>
       <section className={styles.statsThree}>{[[(stats?.verified_reps ?? 0).toLocaleString(), 'Reps counted'], [`${stats?.battles_won ?? 0}/${stats?.battles_played ?? 0}`, 'Battles won'], [diff == null ? '—' : `${diff <= 0 ? '−' : '+'}${Math.abs(diff).toFixed(1)}`, 'kg since start']].map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}</section>
       <section className={styles.weekCard}><div className={styles.sectionHeading}><h2>Your week</h2><span>{PLAN_NAMES[profile?.split] || 'Push, pull & legs'} · {profile?.days_per_week || 6} workouts</span></div><div className={styles.weekStrip}>{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d, i) => <div key={d}><span>{d}</span><b className={styles[split[i] === 'Rest' ? 'light' : split[i] === 'Run' ? 'violet' : 'dark']}>{split[i]}</b></div>)}</div></section>
       <section className={styles.proCard}><img src={`${A}icon_chest.png`} alt="3D reward chest" /><strong>Showup Pro</strong><span>Reels, every card style, unlimited crews</span><div><b>₹149<small> / month</small></b><button onClick={() => navigate('Paywall')}>Try 7 days free</button></div></section>
-      <section className={styles.profileRows}>{rows.map(([label, value, id]) => <button key={id} onClick={() => navigate(id)}><span>{label}</span><span>{value}<ChevronRight /></span></button>)}</section>
+      <section className={styles.profileRows}>{rows.map(([label, value, id]) => <button key={label} onClick={() => (id.startsWith('/') ? window.location.assign(id) : navigate(id))}><span>{label}</span><span>{value}<ChevronRight /></span></button>)}</section>
     </ScreenFrame>;
   }} />;
 }
@@ -571,13 +585,15 @@ function Settings({ navigate, toast, user, onSignOut, social }) {
       setDeleting(false);
     }
   };
+  // Settings reuses the setup screen in "edit" mode: it loads saved values and comes back here.
+  const editPlan = () => { remember('showup:editPlan', '1'); navigate('Setup'); };
   const row = (label, value, action) => <button className={styles.settingsRow} key={label} onClick={action}><span>{label}</span><span>{value && <small>{value}</small>}<ChevronRight /></span></button>;
   return <ScreenFrame className={styles.settingsScreen} footer={<button className={styles.signOut} onClick={() => (user && onSignOut ? onSignOut() : navigate('SignIn'))}>{user ? 'Sign out' : 'Sign in'}</button>}>
     <Header title="Settings" back={() => navigate('Profile')} />
     <section className={styles.accountCard}><Avatar tone="avatarViolet" src={photoUrl(profile?.avatar_url) || dicebear(user?.id)}>{initials(profile?.display_name || user?.email)}</Avatar><span className={styles.grow}><strong>{profile?.display_name || user?.displayName || 'Not signed in'}</strong><small>{user?.email || 'Sign in to sync'}{profile?.is_demo ? ' · demo account' : ''}</small></span></section>
     <section className={styles.settingsGroup}><h2>Notifications</h2>{['Crew check-ins', 'Battle invites', 'Buddy nudges'].map((label, i) => <div className={styles.toggleRow} key={label}><span>{label}</span><button role="switch" aria-checked={toggles[i]} aria-label={label} className={`${styles.toggle} ${toggles[i] ? styles.toggleOn : ''}`} onClick={() => change(i)}><i /></button></div>)}</section>
     <section className={styles.settingsGroup}><h2>Camera and privacy</h2>{row('Rep counting', 'On device', () => toast('Pose detection runs on your device'))}{row('Video', 'Never uploaded', () => toast('Workout video never leaves your phone'))}{row('Day Card photos', 'Crew only', () => toast('Photos are visible to your crew only'))}</section>
-    <section className={styles.settingsGroup}><h2>Training</h2>{row('Goal', GOALS[profile?.goal] || 'Not set', () => navigate('Setup'))}{row('Daily protein goal', profile?.protein_target_g ? `${profile.protein_target_g} g` : 'Not set', () => navigate('Setup'))}{row('Workout plan', PLAN_NAMES[profile?.split] || 'Not set', () => navigate('Setup'))}{row('Buddy memory', '', () => navigate('BuddyMemory'))}</section>
+    <section className={styles.settingsGroup}><h2>Training</h2>{row('Goal', GOALS[profile?.goal] || 'Not set', editPlan)}{row('Daily protein goal', profile?.protein_target_g ? `${profile.protein_target_g} g` : 'Not set', editPlan)}{row('Workout plan', PLAN_NAMES[profile?.split] ? `${PLAN_NAMES[profile.split]} · ${plural(profile?.days_per_week || 0, 'day')}` : 'Not set', editPlan)}{row('Buddy memory', '', () => navigate('BuddyMemory'))}</section>
     {user && !profile?.is_demo && <section className={styles.settingsGroup}><h2>Account</h2><button className={styles.settingsRow} onClick={deleteAccount} disabled={deleting} style={{ color: '#d92d20' }}><span>{deleting ? 'Deleting…' : 'Delete account'}</span><span><ChevronRight /></span></button></section>}
   </ScreenFrame>;
 }

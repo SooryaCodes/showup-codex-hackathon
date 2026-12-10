@@ -6,7 +6,7 @@ import {
   Camera, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Flame,
   Heart, Image as ImageIcon, MessageCircle, Mic, Minus, MoreHorizontal,
   Pause, Play, Plus, RotateCcw, ScanLine, Send, Settings2, Share2,
-  Sparkles, Trophy, Utensils, Video, X, Zap,
+  Sparkles, Trophy, Utensils, Video, X, Zap, House, Users, UserRound,
 } from 'lucide-react';
 import styles from './food-progress.module.css';
 import { createMealLog, mealTypeFor } from '../../lib/supabase/flow-persistence';
@@ -52,8 +52,8 @@ function TabBar({ navigate, active = 'Today' }) {
   const tabs = [
     ['Today', 'home'], ['Royale', 'royale'], ['Check in', 'checkin'], ['Crew', 'crew'], ['Profile', 'profile'],
   ];
-  const icons = [<Utensils key="today" />, <Zap key="royale" />, <Plus key="plus" />, <Heart key="crew" />, <CircleHelp key="profile" />];
-  const routes = ['Main', 'RoyaleHub', 'MealCapture', 'Crew', 'Profile'];
+  const icons = [<House key="today" />, <Zap key="royale" />, <Plus key="plus" />, <Users key="crew" />, <UserRound key="profile" />];
+  const routes = ['Main', 'RoyaleHub', 'Camera', 'Crew', 'Profile'];
   return <nav className={styles.tabBar} aria-label="Main navigation">
     {tabs.map(([label], index) => <button key={label} aria-label={label} aria-current={active === label ? 'page' : undefined} className={`${styles.tabItem} ${active === label ? styles.tabActive : ''} ${index === 2 ? styles.tabCheckin : ''}`} onClick={() => navigate(routes[index])} type="button">{icons[index]}</button>)}
   </nav>;
@@ -150,7 +150,25 @@ function MealCapture({ navigate, toast, mode, setMode, flash, setFlash, notes, s
 function Meal({ items, setItems, navigate, toast, logged, onLog, logging, dishName, photoUrl, estimatedCalories }) {
   const [editing, setEditing] = useState(false);
   const protein = items.reduce((sum, item) => sum + item.protein, 0);
-  const total = 84 + protein;
+  const [day, setDay] = useState({ eaten: 0, target: 120 });
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    supabase?.auth.getUser().then(async ({ data }) => {
+      if (!data?.user) return;
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const [{ data: profile }, { data: meals }] = await Promise.all([
+        supabase.from('profiles').select('protein_target_g').eq('id', data.user.id).maybeSingle(),
+        supabase.from('meals').select('meal_items(protein_g)').eq('user_id', data.user.id).gte('eaten_at', start.toISOString()),
+      ]);
+      const eaten = Math.round((meals || []).flatMap((m) => m.meal_items || []).reduce((sum, i) => sum + Number(i.protein_g || 0), 0));
+      setDay({ eaten, target: profile?.protein_target_g || 120 });
+    }).catch(() => {});
+  }, [logged]);
+  // Before logging, today's total plus this meal; after logging, the saved total already includes it.
+  const total = logged ? day.eaten : day.eaten + protein;
+  const target = day.target;
+  const left = Math.max(target - total, 0);
+  const tip = left === 0 ? 'Protein goal hit for today. Nice.' : left <= 25 ? `${left} g to go: a glass of milk or a bowl of curd covers it.` : `${left} g to go: aim for ${Math.ceil(left / 30)} more protein-rich ${Math.ceil(left / 30) === 1 ? 'meal' : 'meals'} today.`;
   return <main className={styles.page}>
     <Header title={dishName || 'Lunch'} caption={`Today, ${new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true })}`} back={() => navigate('Main')} right={<IconButton label="Retake photo" onClick={() => navigate('MealCapture')}><Camera size={19} /></IconButton>} />
     <section className={styles.mealPhoto}>
@@ -161,13 +179,14 @@ function Meal({ items, setItems, navigate, toast, logged, onLog, logging, dishNa
     <div className={styles.sectionTitle}><h2>Breakdown</h2><button type="button" onClick={() => setEditing(!editing)}>{editing ? 'Done editing' : 'AI estimate · tap to edit'}</button></div>
     <section className={styles.foodGrid} aria-label="Protein per item">{items.map((item, index) => <article key={item.name} className={styles.foodItem}>
       {item.image ? <img src={asset(item.image)} alt={item.name} /> : <span className={styles.mealIcon}><Utensils size={19} /></span>}
-      {editing ? <div className={styles.gramsEditor}><button type="button" aria-label={`Less ${item.name} protein`} onClick={() => setItems(items.map((entry, i) => i === index ? { ...entry, protein: Math.max(0, entry.protein - 1) } : entry))}><Minus size={12} /></button><span>{item.protein} g</span><button type="button" aria-label={`More ${item.name} protein`} onClick={() => setItems(items.map((entry, i) => i === index ? { ...entry, protein: entry.protein + 1 } : entry))}><Plus size={12} /></button></div> : <strong>{item.protein} g</strong>}
-      <span className={styles.foodName}><i className={index === 0 ? styles.violetDot : ''} />{item.name}{item.calories != null ? ` · ${item.calories} kcal` : ''}</span>
+      {editing ? <div className={styles.gramsEditor}><button type="button" aria-label={`Less ${item.name} protein`} onClick={() => setItems(items.map((entry, i) => i === index ? { ...entry, protein: Math.max(0, entry.protein - 1) } : entry))}><Minus size={12} /></button><span>{item.protein} g</span><button type="button" aria-label={`More ${item.name} protein`} onClick={() => setItems(items.map((entry, i) => i === index ? { ...entry, protein: entry.protein + 1 } : entry))}><Plus size={12} /></button></div> : <strong>{item.protein} g <small className={styles.proteinUnit}>protein</small></strong>}
+      <span className={styles.foodName}><i className={index === 0 ? styles.violetDot : ''} />{item.name}</span>
+      <span className={styles.foodMeta}>{[item.portion, item.calories ? `${item.calories} kcal` : ''].filter(Boolean).join(' · ')}</span>
     </article>)}</section>
     <section className={styles.proteinSummary}>
-      <div className={styles.summaryHeading}><strong>{estimatedCalories != null ? `${estimatedCalories} kcal · ` : ''}{total} / 130 g today</strong><span>{Math.max(130 - total, 0)} g to go</span></div>
-      <div className={styles.progressTrack}><i style={{ width: `${Math.min(total / 130 * 100, 100)}%` }} /></div>
-      <div className={styles.summaryFooter}><p>Buddy: one scoop after push closes the day.</p><button type="button" disabled={logging || Boolean(logged)} onClick={onLog}>{logging ? 'Saving…' : logged ? 'Meal logged' : 'Log meal'}</button></div>
+      <div className={styles.summaryHeading}><strong>{estimatedCalories != null ? `${estimatedCalories} kcal · ` : ''}{total} / {target} g today</strong><span>{left} g to go</span></div>
+      <div className={styles.progressTrack}><i style={{ width: `${Math.min(total / target * 100, 100)}%` }} /></div>
+      <div className={styles.summaryFooter}><p>{tip}</p><button type="button" disabled={logging || Boolean(logged)} onClick={onLog}>{logging ? 'Saving…' : logged ? 'Meal logged' : 'Log meal'}</button></div>
       {logged && <span className={styles.loggedMark}><Check size={14} />Logged</span>}
     </section>
     <TabBar navigate={navigate} />
@@ -207,17 +226,29 @@ function Nutrition({ navigate, toast, mealLogged }) {
 
 function Buddy({ navigate, toast }) {
   const [message, setMessage] = useState('');
-  const [sent, setSent] = useState([]);
+  // Chat survives leaving the screen (kept for this browser tab only).
+  const [sent, setSent] = useState(() => {
+    if (typeof window === 'undefined') return [];
+    try { const saved = JSON.parse(window.sessionStorage.getItem('showup:buddyChat') || '[]'); return Array.isArray(saved) ? saved.filter((e) => e.reply) : []; } catch { return []; }
+  });
   const [thinking, setThinking] = useState(false);
   const [name, setName] = useState('');
+  const [about, setAbout] = useState(null);
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
     supabase?.auth.getUser().then(async ({ data }) => {
       if (!data?.user) return;
-      const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', data.user.id).maybeSingle();
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const [{ data: profile }, { data: meals }] = await Promise.all([
+        supabase.from('profiles').select('display_name,goal,days_per_week,protein_target_g,split').eq('id', data.user.id).maybeSingle(),
+        supabase.from('meals').select('meal_items(protein_g)').eq('user_id', data.user.id).gte('eaten_at', start.toISOString()),
+      ]);
       setName((profile?.display_name || '').split(' ')[0]);
+      const proteinToday = Math.round((meals || []).flatMap((m) => m.meal_items || []).reduce((sum, i) => sum + Number(i.protein_g || 0), 0));
+      setAbout({ goal: profile?.goal || null, daysPerWeek: profile?.days_per_week || null, proteinTarget: profile?.protein_target_g || null, split: profile?.split || null, proteinToday });
     }).catch(() => {});
   }, []);
+  useEffect(() => { try { sessionStorage.setItem('showup:buddyChat', JSON.stringify(sent.slice(-20))); } catch { /* storage off */ } }, [sent]);
   const send = async (value = message) => {
     const clean = value.trim(); if (!clean) return;
     if (thinking) return;
@@ -230,8 +261,8 @@ function Buddy({ navigate, toast }) {
     setMessage('');
     setThinking(true);
     try {
-      const result = await chatWithBuddy({ message: clean, history: previousHistory });
-      setSent((current) => current.map((entry) => entry.id === id ? { ...entry, reply: result.reply } : entry));
+      const result = await chatWithBuddy({ message: clean, history: previousHistory, profile: about });
+      setSent((current) => current.map((entry) => entry.id === id ? { ...entry, reply: String(result.reply || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#+\s*/gm, '') } : entry));
     } catch (error) {
       const raw = error instanceof Error ? error.message : '';
       const reply = /OPENAI_API_KEY|503|non-2xx|not switched on/i.test(raw) ? 'Buddy is not switched on yet. Ask the app owner to add the AI key.' : (raw || 'Buddy could not answer just now. Try again.');
@@ -454,6 +485,7 @@ export function FoodProgressScreen({ screen, navigate, toast }) {
         : null;
       return [{
         name,
+        portion: typeof item.portion === 'string' ? item.portion.trim().slice(0, 40) : '',
         protein: Math.max(0, Math.round(Number(item.protein_g) || 0)),
         calories: Math.max(0, Math.round(Number(item.calories) || 0)),
         image,

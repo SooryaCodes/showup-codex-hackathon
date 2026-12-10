@@ -197,7 +197,7 @@ export async function loadJourneyData() {
 
   const meals = await Promise.all((mealResult.data ?? []).map(async (row) => {
     const key = dateKey(row.eaten_at);
-    return { key, row: { ...row, items: itemsByMeal.get(row.id) ?? [], photoUrl: await photoUrl(row.photo_path, 'meals') } };
+    return { key, row: { ...row, items: itemsByMeal.get(row.id) ?? [], photoUrl: await photoUrl(row.photo_path, 'progress') } };
   }));
   for (const { key, row } of meals) ensureDay(key).meals.push(row);
 

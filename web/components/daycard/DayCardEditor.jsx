@@ -153,7 +153,7 @@ export default function DayCardEditor() {
 }
 
 function PreviewStat({ item, ink }) {
-  return <div className={styles.previewStat} style={{ color: ink }}><span>{item.label}</span><strong>{item.value}{item.id === 'reps' ? ' ✓' : ''}</strong></div>;
+  return <div className={styles.previewStat} style={{ color: ink }}><span>{item.label}</span><strong>{item.value}{item.id === 'reps' && Number(item.value) > 0 ? ' ✓' : ''}</strong></div>;
 }
 
 function PhotoPrompt({ onClick }) {
