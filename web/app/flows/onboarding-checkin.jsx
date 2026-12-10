@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   ArrowLeft, ArrowRight, Bell, Check, CheckCircle2, ChevronRight, Clock3,
   Flame, Heart, House, ImageDown, LockKeyhole, Mail, MoreHorizontal,
@@ -11,6 +12,8 @@ import styles from './onboarding-checkin.module.css';
 import { createSupabaseBrowserClient } from '../../lib/supabase/client';
 import { saveDailyCheckin, saveOnboardingProfile } from '../../lib/journey';
 import { getDailyQuote } from '../../lib/quotes';
+import { useTodayData } from '../../lib/today/data';
+import PoseCamera from '../../components/PoseCamera';
 
 const asset = (name) => '/assets/' + name;
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -51,7 +54,7 @@ export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () =
   const [plan, setPlan] = useState(activities);
   const [protein, setProtein] = useState(130);
   const [code, setCode] = useState('GYMBROS-24');
-  const [reps, setReps] = useState(7);
+  const [reps, setReps] = useState(0);
   const [cardStyle, setCardStyle] = useState('poster');
   const [cameraStyle, setCameraStyle] = useState('poster');
   const [cameraSide, setCameraSide] = useState('1×');
@@ -299,21 +302,44 @@ function MainPage({ navigate }) {
     return () => { mounted = false; };
   }, []);
   const week = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+  const t = useTodayData();
+  const live = t?.signedIn && !t.error;
+  const weekState = (index) => { if (!live) return index < 3 ? styles.weekComplete : index === 3 ? styles.weekToday : ''; const d = t.week[index]; return d.done ? styles.weekComplete : d.today ? styles.weekToday : ''; };
+  const streak = live ? t.streak : 23;
+  const sessionGoal = live ? t.sessionGoal : 6;
+  const sessions = live ? t.sessions : 4;
   return <main className={[styles.page, styles.lightPage, styles.dashboardPage].join(' ')}><div className={styles.dashboard}>
-    <header className={styles.todayHeader}><div className={styles.profileHello}><span className={styles.profileAvatar}>S</span><div><span>Thursday, 10 Dec</span><h1>Good evening, Soorya</h1></div></div><IconButton label="Notifications" onClick={() => navigate('Notifications')}><Bell size={19} strokeWidth={1.8} /></IconButton></header>
-    <section className={styles.streakCard} aria-label="Current streak: 23 days"><img src={asset('icon_flame.png')} alt="" /><span className={styles.cardEyebrow}>Current streak</span><strong>23<small> days</small></strong><div className={styles.weekDots}>{week.map((day, index) => <span key={index}><i>{day}</i><b className={index < 3 ? styles.weekComplete : index === 3 ? styles.weekToday : ''} /></span>)}</div><button type="button" className={styles.checkinSlider} onClick={() => navigate('Camera')}><span><ScanLine size={19} /></span><b>Slide to check in · Push day</b><span aria-hidden="true">›››</span></button></section>
+    <header className={styles.todayHeader}><div className={styles.profileHello}><span className={styles.profileAvatar} style={live && t.avatar ? { backgroundImage: `url(${t.avatar})`, backgroundSize: 'cover', color: 'transparent' } : undefined}>{live ? t.initial : 'S'}</span><div><span>{live ? t.dateLabel : new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'short' })}</span><h1>{live ? `${t.greeting}, ${t.name}` : 'Welcome to Showup'}</h1></div></div><IconButton label="Notifications" onClick={() => navigate('Notifications')}><Bell size={19} strokeWidth={1.8} /></IconButton></header>
+    <section className={styles.streakCard} aria-label={`Current streak: ${streak} days`}><img src={asset('icon_flame.png')} alt="" /><span className={styles.cardEyebrow}>Current streak</span><strong>{streak}<small> {streak === 1 ? 'day' : 'days'}</small></strong><div className={styles.weekDots}>{week.map((day, index) => <span key={index}><i>{day}</i><b className={weekState(index)} /></span>)}</div><button type="button" className={styles.checkinSlider} onClick={() => navigate('Camera')}><span><ScanLine size={19} /></span><b>{live && t.checkedInToday ? `Checked in · day ${streak} · make a Day Card` : `Slide to check in · ${live ? t.todaySplit : 'Push'}${live && /day$/i.test(t.todaySplit) ? '' : ' day'}`}</b><span aria-hidden="true">›››</span></button></section>
     <section className={styles.quoteCard} aria-label="Daily quote"><span className={styles.quoteGlyph}>“</span><div className={styles.quoteCopy}><p>{quote?.quote || (quoteState === 'loading' ? 'Loading today’s reminder…' : 'Today’s quote is unavailable right now.')}</p><span>{quote ? `— ${quote.author}` : 'DAILY QUOTE'}</span></div><nav aria-label="Progress links"><a href="/journey">Journey <ArrowRight size={14} /></a><a href="/meals">Meals <ArrowRight size={14} /></a></nav></section>
     <div className={styles.todayHeading}><h2>Today</h2><button type="button" onClick={() => window.location.assign('/journey')}>See journey</button></div>
-    <div className={styles.todayMetrics}><button type="button" className={styles.metricCard} onClick={() => navigate('Nutrition')}><span>Protein <small>46 g left</small></span><strong>84 <small>/ 130 g</small></strong><i className={styles.metricProgress}><b style={{ width: '65%' }} /></i></button><button type="button" className={styles.metricCard} onClick={() => navigate('Progress')}><span>This week <small>Goal 6</small></span><strong>4 <small>sessions</small></strong><i className={styles.sessionProgress}>{[1,2,3,4,5,6].map((x) => <b key={x} className={x <= 4 ? styles.sessionDone : ''} />)}</i></button></div>
-    <button type="button" className={styles.royaleBanner} onClick={() => navigate('Lobby')}><span className={styles.royaleIcon}><Zap size={20} /></span><span className={styles.royaleText}><small>Rep Royale · today <i />4h left</small><b>60s squats · crew best 51</b></span><span className={styles.battleButton}>Battle</span></button>
-    <button type="button" className={styles.crewBanner} onClick={() => navigate('Buddy')}><img src={asset('crew.jpg')} alt="" /><span><b>Gym Bros · 6:30 PM</b><small>Rahul and Ameen are in</small></span><span className={styles.crewOnline}><i />3 in</span></button>
-    <nav className={styles.tabBar} aria-label="Main navigation"><button type="button" aria-current="page" aria-label="Today" className={styles.tabActive}><House size={21} /></button><button type="button" aria-label="Royale" onClick={() => navigate('RoyaleHub')}><Zap size={21} /></button><button type="button" aria-label="Check in" className={styles.tabCheckin} onClick={() => navigate('Camera')}><Plus size={24} /></button><button type="button" aria-label="Crew" onClick={() => navigate('Crew')}><Users size={21} /></button><button type="button" aria-label="Profile" onClick={() => navigate('Profile')}><span className={styles.profileGlyph}>S</span></button></nav>
+    <div className={styles.todayMetrics}><button type="button" className={styles.metricCard} onClick={() => navigate('Nutrition')}><span>Protein <small>{live ? (t.proteinLeft ? `${t.proteinLeft} g left` : 'target hit') : '46 g left'}</small></span><strong>{live ? t.protein : 84} <small>/ {live ? t.proteinTarget : 130} g</small></strong><i className={styles.metricProgress}><b style={{ width: `${live ? Math.min(100, Math.round((t.protein / t.proteinTarget) * 100)) : 65}%` }} /></i></button><button type="button" className={styles.metricCard} onClick={() => navigate('Progress')}><span>This week <small>Goal {sessionGoal}</small></span><strong>{sessions} <small>{sessions === 1 ? 'session' : 'sessions'}</small></strong><i className={styles.sessionProgress}>{Array.from({ length: sessionGoal }, (_, i) => i + 1).map((x) => <b key={x} className={x <= sessions ? styles.sessionDone : ''} />)}</i></button></div>
+    <button type="button" className={styles.royaleBanner} onClick={() => navigate('Lobby')}><span className={styles.royaleIcon}><Zap size={20} /></span><span className={styles.royaleText}><small>Rep Royale · {live && t.challenge ? <>today <i />{t.challenge.hoursLeft}h left</> : 'live crew battles'}</small><b>{live && t.challenge ? `${t.challenge.title}${t.challenge.best != null ? ` · crew best ${t.challenge.best}` : ''}` : live ? 'Start a battle with your crew' : '60s squats · crew best 51'}</b></span><span className={styles.battleButton}>Battle</span></button>
+    <button type="button" className={styles.crewBanner} onClick={() => navigate(live && t.crewName ? 'SessionPlan' : live ? 'Crew' : 'Buddy')}><img src={asset('crew.jpg')} alt="" /><span><b>{live ? (t.crewName ? `${t.crewName}${t.plan ? ` · ${t.plan.time}` : ''}` : 'Find your crew') : 'Gym Bros · 6:30 PM'}</b><small>{live ? (t.plan ? (t.plan.others.length ? `${t.plan.others.slice(0, 2).join(' and ')} ${t.plan.others.length === 1 ? 'is' : 'are'} in` : 'Be the first in') : t.crewName ? 'No session planned yet' : 'Start one or join with a code') : 'Rahul and Ameen are in'}</small></span><span className={styles.crewOnline}><i />{live ? (t.plan ? `${t.plan.going} in` : '') : '3 in'}</span></button>
+    <nav className={styles.tabBar} aria-label="Main navigation"><button type="button" aria-current="page" aria-label="Today" className={styles.tabActive}><House size={21} /></button><button type="button" aria-label="Royale" onClick={() => navigate('RoyaleHub')}><Zap size={21} /></button><button type="button" aria-label="Check in" className={styles.tabCheckin} onClick={() => navigate('Camera')}><Plus size={24} /></button><button type="button" aria-label="Crew" onClick={() => navigate('Crew')}><Users size={21} /></button><button type="button" aria-label="Profile" onClick={() => navigate('Profile')}><span className={styles.profileGlyph}>{live ? t.initial : 'S'}</span></button></nav>
   </div></main>;
 }
 
 function CameraPage({ navigate, style, setStyle, side, setSide, timerOn, setTimerOn, notify }) {
+  const photoInput = useRef(null);
   const stylesList = ['Poster', 'Sprint', 'Clean', 'Night'];
   const background = style === 'Poster' ? 'bg_pink.jpg' : style === 'Sprint' ? 'bg_violet.jpg' : style === 'Clean' ? null : 'flex.jpg';
+  const capturePhoto = (file) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 12 * 1024 * 1024) {
+      notify('Choose an image under 12 MB for your check-in.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try { window.localStorage.setItem('showupDayCardPhoto', String(reader.result || '')); } catch {
+        try { window.sessionStorage.setItem('showupDayCardPhoto', String(reader.result || '')); } catch { notify('Add this photo again in the Day Card editor.'); }
+      }
+      navigate('RepVerify');
+    };
+    reader.onerror = () => notify('This photo could not be opened. Try another image.');
+    reader.readAsDataURL(file);
+  };
   return <main className={[styles.page, styles.cameraPage].join(' ')}><div className={styles.cameraScreen}>
     <Header back="Main" navigate={navigate} title="Day 24 check-in" detail="Push day · 6:42 PM" dark right={<IconButton dark label="Flip camera" onClick={() => setSide(side === '1×' ? '0.5×' : '1×')}><RotateCw size={18} /></IconButton>} />
     <div className={[styles.cameraPreview, !background ? styles.cameraClean : ''].filter(Boolean).join(' ')} style={background ? { backgroundImage: 'url("' + asset(background) + '")' } : undefined}>
@@ -322,18 +348,22 @@ function CameraPage({ navigate, style, setStyle, side, setSide, timerOn, setTime
       <p className={styles.privacyPill}><ShieldCheck size={16} />Your photo is never edited. Only the background behind you changes.</p>
     </div>
     <div className={styles.styleChoices} aria-label="Day Card background">{stylesList.map((item) => <button key={item} type="button" onClick={() => setStyle(item)} aria-pressed={style === item} className={style === item ? styles.styleSelected : ''}>{item}</button>)}</div>
-    <div className={styles.cameraControls}><button type="button" aria-label="Last Day Card" className={styles.lastCardThumb} onClick={() => navigate('DayCard')}><img src={asset('flex.jpg')} alt="" /></button><button type="button" aria-label="Take photo" className={styles.shutter} onClick={() => { notify('Camera preview is a demo. Tap a counted rep on the next screen.'); navigate('RepVerify'); }}><span /></button><IconButton dark label={timerOn ? 'Turn timer off' : 'Turn timer on'} onClick={() => setTimerOn(!timerOn)}><Timer size={19} /></IconButton></div>
+    <div className={styles.cameraControls}><button type="button" aria-label="Last Day Card" className={styles.lastCardThumb} onClick={() => navigate('DayCard')}><img src={asset('flex.jpg')} alt="" /></button><input ref={photoInput} type="file" accept="image/*" capture="environment" aria-label="Take or choose your check-in photo" style={{ display: 'none' }} onChange={(event) => { capturePhoto(event.target.files?.[0]); event.target.value = ''; }} /><button type="button" aria-label="Take photo" className={styles.shutter} onClick={() => photoInput.current?.click()}><span /></button><IconButton dark label={timerOn ? 'Turn timer off' : 'Turn timer on'} onClick={() => setTimerOn(!timerOn)}><Timer size={19} /></IconButton></div>
     <p className={styles.cameraFootnote}>Mirror selfie or front camera · {timerOn ? '3 s timer' : 'timer off'}</p>
   </div></main>;
 }
 
 function RepVerifyPage({ navigate, reps, setReps, onComplete, saving }) {
+  const [demo, setDemo] = useState(false);
   const done = reps >= 10;
-  const phase = done ? 'Set complete' : reps % 2 ? 'Up · rep ' + reps + ' counted' : 'Down · go lower';
+  useEffect(() => {
+    setDemo(new URLSearchParams(window.location.search).get('demo') === '1');
+  }, []);
+  const recordRep = () => setReps((value) => Math.min(10, value + 1));
   return <main className={[styles.page, styles.darkPage, styles.verifyPage].join(' ')}><div className={styles.verifyScreen}>
     <Header back="Camera" navigate={navigate} title="Earn your check-in" detail="10 squats to unlock Day 24" dark />
-    <button type="button" className={styles.repCamera} onClick={() => setReps((value) => value >= 10 ? 7 : value + 1)} aria-label={'Camera view, tap to add a demo rep. ' + reps + ' of 10 reps'}><img src={asset('athlete_cutout.png')} alt="" /><PoseFigure className={styles.repPose} /><span className={styles.repPhase}><i />{phase}</span><span className={styles.repRing} style={{ '--progress': (reps * 36) + 'deg' }}><b>{reps}</b><small>of 10</small></span></button>
-    <div className={styles.repMetrics}><div><span>Depth</span><b>Hips below knees</b></div><div><span>Pace</span><b>2.1 s per rep</b></div></div>
+    <div className={styles.repCamera}><PoseCamera exercise="squat" reps={reps} target={10} demo={demo} onRep={recordRep} onDemoRep={recordRep} /></div>
+    <div className={styles.repMetrics}><div><span>Depth</span><b>Knee angle under 100°</b></div><div><span>Rep pace</span><b>400 ms minimum</b></div></div>
     <p className={styles.repPrivacy}><ShieldCheck size={16} />Your crew only sees reps the camera counted. Half reps don't count.</p>
     <div className={styles.repBottom}>{done ? <PrimaryButton light disabled={saving} onClick={onComplete}>{saving ? 'Saving check-in…' : 'Make my Day Card'}</PrimaryButton> : <span>{10 - reps} more to unlock your Day Card</span>}</div>
   </div></main>;
@@ -361,7 +391,7 @@ function PostedPage({ navigate }) {
     <Heading centered title="Posted to Gym Bros" detail="Rahul and Ameen will see it on their Today screen." />
     <div className={styles.streakSummary}><img src={asset('icon_flame.png')} alt="" /><div><strong>Day 24 streak</strong><span>+1 today · best is 41</span></div><b>+1</b></div>
     <section className={styles.reactions} aria-labelledby="reaction-heading"><h2 id="reaction-heading">Crew reactions</h2>{reactions.map(([initial, name, text, time, background]) => <div key={initial} className={styles.reactionRow}><span style={{ backgroundColor: background }}>{initial}</span><p><b>{name}</b> {text}</p><small>{time}</small></div>)}</section>
-    <div className={styles.postedActions}><PrimaryButton onClick={() => navigate('Lobby')}><Zap size={18} />Challenge Rahul to a battle</PrimaryButton><button type="button" onClick={() => navigate('Main')}>Back to Today</button></div>
+    <div className={styles.postedActions}><Link href="/daycard" style={{ minHeight: 48, border: '1px solid #e8e8e6', borderRadius: 24, background: '#fff', color: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}><ImageDown size={17} />Edit and share your Day Card</Link><PrimaryButton onClick={() => navigate('Lobby')}><Zap size={18} />Challenge Rahul to a battle</PrimaryButton><button type="button" onClick={() => navigate('Main')}>Back to Today</button></div>
   </div></main>;
 }
 
