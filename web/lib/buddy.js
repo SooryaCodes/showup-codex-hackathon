@@ -1,0 +1,63 @@
+import { createSupabaseBrowserClient } from './supabase/client';
+
+async function invokeBuddy(action, payload = {}) {
+  const supabase = createSupabaseBrowserClient();
+  if (!supabase) throw new Error('Buddy is not connected yet.');
+
+  const { data: { session } = {}, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session?.access_token) throw new Error('Sign in to use Buddy.');
+
+  const { data, error } = await supabase.functions.invoke('buddy', {
+    body: { action, ...payload },
+  });
+  if (error) throw new Error(error.message || 'Buddy could not answer. Try again.');
+  if (!data || data.error) throw new Error(data?.error || 'Buddy could not answer. Try again.');
+  return data;
+}
+
+export function chatWithBuddy({ message, history = [] }) {
+  return invokeBuddy('chat', { message, history: history.slice(-8) });
+}
+
+export function estimateMealPhoto({ image, description }) {
+  return invokeBuddy('meal_photo', { image, description });
+}
+
+export function generateBuddyCaptions(stats) {
+  return invokeBuddy('caption', { stats });
+}
+
+export function mealImageToDataUrl(file) {
+  if (!file?.type?.startsWith('image/')) {
+    return Promise.reject(new Error('Choose an image of your meal.'));
+  }
+  if (file.size > 15 * 1024 * 1024) {
+    return Promise.reject(new Error('That photo is too large. Choose one under 15 MB.'));
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read that photo.'));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Could not open that photo.'));
+      image.onload = () => {
+        const scale = Math.min(1, 1440 / Math.max(image.width, image.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext('2d');
+        if (!context) return reject(new Error('Photo processing is unavailable.'));
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        try {
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        } catch {
+          reject(new Error('Could not process that photo.'));
+        }
+      };
+      image.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
