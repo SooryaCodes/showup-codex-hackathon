@@ -101,7 +101,7 @@ export async function loadMyProfile(supabase, userId) {
 
 export async function loadActivities(supabase, userId) {
   const { data, error } = await supabase.from('activities')
-    .select('id,host_id,host_label,title,category,starts_at,location_name,area,distance_km,spots,fee_inr,visibility,cover_path,description,featured,activity_participants(user_id,status)')
+    .select('id,host_id,host_label,title,category,starts_at,location_name,area,distance_km,spots,fee_inr,visibility,cover_path,description,featured,latitude,longitude,activity_participants(user_id,status)')
     .gte('starts_at', new Date(Date.now() - 3600e3).toISOString())
     .order('starts_at', { ascending: true }).limit(50);
   if (error) throw error;
@@ -121,8 +121,21 @@ export async function leaveActivity(supabase, activityId, userId) {
   if (error) throw error;
 }
 
+/** The phone's position if the person allows it; null otherwise (never blocks hosting). */
+function currentPosition() {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      () => resolve(null),
+      { timeout: 6000, maximumAge: 300000 },
+    );
+  });
+}
+
 export async function hostActivity(supabase, userId, input) {
-  const { data, error } = await supabase.from('activities').insert({ host_id: userId, ...input }).select('id').single();
+  const position = input.latitude != null ? null : await currentPosition();
+  const { data, error } = await supabase.from('activities').insert({ host_id: userId, ...input, ...(position || {}) }).select('id').single();
   if (error) throw error;
   await joinActivity(supabase, data.id, userId);
   return data.id;
