@@ -1,6 +1,20 @@
 import SwiftUI
 import Supabase
 
+struct MyProgress: Decodable, Equatable {
+    let points: Int
+    let level: Int
+    let level_floor: Int
+    let next_level: Int
+    let today_checked_in: Bool
+    let today_photo: Bool
+    let today_meals: Int
+    let today_protein: Int
+    let protein_target: Int
+    let today_moved: Bool
+    let today_points: Int
+}
+
 /// Today tab: everything here comes from the signed-in person's own data.
 struct TodayNativeView: View {
     let navigate: (String) -> Void
@@ -12,6 +26,7 @@ struct TodayNativeView: View {
     @State private var caloriesToday = 0
     @State private var crew: CrewNativeService.Bundle?
     @State private var quote: ShowupDailyQuote?
+    @State private var progress: MyProgress?
     @State private var loaded = false
 
     private static let dayKey: DateFormatter = {
@@ -48,6 +63,7 @@ struct TodayNativeView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 streakCard
+                if let progress { checklist(progress) }
                 HStack(spacing: 12) {
                     metric(title: "Protein", value: "\(proteinToday)", suffix: " / \(proteinGoal) g",
                            note: proteinToday >= proteinGoal ? "Goal reached" : "\(max(0, proteinGoal - proteinToday)) g to go",
@@ -138,6 +154,65 @@ struct TodayNativeView: View {
         .padding(18)
         .foregroundStyle(.white)
         .background(ShowupStyle.ink, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private func checklist(_ p: MyProgress) -> some View {
+        let items: [(String, String, Bool, String)] = [
+            ("Check in for today", "+10 points, +5 with a photo", p.today_checked_in, "Camera"),
+            (p.today_meals > 0 ? "Meals logged · \(p.today_meals)" : "Log a meal", "+5 points each", p.today_meals > 0, "MealCapture"),
+            ("Protein \(p.today_protein) / \(p.protein_target) g", "+10 points when you hit it", p.today_protein >= p.protein_target, "MealCapture"),
+            ("Move: a battle or a counted set", "+15 points a battle", p.today_moved, "RoyaleHub"),
+        ]
+        let done = items.filter(\.2).count
+        let span = max(1, p.next_level - p.level_floor)
+        let fraction = min(1, max(0, Double(p.points - p.level_floor) / Double(span)))
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Today · \(done) of \(items.count) done").font(.footnote).foregroundStyle(ShowupStyle.muted)
+                    Text(done == items.count ? "All done. See you tomorrow." : "Your daily checklist").font(ShowupType.title(19))
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text("Lv \(p.level)").font(.headline)
+                    Text("+\(p.today_points) today").font(.caption2)
+                }
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Color(hex: 0xECE8FF), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .foregroundStyle(ShowupStyle.violet)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Level \(p.level), \(p.today_points) points today")
+            }
+            ProgressView(value: fraction).tint(ShowupStyle.violet)
+                .accessibilityLabel("Progress to level \(p.level + 1)")
+            Text("\(p.points) points · \(p.next_level - p.points) to level \(p.level + 1)").font(.caption).foregroundStyle(ShowupStyle.muted)
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                    Button { navigate(item.3) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: item.2 ? "checkmark.square.fill" : "square")
+                                .font(.title3)
+                                .foregroundStyle(item.2 ? ShowupStyle.violet : Color(hex: 0xC4C4C1))
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(item.0).font(.subheadline.weight(.semibold))
+                                    .strikethrough(item.2, color: Color(hex: 0xC4C4C1))
+                                    .foregroundStyle(item.2 ? ShowupStyle.muted : ShowupStyle.ink)
+                                Text(item.1).font(.caption).foregroundStyle(ShowupStyle.muted)
+                            }
+                            Spacer()
+                            if !item.2 { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary) }
+                        }
+                        .frame(minHeight: 52)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(item.2 ? "Done" : "Not done")
+                    if index < items.count - 1 { Divider() }
+                }
+            }
+        }
+        .padding(16)
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(ShowupStyle.line))
     }
 
     private func metric(title: String, value: String, suffix: String, note: String, progress: Double, accent: Bool, route: String) -> some View {
@@ -258,8 +333,11 @@ struct TodayNativeView: View {
             .gte("eaten_at", value: startOfDay).execute().value as [Meal])
         async let c = try? CrewNativeService.load()
         async let q = try? ShowupDataService.fetchDailyQuote()
+        struct TZ: Encodable { let p_tz: String }
+        async let prog = try? (client.rpc("my_progress", params: TZ(p_tz: TimeZone.current.identifier)).execute().value as [MyProgress])
 
         let (profileValue, statsValue, dayRows, mealRows, crewValue, quoteValue) = await (p, s, days, meals, c, q)
+        let progressValue = await prog
         withAnimation(.snappy) {
             profile = profileValue
             stats = statsValue
@@ -269,6 +347,7 @@ struct TodayNativeView: View {
             caloriesToday = Int(items.compactMap(\.calories).reduce(0, +).rounded())
             crew = crewValue ?? nil
             quote = quoteValue ?? nil
+            progress = progressValue?.first
             loaded = true
         }
     }

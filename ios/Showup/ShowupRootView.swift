@@ -87,6 +87,8 @@ enum ShowupRoutes {
         if ["crewfeed", "crewchat", "members", "memberprofile", "leaderboard", "sessionplan", "pact", "createcrew"].contains(lower) { return "Crew" }
         if ["settings", "paywall"].contains(lower) { return "Profile" }
         if lower == "meal" { return "MealCapture" }
+        if lower == "joincrew" { return "Crew" }
+        if lower == "calibrate" { return "Setup" }
         return all.first { $0.caseInsensitiveCompare(cleaned) == .orderedSame } ?? cleaned
     }
 
@@ -256,7 +258,21 @@ struct ShowupRootView: View {
 
     @ViewBuilder
     private func screen(_ route: String) -> some View {
-        if route == "RoyaleHub" {
+        if route == "Onboarding" || route == "SignIn" {
+            AuthNativeView { isNew in
+                if isNew {
+                    router.go("Setup")
+                } else if let user = (try? ShowupSupabaseService.client())?.auth.currentSession?.user {
+                    signedInEmail = user.email
+                    Task { await routeSignedIn(userID: user.id) }
+                }
+            }
+        } else if route == "Setup" {
+            SetupNativeView {
+                router.tab = .today
+                router.go("Main")
+            }
+        } else if route == "RoyaleHub" {
             RoyaleHomeView(cameraModel: cameraModel)
         } else if route == "Main" {
             TodayNativeView(navigate: router.go)
