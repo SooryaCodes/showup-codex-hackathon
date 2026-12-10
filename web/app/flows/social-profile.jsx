@@ -101,8 +101,10 @@ function Gate({ social, navigate, activeTab = 'Crew', title, needsCrew = false, 
   }
   if (social.status !== 'ready' || !social.data) {
     return <ScreenFrame tabbar activeTab={activeTab} navigate={navigate}>
-      <header className={styles.pageHeading}><div><span className={styles.eyebrow}>{social.status === 'error' ? 'Could not load' : 'Loading…'}</span><h1>{title}</h1></div></header>
-      {social.status === 'error' && <section className={styles.dataCard}><p className={styles.muted}>{social.error?.message || 'Something went wrong.'}</p><button className={styles.buttonDarkSmall} onClick={social.reload}>Retry</button></section>}
+      <header className={styles.pageHeading}><div><span className={styles.eyebrow}>{social.status === 'error' ? 'Could not load' : '\u00a0'}</span><h1>{title}</h1></div></header>
+      {social.status === 'error'
+        ? <section className={styles.dataCard}><p className={styles.muted}>{social.error?.message || 'Something went wrong.'}</p><button className={styles.buttonDarkSmall} onClick={social.reload}>Retry</button></section>
+        : <div className={styles.skeletonStack} aria-busy="true" aria-label="Loading"><i style={{ height: 300, borderRadius: 28 }} /><i style={{ height: 150 }} /><i style={{ height: 44, width: '70%' }} /></div>}
     </ScreenFrame>;
   }
   if (needsCrew && !social.data.crew) {
@@ -162,8 +164,8 @@ function CrewFeed({ navigate, toast, social, openMember }) {
       {missing && <div className={styles.nudgeCard}><MemberAvatar m={missing} /><div className={styles.grow}><strong>{missing.display_name} hasn't checked in</strong><span>{missing.last_check_in ? `Last check-in ${timeAgo(missing.last_check_in)}` : 'No check-ins yet'}</span></div><button className={styles.buttonDarkSmall} onClick={() => toast(`Nudged ${missing.display_name}`)}>Nudge</button></div>}
       {feed.length === 0 && <section className={styles.dataCard}><p className={styles.muted}>No check-ins this week yet. Be the first.</p></section>}
       {feed.map((f) => (f.kind === 'battle'
-        ? <button key={`b-${f.item_id}`} className={styles.battleFeed} onClick={() => navigate('RoyaleHub')}><span className={styles.battleIcon}><Zap /></span><span className={styles.grow}><strong>{who(f.user_id, f.display_name)} won a battle</strong><small>{f.title} · {f.detail}</small></span><ChevronRight /></button>
-        : <article className={styles.feedCard} key={`c-${f.item_id}`}>
+        ? <button key={`b-${f.item_id}-${f.user_id}`} className={styles.battleFeed} onClick={() => navigate('RoyaleHub')}><span className={styles.battleIcon}><Zap /></span><span className={styles.grow}><strong>{who(f.user_id, f.display_name)} won a battle</strong><small>{f.title} · {f.detail}</small></span><ChevronRight /></button>
+        : <article className={styles.feedCard} key={`c-${f.item_id}-${f.user_id}`}>
           <div className={styles.feedHead}><MemberAvatar m={members.find((m) => m.user_id === f.user_id)} /><div className={styles.grow}><strong>{who(f.user_id, f.display_name)}</strong><span>{f.title} · {timeAgo(f.at)}</span></div><IconButton label="More options" onClick={() => toast('Reported posts go to the crew owner')}><MoreHorizontal /></IconButton></div>
           {f.photo_path && <button className={styles.dayCard} aria-label={`Open ${f.display_name}'s profile`} onClick={() => f.user_id !== me?.user_id && openMember(f.user_id)}><img className={styles.dayCardBg} src={photoUrl(f.photo_path)} alt={`${f.display_name}'s check-in photo`} style={{ objectFit: 'cover' }} /><strong>DAY<br />{f.value}</strong><span>{f.detail || 'Checked in'}</span></button>}
           <div className={styles.feedActions}><button aria-pressed={!!boosted[f.item_id]} onClick={() => setBoosted((b) => ({ ...b, [f.item_id]: !b[f.item_id] }))}><Flame />{boosted[f.item_id] ? 'Boosted' : 'Boost'}</button><span className={styles.grow} /><span>{clockTime(f.at)}</span></div>

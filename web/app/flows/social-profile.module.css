@@ -411,33 +411,31 @@
 .toggleOn i { transform: translateX(17px); }
 .signOut { width: 100%; min-height: 50px; border: 1px solid var(--line); border-radius: 25px; background: #fff; font-size: 14px !important; font-weight: 600 !important; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-.screen:has(.featuredActivity) .content { max-width: 1000px; }
-.screen:has(.featuredActivity) .pageHeading, .screen:has(.featuredActivity) .filterRow { grid-column: 1/-1; }
-.screen:has(.featuredActivity) .featuredActivity { grid-column: 1; grid-row: 3 / span 3; align-self: start; }
-.screen:has(.featuredActivity) .sectionHeading { grid-column: 2; }
-.screen:has(.featuredActivity) .activityList { grid-column: 2; }
-.screen:has(.featuredActivity) .content { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); align-content: start; column-gap: 24px; }
-.screen:has(.featuredActivity) .featuredActivity { width: 100%; }
-.screen:has(.featuredActivity) .activityRow { min-height: 76px; }
-.screen:has(.featuredActivity) .sectionHeading { align-self: end; }
-.screen:has(.featuredActivity) .tabbar { left: max(24px, calc((100vw - 1200px)/2 + 24px)); transform: none; }
-.chatScreen .content { max-width: 720px; }
-.chatScreen .footer { position: fixed; left: 0; bottom: 0; z-index: 10; width: 100%; margin: 0; padding: 10px max(20px, calc((100vw - 680px)/2)) calc(14px + env(safe-area-inset-bottom)); }
-.chatMessages { padding-bottom: 18px; }
-.formScreen .content, .detailScreen .content { max-width: 640px; }
-.settingsScreen .content { max-width: 600px; }
-.paywallScreen .content { max-width: 640px; }
-.paywallScreen .footer { border-color: #252525; color: #fff; background: rgba(10,10,10,.96); }
-.paywallScreen .footer { width: calc(100% + 40px); }
-.paywallScreen .tabbar { display: none; }
-.screen:has(.profileHead) .content { max-width: 850px; }
-.screen:has(.profileHead) .proCard { min-height: 180px; justify-content: center; }
-.screen:has(.profileHead) .profileRows { margin-top: 2px; }
-.screen:has(.profileHead) .weekCard { margin-top: 2px; }
-.screen:has(.profileHead) .proCard > img { width: 130px; height: 120px; }
-.screen:has(.profileHead) .statsThree { margin-top: 4px; }
-.screen:has(.profileHead) .tabbar { left: max(24px, calc((100vw - 1200px)/2 + 24px)); transform: none; }
-.screen:has(.pageHeading):not(:has(.featuredActivity)) .tabbar { left: max(24px, calc((100vw - 1200px)/2 + 24px)); transform: none; }
+@media (min-width: 900px) {
+  .screen:has(.featuredActivity) .content { max-width: 1000px; }
+  .screen:has(.featuredActivity) .pageHeading, .screen:has(.featuredActivity) .filterRow { grid-column: 1/-1; }
+  .screen:has(.featuredActivity) .featuredActivity { grid-column: 1; grid-row: 3 / span 3; align-self: start; }
+  .screen:has(.featuredActivity) .sectionHeading { grid-column: 2; }
+  .screen:has(.featuredActivity) .activityList { grid-column: 2; }
+  .screen:has(.featuredActivity) .content { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); align-content: start; column-gap: 24px; }
+  .screen:has(.featuredActivity) .featuredActivity { width: 100%; }
+  .screen:has(.featuredActivity) .activityRow { min-height: 76px; }
+  .screen:has(.featuredActivity) .sectionHeading { align-self: end; }
+  .chatScreen .content { max-width: 720px; }
+  .chatScreen .footer { position: fixed; left: 0; bottom: 0; z-index: 10; width: 100%; margin: 0; padding: 10px max(20px, calc((100vw - 680px)/2)) calc(14px + env(safe-area-inset-bottom)); }
+  .chatMessages { padding-bottom: 18px; }
+  .formScreen .content, .detailScreen .content { max-width: 640px; }
+  .settingsScreen .content { max-width: 600px; }
+  .paywallScreen .content { max-width: 640px; }
+  .paywallScreen .footer { border-color: #252525; color: #fff; background: rgba(10,10,10,.96); }
+  .paywallScreen .footer { width: calc(100% + 40px); }
+  .screen:has(.profileHead) .content { max-width: 850px; }
+  .screen:has(.profileHead) .proCard { min-height: 180px; justify-content: center; }
+  .screen:has(.profileHead) .profileRows { margin-top: 2px; }
+  .screen:has(.profileHead) .weekCard { margin-top: 2px; }
+  .screen:has(.profileHead) .proCard > img { width: 130px; height: 120px; }
+  .screen:has(.profileHead) .statsThree { margin-top: 4px; }
+}
 .screen:has(.memberHero) .content, .screen:has(.planHero) .content, .screen:has(.pactHero) .content, .screen:has(.leaderCard) .content { max-width: 620px; }
 .screen:has(.pactHero) .sectionHeading { margin-top: 5px; }
 .screen:has(.leaderCard) .leaderCard { min-height: 178px; }
@@ -479,8 +477,21 @@
   .screen:has(.profileHead) .profileHead, .screen:has(.profileHead) .statsThree, .screen:has(.profileHead) .weekCard { grid-column: 1/-1; }
   .screen:has(.profileHead) .proCard { grid-column: 1; grid-row: 4 / span 2; }
   .screen:has(.profileHead) .profileRows { grid-column: 2; grid-row: 4 / span 2; align-self: center; }
-  .screen:has(.profileHead) .tabbar { left: 24px; }
+
 }
 @media (prefers-reduced-motion: reduce) {
   .root *, .root *::before, .root *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+@media (min-width: 1024px) {
+  .screen { min-height: 100dvh; padding: 44px 48px 64px; background: transparent; }
+  .content { max-width: 760px; }
+  .crewGrid { max-width: 100%; }
+}
+@media (max-width: 699px) { .screen { padding-top: calc(env(safe-area-inset-top) + 16px); } }
+
+.skeletonStack { display: flex; flex-direction: column; gap: 12px; }
+.skeletonStack i { display: block; border-radius: 22px; background: linear-gradient(90deg, #f1f1f0 0%, #f8f8f7 50%, #f1f1f0 100%); background-size: 200% 100%; animation: skeleton 1.2s ease-in-out infinite; }
+@keyframes skeleton { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.proCard > span { max-width: 58%; }
+.proCard img { width: 118px !important; height: 118px !important; right: 6px !important; top: -26px !important; }
+.activityProgress > button { color: var(--ink) !important; background: #fff !important; font-weight: 600; min-width: 76px; }

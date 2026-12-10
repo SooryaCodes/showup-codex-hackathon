@@ -137,8 +137,12 @@ export async function loadMemberCards(supabase, crewFeed, memberId) {
  * One hook for every social screen. Returns { status, data, reload, supabase }.
  * status: 'signed-out' | 'loading' | 'ready' | 'error'
  */
+// Stale-while-revalidate cache so moving between social screens is instant.
+let cache = { userId: null, data: null };
+
 export function useSocialData(user) {
-  const [state, setState] = useState({ status: user?.id ? 'loading' : 'signed-out', data: null, error: null });
+  const cached = user?.id && cache.userId === user.id ? cache.data : null;
+  const [state, setState] = useState(cached ? { status: 'ready', data: cached, error: null } : { status: user?.id ? 'loading' : 'signed-out', data: null, error: null });
   const supabase = createSupabaseBrowserClient();
 
   const reload = useCallback(async () => {
@@ -148,9 +152,11 @@ export function useSocialData(user) {
       const [bundle, stats, profile, activities] = await Promise.all([
         loadCrewBundle(supabase, user.id), loadMyStats(supabase), loadMyProfile(supabase, user.id), loadActivities(supabase, user.id),
       ]);
-      setState({ status: 'ready', data: { ...bundle, stats, profile, activities }, error: null });
+      const data = { ...bundle, stats, profile, activities };
+      cache = { userId: user.id, data };
+      setState({ status: 'ready', data, error: null });
     } catch (error) {
-      setState({ status: 'error', data: null, error });
+      setState((s) => (s.data ? s : { status: 'error', data: null, error }));
     }
   }, [user?.id, supabase]);
 
@@ -169,6 +175,6 @@ export function useSocialData(user) {
     return () => { supabase.removeChannel(channel); };
   }, [supabase, crewId]);
 
-  const patch = useCallback((fn) => setState((s) => (s.data ? { ...s, data: fn(s.data) } : s)), []);
+  const patch = useCallback((fn) => setState((s) => { if (!s.data) return s; const data = fn(s.data); cache = { userId: cache.userId, data }; return { ...s, data }; }), []);
   return { ...state, reload, patch, supabase };
 }
