@@ -38,7 +38,7 @@ private struct FPHistoryEntry: Identifiable {
     var title: String
     var detail: String
     var route: String
-    var id: String { title }
+    var id: String { title + detail }
 }
 
 /// A standalone router for Flow 4 (Food & Buddy) and Flow 5 (Personal progress).
@@ -82,6 +82,14 @@ struct FoodProgressView: View {
     @State private var reelPlaying = true
     @State private var reelTime = 13.0
     @State private var reelTrack = true
+    @State private var journeyCheckIns: [ShowupJourneyDay] = []
+    @State private var mealHistory: [ShowupMealHistory] = []
+    @State private var workoutHistory: [ShowupWorkoutHistory] = []
+    @State private var journeyLoading = false
+    @State private var compareSlider = 0.5
+    @State private var compareFromDate = ""
+    @State private var compareToDate = ""
+    @AppStorage("showup.selectedJourneyDate") private var selectedJourneyDate = ""
 
     private var route: String { screen.replacingOccurrences(of: ".dc.html", with: "", options: .caseInsensitive).lowercased() }
 
@@ -130,6 +138,8 @@ struct FoodProgressView: View {
             case "history": history
             case "sessionlog": sessionLog
             case "gallery": gallery
+            case "daydetail": dayDetail
+            case "compare": compare
             case "reel": reel
             case "weeklyrecap": weeklyRecap
             default: unknownScreen
@@ -137,6 +147,73 @@ struct FoodProgressView: View {
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: route)
         .preferredColorScheme(.light)
+        .task(id: route) { await loadRemoteHistory() }
+    }
+
+    private func loadRemoteHistory() async {
+        do {
+            switch route {
+            case "gallery", "daydetail", "compare":
+                journeyLoading = true
+                journeyCheckIns = try await ShowupDataService.fetchJourneyDays()
+                if route == "daydetail" {
+                    async let meals = ShowupDataService.fetchMealHistory()
+                    async let workouts = ShowupDataService.fetchWorkoutHistory()
+                    mealHistory = try await meals
+                    workoutHistory = try await workouts
+                }
+                journeyLoading = false
+                if compareFromDate.isEmpty, let first = photoJourneyDays.first { compareFromDate = first.checkInDate }
+                if compareToDate.isEmpty, let last = photoJourneyDays.last { compareToDate = last.checkInDate }
+            case "history":
+                async let meals = ShowupDataService.fetchMealHistory()
+                async let workouts = ShowupDataService.fetchWorkoutHistory()
+                mealHistory = try await meals
+                workoutHistory = try await workouts
+            default: break
+            }
+        } catch {
+            journeyLoading = false
+            toast("Could not load your saved history · \(error.localizedDescription)")
+        }
+    }
+
+    private var photoJourneyDays: [ShowupJourneyDay] {
+        let grouped = Dictionary(grouping: journeyCheckIns.filter { $0.photoPath?.isEmpty == false }, by: \.checkInDate)
+        return grouped.values.compactMap(\.first).sorted { $0.checkInDate < $1.checkInDate }
+    }
+
+    private var mealDayGroups: [(String, [ShowupMealHistory])] {
+        let grouped = Dictionary(grouping: mealHistory, by: \.localDate)
+        return grouped.keys.sorted(by: >).map { ($0, grouped[$0] ?? []) }
+    }
+
+    private var proteinTargetGrams: Int {
+        Int(UserDefaults.standard.string(forKey: "showup.setup.protein_target_g") ?? "130") ?? 130
+    }
+
+    private func dayNumber(for day: ShowupJourneyDay) -> Int {
+        (photoJourneyDays.firstIndex(where: { $0.id == day.id }) ?? 0) + 1
+    }
+
+    private func displayDate(_ value: String) -> String {
+        let parser = DateFormatter()
+        parser.locale = Locale(identifier: "en_US_POSIX")
+        parser.dateFormat = "yyyy-MM-dd"
+        guard let date = parser.date(from: String(value.prefix(10))) else { return value }
+        return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+    }
+
+    @ViewBuilder
+    private func journeyImage(_ day: ShowupJourneyDay) -> some View {
+        if let url = day.photoURL {
+            AsyncImage(url: url, transaction: Transaction(), content: { phase in
+                if let image = phase.image { image.resizable().scaledToFill() }
+                else { Image("selfie").resizable().scaledToFill() }
+            })
+        } else {
+            Image("selfie").resizable().scaledToFill()
+        }
     }
 
     private func page<Content: View>(dark: Bool = false, tabs: Bool = false, @ViewBuilder content: () -> Content) -> some View {
@@ -456,19 +533,26 @@ struct FoodProgressView: View {
 
     private var history: some View {
         let month = historyMonth == 0 ? "December 2026" : historyMonth < 0 ? "November 2026" : "January 2027"
-        let entries: [FPHistoryEntry] = historyFilter == "Workouts" ? [
-            FPHistoryEntry(title: "Push day · 58 min", detail: "Thu 10 Dec · Day Card + 27 reps verified", route: "SessionLog"),
-            FPHistoryEntry(title: "Legs · 64 min", detail: "Wed 9 Dec · Squat 90 kg × 5", route: "SessionLog"),
-            FPHistoryEntry(title: "Pull · 52 min", detail: "Tue 8 Dec · Battle won vs Rahul", route: "SessionLog")
-        ] : historyFilter == "Meals" ? [
-            FPHistoryEntry(title: "Lunch · 32 g protein", detail: "Thu 10 Dec · Chicken, rice, egg, salad", route: "Meal"),
-            FPHistoryEntry(title: "Breakfast · 34 g protein", detail: "Thu 10 Dec · Oats, whey, banana", route: "Meal"),
-            FPHistoryEntry(title: "Snack · 18 g protein", detail: "Wed 9 Dec · Greek yogurt", route: "Meal")
-        ] : [
-            FPHistoryEntry(title: "Squat sprint · 44 reps", detail: "Thu 10 Dec · 1st place vs Rahul", route: "Results"),
-            FPHistoryEntry(title: "Push-ups · 31 reps", detail: "Mon 7 Dec · 1st place", route: "Results"),
-            FPHistoryEntry(title: "Burpees · 19 reps", detail: "Sat 5 Dec · 3rd place", route: "Results")
-        ]
+        let entries: [FPHistoryEntry]
+        if historyFilter == "Workouts" {
+            entries = [
+                FPHistoryEntry(title: "Push day · 58 min", detail: "Thu 10 Dec · Day Card + 27 reps verified", route: "SessionLog"),
+                FPHistoryEntry(title: "Legs · 64 min", detail: "Wed 9 Dec · Squat 90 kg × 5", route: "SessionLog"),
+                FPHistoryEntry(title: "Pull · 52 min", detail: "Tue 8 Dec · Battle won vs Rahul", route: "SessionLog")
+            ]
+        } else if historyFilter == "Meals" {
+            entries = mealHistory.map { meal in FPHistoryEntry(
+                title: "\(meal.mealType.capitalized) · \(meal.proteinGrams) g protein",
+                detail: "\(displayDate(meal.localDate)) · \(meal.itemSummary.isEmpty ? "Meal logged" : meal.itemSummary) · \(meal.calories) kcal",
+                route: "Meal"
+            ) }
+        } else {
+            entries = [
+                FPHistoryEntry(title: "Squat sprint · 44 reps", detail: "Thu 10 Dec · 1st place vs Rahul", route: "Results"),
+                FPHistoryEntry(title: "Push-ups · 31 reps", detail: "Mon 7 Dec · 1st place", route: "Results"),
+                FPHistoryEntry(title: "Burpees · 19 reps", detail: "Sat 5 Dec · 3rd place", route: "Results")
+            ]
+        }
         let count = historyMonth == 0 ? 31 : 30
         let blanks = historyMonth == 0 ? 2 : historyMonth < 0 ? 6 : 4
         return page {
@@ -499,12 +583,40 @@ struct FoodProgressView: View {
                 }
                 HStack(spacing: 15) { FPLegend("Showed up", color: FPStyle.ink); FPLegend("Missed", color: FPStyle.line); FPLegend("Today", color: FPStyle.violet); Spacer(minLength: 0) }
             }.padding(12).overlay(RoundedRectangle(cornerRadius: 20).stroke(FPStyle.line))
-            VStack(spacing: 0) { ForEach(entries) { entry in
-                Button { navigate(entry.route) } label: {
+            if historyFilter == "Meals" {
+                if mealDayGroups.isEmpty {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("Meals by day").font(FPFont.body(14, weight: .semibold))
+                        Text("Daily calories and macros will appear after you log a meal.").font(FPFont.body(12)).foregroundStyle(FPStyle.muted)
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Meals by day").font(FPFont.title(16))
+                        ForEach(Array(mealDayGroups.enumerated()), id: \.offset) { _, group in
+                            let protein = group.1.reduce(0) { $0 + $1.proteinGrams }
+                            let calories = group.1.reduce(0) { $0 + $1.calories }
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack { Text(displayDate(group.0)).font(FPFont.body(12, weight: .semibold)); Spacer(); Text("\(protein) / \(proteinTargetGrams) g protein").font(FPFont.body(11)).foregroundStyle(FPStyle.muted) }
+                                GeometryReader { geometry in ZStack(alignment: .leading) { Capsule().fill(FPStyle.line); Capsule().fill(FPStyle.violet).frame(width: geometry.size.width * min(CGFloat(protein) / CGFloat(max(proteinTargetGrams, 1)), 1)) } }.frame(height: 5)
+                                Text("\(group.1.count) meals · \(calories) kcal").font(FPFont.body(10)).foregroundStyle(FPStyle.muted)
+                            }
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+                }
+            }
+            if entries.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("No meals saved yet").font(FPFont.body(14, weight: .semibold))
+                    Text("Meals you log will appear here grouped by day.").font(FPFont.body(12)).foregroundStyle(FPStyle.muted)
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(16).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+            } else {
+                VStack(spacing: 0) { ForEach(entries) { entry in
+                    Button { navigate(entry.route) } label: {
                     HStack { VStack(alignment: .leading, spacing: 3) { Text(entry.title).font(FPFont.body(13, weight: .medium)); Text(entry.detail).font(FPFont.body(10)).foregroundStyle(FPStyle.muted).lineLimit(1) }; Spacer(minLength: 8); Image(systemName: "chevron.right").font(.system(size: 13, weight: .medium)) }
                         .frame(minHeight: 56).overlay(alignment: .bottom) { Rectangle().fill(FPStyle.line).frame(height: 1) }
-                }.buttonStyle(.plain)
-            } }
+                    }.buttonStyle(.plain)
+                } }
+            }
         }
     }
 
@@ -537,30 +649,135 @@ struct FoodProgressView: View {
     }
 
     private var gallery: some View {
-        let cards: [(Int, String, String?)] = [(23, "Push", "bg_pink"), (22, "Legs", "bg_violet"), (21, "Pull", nil), (20, "MMA", "bg_violet"), (19, "Run", "bg_pink"), (18, "Push", nil)]
-        let visible = galleryFilter == "All" ? cards : cards.filter { $0.1 == galleryFilter }
+        let visible = photoJourneyDays.filter { day in
+            switch galleryFilter {
+            case "With weight": day.weightKg != nil
+            case "With notes": !(day.caption ?? day.note ?? "").isEmpty
+            default: true
+            }
+        }
         return page {
-            FPHeader(title: "Day Cards", caption: "23 cards · December", back: { navigate("Profile") }, actionSymbol: "line.3.horizontal.decrease") { toast("Filter day cards") }
-            HStack(spacing: 8) { ForEach(["All", "Push", "Legs", "MMA"], id: \.self) { item in
+            FPHeader(title: "Journey", caption: "\(photoJourneyDays.count) progress photos", back: { navigate("Progress") }, actionSymbol: "square.split.2x1") { navigate("Compare") }
+            HStack(spacing: 8) { ForEach(["All", "With weight", "With notes"], id: \.self) { item in
                 Button { galleryFilter = item } label: { Text(item).font(FPFont.body(12, weight: .medium)).padding(.horizontal, 14).frame(height: 36).background(galleryFilter == item ? FPStyle.ink : .white, in: Capsule()).foregroundStyle(galleryFilter == item ? .white : FPStyle.ink).overlay(Capsule().stroke(galleryFilter == item ? FPStyle.ink : FPStyle.line)) }.buttonStyle(.plain)
             } }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                ForEach(visible, id: \.0) { card in
-                    Button { navigate("Reel") } label: {
-                        ZStack {
-                            if let bg = card.2 { Image(bg).resizable().scaledToFill() }
-                            Image("athlete_cutout").resizable().scaledToFit().frame(width: 88, height: 114).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                            VStack { HStack { Text("Day \(card.0)").font(FPFont.body(9, weight: .semibold)).padding(.horizontal, 6).padding(.vertical, 4).background(FPStyle.ink, in: RoundedRectangle(cornerRadius: 7)); Spacer() }; Spacer(); HStack { Spacer(); Text(card.1).font(FPFont.body(9, weight: .medium)).padding(.horizontal, 6).padding(.vertical, 4).background(.white, in: RoundedRectangle(cornerRadius: 7)).foregroundStyle(FPStyle.ink) } }.padding(7)
-                        }.frame(height: 150).background(FPStyle.surface).clipShape(RoundedRectangle(cornerRadius: 18))
+                ForEach(visible) { day in
+                    Button {
+                        selectedJourneyDate = day.checkInDate
+                        navigate("DayDetail")
+                    } label: {
+                        ZStack(alignment: .topLeading) {
+                            journeyImage(day).frame(height: 142).clipped()
+                            VStack(alignment: .leading) {
+                                Text("Day \(dayNumber(for: day))").font(FPFont.body(10, weight: .semibold)).padding(.horizontal, 7).padding(.vertical, 5).background(FPStyle.ink, in: Capsule()).foregroundStyle(.white)
+                                Spacer()
+                                Text(displayDate(day.checkInDate)).font(FPFont.body(9, weight: .semibold)).padding(.horizontal, 7).padding(.vertical, 5).background(.white, in: Capsule()).foregroundStyle(FPStyle.ink)
+                            }.padding(7)
+                        }.frame(height: 142).clipShape(RoundedRectangle(cornerRadius: 16)).overlay(RoundedRectangle(cornerRadius: 16).stroke(FPStyle.line))
                     }.buttonStyle(.plain)
                 }
             }
+            if photoJourneyDays.isEmpty {
+                VStack(alignment: .leading, spacing: 7) {
+                    if journeyLoading { ProgressView().tint(FPStyle.violet) }
+                    Text(journeyLoading ? "Loading your photos" : "Your photo journey starts with a check-in").font(FPFont.body(15, weight: .semibold))
+                    Text("Each saved check-in will appear here with its workout, meals, note and weight.").font(FPFont.body(12)).foregroundStyle(FPStyle.muted)
+                    if !journeyLoading { FPActionButton("Check in today", symbol: "camera") { navigate("Camera") }.padding(.top, 4) }
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(16).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 20))
+            }
             Spacer(minLength: 0)
             HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 3) { Text("Your 23-day reel").font(FPFont.title(18)); Text("Every card, in order, 18 seconds").font(FPFont.body(11)).foregroundStyle(FPStyle.softMuted) }
+                VStack(alignment: .leading, spacing: 3) { Text("Compare two days").font(FPFont.title(18)); Text("Move the slider to see your change").font(FPFont.body(11)).foregroundStyle(FPStyle.softMuted) }
                 Spacer(minLength: 0)
-                Button("Make my reel") { navigate("Reel") }.font(FPFont.body(12, weight: .semibold)).padding(.horizontal, 15).frame(height: 44).background(.white, in: Capsule()).foregroundStyle(FPStyle.ink)
+                Button("Compare") { navigate("Compare") }.font(FPFont.body(12, weight: .semibold)).padding(.horizontal, 15).frame(height: 44).background(.white, in: Capsule()).foregroundStyle(FPStyle.ink)
             }.padding(14).background(FPStyle.ink, in: RoundedRectangle(cornerRadius: 22)).foregroundStyle(.white)
+        }
+    }
+
+    private var dayDetail: some View {
+        let day = journeyCheckIns.first { $0.checkInDate == selectedJourneyDate }
+        let workout = workoutHistory.first { $0.localDate == selectedJourneyDate }
+        let meals = mealHistory.filter { $0.localDate == selectedJourneyDate }
+        return page {
+            FPHeader(
+                title: day.map { "Day \(dayNumber(for: $0))" } ?? "Day detail",
+                caption: day.map { displayDate($0.checkInDate) } ?? displayDate(selectedJourneyDate),
+                back: { navigate("Gallery") },
+                actionSymbol: "square.split.2x1"
+            ) {
+                if let day {
+                    compareFromDate = day.checkInDate
+                    compareToDate = photoJourneyDays.last?.checkInDate ?? day.checkInDate
+                }
+                navigate("Compare")
+            }
+            if let day {
+                journeyImage(day).frame(height: 370).clipShape(RoundedRectangle(cornerRadius: 24))
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(day.caption?.isEmpty == false ? day.caption! : day.note?.isEmpty == false ? day.note! : "Progress check-in").font(FPFont.title(19))
+                        Text(displayDate(day.checkInDate)).font(FPFont.body(12)).foregroundStyle(FPStyle.muted)
+                    }
+                    Spacer()
+                    if let weight = day.weightKg { Text(String(format: "%.1f kg", weight)).font(FPFont.title(16)) }
+                }.padding(14).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Workout").font(FPFont.title(16))
+                    if let workout {
+                        Text(workout.activity).font(FPFont.body(14, weight: .semibold))
+                        Text(workout.durationSeconds.map { "\($0 / 60) min" } ?? "Workout check-in").font(FPFont.body(12)).foregroundStyle(FPStyle.muted)
+                        if let note = workout.notes, !note.isEmpty { Text(note).font(FPFont.body(12)).foregroundStyle(FPStyle.muted) }
+                    } else { Text("No workout session was linked to this check-in.").font(FPFont.body(12)).foregroundStyle(FPStyle.muted) }
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Meals").font(FPFont.title(16))
+                    if meals.isEmpty { Text("No meals saved for this day.").font(FPFont.body(12)).foregroundStyle(FPStyle.muted) }
+                    ForEach(meals) { meal in
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 3) { Text(meal.mealType.capitalized).font(FPFont.body(13, weight: .semibold)); Text(meal.itemSummary.isEmpty ? "Meal logged" : meal.itemSummary).font(FPFont.body(11)).foregroundStyle(FPStyle.muted) }
+                            Spacer(); Text("\(meal.proteinGrams) g protein").font(FPFont.body(11, weight: .semibold))
+                        }.padding(.vertical, 5)
+                    }
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(14).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+            } else if !journeyLoading {
+                Text("This day has no saved progress photo yet.").font(FPFont.body(13)).foregroundStyle(FPStyle.muted).frame(maxWidth: .infinity, alignment: .leading).padding(16).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+            }
+        }
+    }
+
+    private var compare: some View {
+        let before = photoJourneyDays.first { $0.checkInDate == compareFromDate }
+        let after = photoJourneyDays.first { $0.checkInDate == compareToDate }
+        return page {
+            FPHeader(title: "Compare days", caption: "Slide to reveal your progress", back: { navigate("Gallery") })
+            if let before, let after, before.id != after.id {
+                HStack(spacing: 8) {
+                    Menu { ForEach(photoJourneyDays) { day in Button("Day \(dayNumber(for: day)) · \(displayDate(day.checkInDate))") { compareFromDate = day.checkInDate } } } label: {
+                        Label("Day \(dayNumber(for: before))", systemImage: "calendar").font(FPFont.body(12, weight: .semibold)).lineLimit(1).padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 40).background(FPStyle.surface, in: Capsule())
+                    }
+                    Menu { ForEach(photoJourneyDays) { day in Button("Day \(dayNumber(for: day)) · \(displayDate(day.checkInDate))") { compareToDate = day.checkInDate } } } label: {
+                        Label("Day \(dayNumber(for: after))", systemImage: "calendar").font(FPFont.body(12, weight: .semibold)).lineLimit(1).padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 40).background(FPStyle.surface, in: Capsule())
+                    }
+                }
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        journeyImage(before).frame(width: geometry.size.width, height: geometry.size.height).clipped()
+                        journeyImage(after).frame(width: geometry.size.width * compareSlider, height: geometry.size.height).clipped()
+                        Rectangle().fill(.white).frame(width: 2).offset(x: geometry.size.width * compareSlider - 1)
+                        Circle().fill(.white).frame(width: 38, height: 38).overlay(Image(systemName: "arrow.left.and.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(FPStyle.ink)).offset(x: max(0, min(geometry.size.width - 38, geometry.size.width * compareSlider - 19)))
+                    }
+                }.frame(height: 430).clipShape(RoundedRectangle(cornerRadius: 24))
+                HStack { Text(displayDate(before.checkInDate)); Spacer(); Text(displayDate(after.checkInDate)) }.font(FPFont.body(11, weight: .semibold)).foregroundStyle(FPStyle.muted)
+                Slider(value: $compareSlider, in: 0...1).tint(FPStyle.violet).accessibilityLabel("Compare photo slider")
+            } else if journeyLoading {
+                ProgressView("Loading your photos").tint(FPStyle.violet).frame(maxWidth: .infinity).padding(40)
+            } else {
+                VStack(alignment: .leading, spacing: 7) {
+                    Text("Two saved photos are needed").font(FPFont.body(15, weight: .semibold))
+                    Text("Save progress photos on separate days to compare them here.").font(FPFont.body(12)).foregroundStyle(FPStyle.muted)
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(16).background(FPStyle.surface, in: RoundedRectangle(cornerRadius: 18))
+            }
         }
     }
 

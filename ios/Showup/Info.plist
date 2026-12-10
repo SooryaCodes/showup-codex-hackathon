@@ -2,6 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Inter-Variable.ttf</string>
+		<string>InterTight-Variable.ttf</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleExecutable</key>
@@ -18,6 +23,12 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>SHOWUP_SUPABASE_URL</key>
+	<string>$(SHOWUP_SUPABASE_URL)</string>
+	<key>SHOWUP_SUPABASE_PUBLISHABLE_KEY</key>
+	<string>$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)</string>
+	<key>SHOWUP_WEB_BASE_URL</key>
+	<string>$(SHOWUP_WEB_BASE_URL)</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
