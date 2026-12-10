@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Set up your week</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 56px 20px 0; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <a href="SignIn.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div style="display: flex; gap: 4px" aria-label="Step 2 of 4">
+      <span style="width: 22px; height: 4px; border-radius: 2px; background: #0A0A0A"></span>
+      <span style="width: 22px; height: 4px; border-radius: 2px; background: #0A0A0A"></span>
+      <span style="width: 22px; height: 4px; border-radius: 2px; background: #E8E8E6"></span>
+      <span style="width: 22px; height: 4px; border-radius: 2px; background: #E8E8E6"></span>
+    </div>
+    <span style="width: 44px; text-align: right; font-size: 13px; color: #6B6B6B">2/4</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font: 600 32px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -1px">Set up your week</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #6B6B6B">Your crew sees your plan, so they know when to drag you to the gym.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font: 600 13px Inter, sans-serif; color: #6B6B6B; text-transform: uppercase; letter-spacing: 0.06em">Goal</span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{goals}}" as="g" hint-placeholder-count="4">
+        <button onClick="{{g.pick}}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: {{g.border}}; background: {{g.bg}}; color: {{g.fg}}; font: 500 14px Inter, sans-serif">{{g.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <span style="font: 600 13px Inter, sans-serif; color: #6B6B6B; text-transform: uppercase; letter-spacing: 0.06em">Weekly split</span>
+      <span style="font-size: 12px; color: #6B6B6B">Tap a day to change it</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <button onClick="{{d.cycle}}" style="height: 84px; border-radius: 16px; border: 0; background: {{d.bg}}; color: {{d.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 0; box-sizing: border-box; font-family: Inter, sans-serif">
+          <span style="font-size: 12px; opacity: 0.7">{{d.day}}</span>
+          <span style="width: 6px; height: 6px; border-radius: 3px; background: {{d.dot}}"></span>
+          <span style="font-size: 11px; font-weight: 600">{{d.act}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="background: #F4F4F3; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #6B6B6B">Daily protein target</span>
+      <span style="font: 600 28px 'Inter Tight', sans-serif; letter-spacing: -0.03em">{{protein}} g</span>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <button aria-label="Less protein" onClick="{{less}}" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E8E8E6; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+      <button aria-label="More protein" onClick="{{more}}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12M12 6v12" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+
+  <a href="Calibrate.dc.html" style="position: absolute; left: 20px; right: 20px; bottom: 28px; height: 56px; border-radius: 28px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; text-decoration: none">Continue</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { goal: 'Cut', protein: 130, plan: ['Push', 'Pull', 'Legs', 'MMA', 'MMA', 'Run', 'MMA'] };
+  }
+  renderVals() {
+    const acts = ['Push', 'Pull', 'Legs', 'MMA', 'Run', 'Rest'];
+    const dots = { Push: '#5B3BFF', Pull: '#5B3BFF', Legs: '#5B3BFF', MMA: '#D36BFF', Run: '#5EA8FF', Rest: '#BDBDBD' };
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return {
+      goals: ['Cut', 'Build', 'Stay consistent', 'Fight fit'].map((g) => ({
+        label: g,
+        bg: g === this.state.goal ? '#0A0A0A' : '#FFFFFF',
+        fg: g === this.state.goal ? '#FFFFFF' : '#0A0A0A',
+        border: g === this.state.goal ? '1px solid #0A0A0A' : '1px solid #E8E8E6',
+        pick: () => this.setState({ goal: g })
+      })),
+      days: this.state.plan.map((a, i) => ({
+        day: names[i], act: a, dot: dots[a],
+        bg: a === 'Rest' ? '#F4F4F3' : '#0A0A0A', fg: a === 'Rest' ? '#6B6B6B' : '#FFFFFF',
+        cycle: () => { const p = this.state.plan.slice(); p[i] = acts[(acts.indexOf(a) + 1) % acts.length]; this.setState({ plan: p }); }
+      })),
+      protein: this.state.protein,
+      less: () => this.setState({ protein: Math.max(60, this.state.protein - 5) }),
+      more: () => this.setState({ protein: Math.min(250, this.state.protein + 5) })
+    };
+  }
+}
+</script>
+</body>
+</html>

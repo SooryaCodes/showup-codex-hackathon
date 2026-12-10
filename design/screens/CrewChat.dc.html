@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Crew chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0">
+    <a href="Crew.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0">
+      <span style="font-size: 16px; font-weight: 600">Gym Bros</span>
+      <span style="font-size: 12px; color: #6B6B6B">5 members · Buddy is here</span>
+    </div>
+    <button aria-label="Crew members" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 14c2 1 3 2.5 3 5"/></svg></button>
+  </div>
+  <span style="align-self: center; font-size: 12px; color: #6B6B6B; flex-shrink: 0">Today</span>
+  <div style="display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0"><span style="width: 30px; height: 30px; border-radius: 15px; background: #F4F4F3; border: 1.5px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #0A0A0A; flex-shrink: 0">A</span><div style="display: flex; flex-direction: column; gap: 3px; max-width: 250px"><span style="font-size: 11px; color: #6B6B6B; padding-left: 4px">Ameen</span><p style="margin: 0; background: #F4F4F3; border-radius: 18px 18px 18px 6px; padding: 10px 12px; font-size: 14px; line-height: 1.4">Who's in tonight? Push day.</p></div></div>
+  <div style="border-radius: 22px; border: 1px solid #E8E8E6; padding: 14px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+    <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 600">Push at 6:30 or 7?</span><span style="font-size: 12px; color: #6B6B6B">Poll · 4 votes</span></div>
+    <button style="position: relative; height: 44px; border-radius: 14px; border: 1.5px solid #0A0A0A; background: #FFFFFF; overflow: hidden; padding: 0; text-align: left">
+      <span style="position: absolute; left: 0; top: 0; bottom: 0; width: 75%; background: #F4F4F3"></span>
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font: 600 14px Inter, sans-serif; color: #0A0A0A"><span style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B3BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>6:30 PM</span><span>3</span></span>
+    </button>
+    <button style="position: relative; height: 44px; border-radius: 14px; border: 1px solid #E8E8E6; background: #FFFFFF; overflow: hidden; padding: 0; text-align: left">
+      <span style="position: absolute; left: 0; top: 0; bottom: 0; width: 25%; background: #F4F4F3"></span>
+      <span style="position: relative; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font: 500 14px Inter, sans-serif; color: #0A0A0A"><span>7:00 PM</span><span>1</span></span>
+    </button>
+  </div>
+  <div style="display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0">
+    <img src="../assets/icon_chat.png" alt="Buddy" style="width: 30px; height: 30px; object-fit: contain; flex-shrink: 0">
+    <div style="display: flex; flex-direction: column; gap: 3px; max-width: 280px"><span style="font-size: 11px; color: #6B6B6B; padding-left: 4px">Buddy</span><p style="margin: 0; background: #0A0A0A; color: #FFFFFF; border-radius: 18px 18px 18px 6px; padding: 10px 12px; font-size: 14px; line-height: 1.4">Locked 6:30. Soorya, Rahul and Ameen are in. Nikhil and Arjun haven't replied, so I'll nudge them at 5.</p></div>
+  </div>
+  <a href="Lobby.dc.html" style="margin-left: 38px; border-radius: 20px; border: 1px solid #E8E8E6; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0">
+    <span style="width: 40px; height: 40px; border-radius: 12px; background: #0A0A0A; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B3BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></span>
+    <span style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1"><span style="font-size: 14px; font-weight: 600">Rahul started a battle</span><span style="font-size: 12px; color: #6B6B6B">Squats · 60s · 2 waiting</span></span>
+    <span style="height: 34px; padding: 0 12px; border-radius: 17px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; font-size: 13px; font-weight: 600">Join</span>
+  </a>
+  <p style="margin: 0; align-self: flex-end; max-width: 240px; background: #5B3BFF; color: #FFFFFF; border-radius: 18px 18px 6px 18px; padding: 10px 12px; font-size: 14px; line-height: 1.4; flex-shrink: 0">In. Bringing the bands.</p>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 28px; background: #FFFFFF; border-top: 1px solid #E8E8E6; display: flex; gap: 8px; align-items: center">
+    <button aria-label="Add poll, battle or photo" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <label for="crewmsg" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Message</label>
+    <input id="crewmsg" placeholder="Message the crew or @buddy" style="flex-grow: 1; min-width: 0; height: 44px; border-radius: 22px; border: 1px solid #E8E8E6; padding: 0 16px; font: 400 15px Inter, sans-serif; color: #0A0A0A; background: #F4F4F3; outline: none">
+    <button aria-label="Send" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: #0A0A0A; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

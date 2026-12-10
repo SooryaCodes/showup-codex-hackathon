@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Day Card styles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="DayCard.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #F4F4F3; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span style="font: 600 17px 'Inter Tight', Inter, sans-serif">Day Card styles</span>
+    <div style="width: 44px"></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <h1 style="margin: 0; font: 600 26px 'Inter Tight', Inter, sans-serif; letter-spacing: -0.8px">Pick a look</h1>
+    <span style="font-size: 13px; color: #6B6B6B">Your photo is never edited. Styles only change what sits around it.</span>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+    <sc-for list="{{styles}}" as="s" hint-placeholder-count="6">
+      <button onClick="{{s.pick}}" style="background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; color: #0A0A0A">
+        <div style="width: 100%; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; position: relative; outline: {{s.outline}}; outline-offset: 2px">
+          <img src="{{s.thumb}}" alt="{{s.name}} style" style="width: 100%; height: 100%; object-fit: cover">
+          <sc-if value="{{s.pro}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 6px; top: 6px; background: #0A0A0A; color: #FFFFFF; border-radius: 6px; padding: 2px 6px; font: 700 9px Inter, sans-serif">PRO</span></sc-if>
+        </div>
+        <span style="font: 600 13px 'Inter Tight', Inter, sans-serif">{{s.name}}</span>
+        <span style="font-size: 11px; color: #6B6B6B; line-height: 1.3">{{s.desc}}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div style="background: #F4F4F3; border-radius: 18px; padding: 12px 14px; display: flex; gap: 10px; align-items: center">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+    <span style="font-size: 12px; color: #3A3A3A; line-height: 1.4">Posters use a cut-out of you. Best with a full upper body shot.</span>
+  </div>
+  <a href="DayCard.dc.html" style="margin-top: auto; margin-bottom: 28px; height: 54px; border-radius: 27px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; text-decoration: none">Use {{current}}</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { picked: 'stats' }; }
+  renderVals() {
+    const S = [
+      { id: 'stats', name: 'Stats', desc: 'Your photo with the numbers along the bottom.', thumb: '../assets/dc_stats.jpg', pro: false },
+      { id: 'big', name: 'Big number', desc: 'Streak up top, one clean line below.', thumb: '../assets/dc_bignum.jpg', pro: false },
+      { id: 'framed', name: 'Framed', desc: 'Photo in a frame, stats on cream.', thumb: '../assets/dc_framed.jpg', pro: false },
+      { id: 'swiss', name: 'Swiss', desc: 'Color block, giant number behind you.', thumb: '../assets/dc_swiss.jpg', pro: true },
+      { id: 'type', name: 'Type', desc: 'SHOW UP. in huge type, lime duotone.', thumb: '../assets/dc_type.jpg', pro: true },
+      { id: 'split', name: 'Split', desc: 'Black and white photo, stats column.', thumb: '../assets/dc_split.jpg', pro: true }
+    ];
+    const cur = S.find((x) => x.id === this.state.picked) || S[0];
+    return {
+      current: cur.name,
+      styles: S.map((x) => ({ ...x, outline: x.id === cur.id ? '2px solid #0A0A0A' : '0 solid transparent', pick: () => this.setState({ picked: x.id }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

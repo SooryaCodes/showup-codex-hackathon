@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Buddy memory</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="Profile.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 1px">
+      <h1 style="margin: 0; font-size: 17px; font-weight: 600">What Buddy knows</h1>
+      <span style="font-size: 12px; color: #6B6B6B">You can edit or forget any of it</span>
+    </div>
+    <div style="width: 44px; height: 44px; flex-shrink: 0"></div>
+  </div>
+
+  <div style="display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-bottom: 1px solid #E8E8E6"><div style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #6B6B6B">Weekly split</span><span style="font-size: 14px; font-weight: 500">Push · Pull · Legs · MMA ×3 · Run</span></div><button aria-label="Forget Weekly split" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #E8E8E6; background: #FFFFFF; font: 500 12px Inter, sans-serif; color: #0A0A0A">Forget</button></div>
+    <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-bottom: 1px solid #E8E8E6"><div style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #6B6B6B">Protein target</span><span style="font-size: 14px; font-weight: 500">130 g a day</span></div><button aria-label="Forget Protein target" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #E8E8E6; background: #FFFFFF; font: 500 12px Inter, sans-serif; color: #0A0A0A">Forget</button></div>
+    <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-bottom: 1px solid #E8E8E6"><div style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #6B6B6B">Injuries</span><span style="font-size: 14px; font-weight: 500">None right now</span></div><button aria-label="Forget Injuries" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #E8E8E6; background: #FFFFFF; font: 500 12px Inter, sans-serif; color: #0A0A0A">Forget</button></div>
+    <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-bottom: 1px solid #E8E8E6"><div style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #6B6B6B">Prefers to train</span><span style="font-size: 14px; font-weight: 500">Evenings, 6–8 PM</span></div><button aria-label="Forget Prefers to train" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #E8E8E6; background: #FFFFFF; font: 500 12px Inter, sans-serif; color: #0A0A0A">Forget</button></div>
+    <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-bottom: 1px solid #E8E8E6"><div style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; color: #6B6B6B">Food</span><span style="font-size: 14px; font-weight: 500">Vegetarian on Mon and Thu</span></div><button aria-label="Forget Food" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #E8E8E6; background: #FFFFFF; font: 500 12px Inter, sans-serif; color: #0A0A0A">Forget</button></div>
+  </div>
+  <span style="font-size: 14px; font-weight: 600; margin-top: 6px">Buddy's tone</span>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <button style="height: 64px; border-radius: 18px; border: 1px solid #E8E8E6; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #0A0A0A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-weight: 600">Chill</span><span style="font-size: 11px; color: #6B6B6B">Gentle nudges</span></button>
+    <button style="height: 64px; border-radius: 18px; border: 0; background: #0A0A0A; font: 500 13px Inter, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-weight: 600">Coach</span><span style="font-size: 11px; color: #9A9A9A">Direct, fair</span></button>
+    <button style="height: 64px; border-radius: 18px; border: 1px solid #E8E8E6; background: #FFFFFF; font: 500 13px Inter, sans-serif; color: #0A0A0A; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-weight: 600">Savage</span><span style="font-size: 11px; color: #6B6B6B">Roasts you</span></button>
+  </div>
+  <div style="border-radius: 20px; background: #F4F4F3; padding: 4px 14px; display: flex; flex-direction: column; margin-top: 4px">
+    <div style="display: flex; justify-content: space-between; align-items: center; height: 46px; border-bottom: 1px solid #E8E8E6; font-size: 14px"><span>Morning plan</span><span style="color: #6B6B6B">7:30 AM</span></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; height: 46px; border-bottom: 1px solid #E8E8E6; font-size: 14px"><span>Protein check</span><span style="color: #6B6B6B">4:00 PM</span></div>
+    <div style="display: flex; justify-content: space-between; align-items: center; height: 46px; font-size: 14px"><span>Slip radar</span><span style="width: 44px; height: 26px; border-radius: 13px; background: #5B3BFF; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span></span></div>
+  </div>
+  <a href="Buddy.dc.html" style="margin-top: auto; height: 52px; border-radius: 26px; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; text-decoration: none">Tell Buddy something new</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

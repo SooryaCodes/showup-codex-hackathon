@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0A; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 56px 20px 0; display: flex; flex-direction: column; gap: 16px; color: #FFFFFF; gap: 0">
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px">
+    <span style="font: 700 20px 'Inter Tight', Inter, system-ui, sans-serif; letter-spacing: -0.6px">showup</span>
+    <a href="Main.dc.html" style="font-size: 15px; color: #9A9A9A; text-decoration: none">Skip</a>
+  </div>
+
+  <div style="margin-top: 18px; height: 340px; border-radius: 32px; background: #FFFFFF; padding: 8px; box-sizing: border-box; position: relative; flex-shrink: 0">
+    <div style="height: 324px; border-radius: 26px; overflow: hidden; background: #F4F4F3">
+      <img src="../assets/hero.jpg" alt="Illustration of a runner mid-stride" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+    </div>
+    <img src="../assets/icon_flame.png" alt="3D flame" style="position: absolute; left: -6px; bottom: -30px; width: 84px; height: 90px; object-fit: contain">
+  </div>
+
+  <h1 style="margin: 36px 0 0; font: 600 44px/1.02 'Inter Tight', Inter, system-ui, sans-serif; letter-spacing: -1.6px; white-space: pre-line">Show up.
+Every day.</h1>
+  <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: #9A9A9A; max-width: 340px">Snap a check-in, log meals from a photo, and keep your crew honest. Your buddy handles the rest.</p>
+
+  <div style="display: flex; gap: 6px; margin-top: 22px">
+    <span style="width: 22px; height: 6px; border-radius: 3px; background: #FFFFFF"></span>
+    <span style="width: 6px; height: 6px; border-radius: 3px; background: #3A3A3A"></span>
+    <span style="width: 6px; height: 6px; border-radius: 3px; background: #3A3A3A"></span>
+  </div>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; flex-direction: column; gap: 6px">
+    <a href="SignIn.dc.html" style="height: 56px; border-radius: 28px; background: #FFFFFF; color: #0A0A0A; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; text-decoration: none">Get started</a>
+    <a href="SignIn.dc.html" style="height: 48px; border-radius: 24px; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 500 15px Inter, sans-serif; text-decoration: none">I have an account</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

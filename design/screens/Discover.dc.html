@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Discover</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px; color: #6B6B6B">Near Thrissur · this week</span>
+      <h1 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 30px; letter-spacing: -0.03em; line-height: 1.1">Discover</h1>
+    </div>
+    <a href="HostActivity.dc.html" style="height: 44px; padding: 0 16px; border-radius: 22px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 14px; font-weight: 600; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Host</a>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <sc-for list="{{chips}}" as="c" hint-placeholder-count="4">
+      <button onClick="{{c.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font: 500 13px Inter, sans-serif; white-space: nowrap">{{c.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="border-radius: 28px; background: #0A0A0A; color: #FFFFFF; padding: 10px; display: flex; flex-direction: column; flex-shrink: 0">
+    <div style="height: 150px; border-radius: 20px; overflow: hidden; background: #5B3BFF; position: relative">
+      <img src="../assets/hero.jpg" alt="Runner artwork" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%">
+      <span style="position: absolute; left: 10px; top: 10px; background: #FFFFFF; color: #0A0A0A; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600">Featured</span>
+    </div>
+    <div style="position: relative; height: 1px; margin: 14px 4px 0; border-top: 1.5px dashed #333333">
+      <span style="position: absolute; left: -24px; top: -11px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span>
+      <span style="position: absolute; right: -24px; top: -11px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span>
+    </div>
+    <div style="padding: 12px 8px 6px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.03em">Sunday 5K, Vadakkunnathan loop</span>
+          <span style="font-size: 12px; color: #9A9A9A">Sun 14 Dec · 6:00 AM · 1.2 km away</span>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9A9A9A"><span>18 of 25 going</span><span>7 spots left</span></div>
+          <div style="height: 4px; border-radius: 2px; background: #2A2A2A; display: flex"><span style="width: 72%; border-radius: 2px; background: #5B3BFF"></span></div>
+        </div>
+        <a href="ActivityDetail.dc.html" style="height: 40px; padding: 0 18px; border-radius: 20px; background: #FFFFFF; color: #0A0A0A; display: flex; align-items: center; text-decoration: none; font: 600 14px Inter, sans-serif">Join</a>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 600">This week</h2>
+    <span style="font-size: 13px; color: #6B6B6B">3 activities</span>
+  </div>
+  <div style="display: flex; flex-direction: column">
+    <sc-for list="{{acts}}" as="a" hint-placeholder-count="3">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E8E8E6">
+        <div style="width: 46px; height: 46px; border-radius: 14px; background: #F4F4F3; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0">
+          <span style="font-size: 10px; color: #6B6B6B; font-weight: 500">{{a.dow}}</span>
+          <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 17px; line-height: 1">{{a.day}}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0">
+          <span style="font-size: 14px; font-weight: 600">{{a.name}}</span>
+          <span style="font-size: 12px; color: #6B6B6B; display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: {{a.dot}}"></span>{{a.meta}}</span>
+        </div>
+        <a href="ActivityDetail.dc.html" style="height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #E8E8E6; background: #FFFFFF; display: flex; align-items: center; box-sizing: border-box; text-decoration: none; font: 600 13px Inter, sans-serif; color: #0A0A0A">Join</a>
+      </div>
+    </sc-for>
+  </div>
+<nav style="position: absolute; left: 20px; right: 20px; bottom: 22px; height: 64px; border-radius: 32px; background: #0A0A0A; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; box-sizing: border-box">
+<a href="Main.dc.html" aria-label="Today" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></a>
+<a href="RoyaleHub.dc.html" aria-label="Royale" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></a>
+<a href="Camera.dc.html" aria-label="Check in" style="width: 48px; height: 48px; border-radius: 24px; background: #5B3BFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<a href="Crew.dc.html" aria-label="Crew" style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 14c2 1 3 2.5 3 5"/></svg></a>
+<a href="Profile.dc.html" aria-label="Profile" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'all' }; }
+  renderVals() {
+    const list = [{ id: 'all', label: 'All' }, { id: 'run', label: 'Runs' }, { id: 'mma', label: 'Combat' }, { id: 'turf', label: 'Turf' }];
+    return {
+      chips: list.map((x) => {
+        const on = x.id === this.state.f;
+        return { ...x, bg: on ? '#0A0A0A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0A0A0A', border: on ? '1px solid #0A0A0A' : '1px solid #E8E8E6', pick: () => this.setState({ f: x.id }) };
+      }),
+      acts: [
+        { dow: 'FRI', day: '12', name: 'Open mat, no-gi', meta: '7:00 PM · 3.4 km · 4 spots', dot: '#D36BFF' },
+        { dow: 'SAT', day: '13', name: '5-a-side turf football', meta: '8:30 PM · 2.1 km · 2 spots', dot: '#FFB23F' },
+        { dow: 'SUN', day: '14', name: 'Mobility + core', meta: '7:30 AM · 0.8 km · 9 spots', dot: '#5EA8FF' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

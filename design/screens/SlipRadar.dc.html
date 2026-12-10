@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Slip radar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+    <a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 1px">
+      <h1 style="margin: 0; font-size: 17px; font-weight: 600">Buddy</h1>
+      <span style="font-size: 12px; color: #6B6B6B">Noticed something</span>
+    </div>
+    <div style="width: 44px; height: 44px; flex-shrink: 0"></div>
+  </div>
+
+  <div style="border-radius: 28px; background: #0A0A0A; color: #FFFFFF; padding: 20px; display: flex; flex-direction: column; gap: 10px; position: relative">
+    <img src="../assets/icon_heart.png" alt="3D heart" style="position: absolute; right: 14px; top: -24px; width: 70px; height: 70px; object-fit: contain">
+    <span style="font-size: 12px; color: #9A9A9A">Slip radar</span>
+    <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; letter-spacing: -0.03em; font-size: 28px; line-height: 1.1; max-width: 250px">You've missed 2 MMA sessions</span>
+    <span style="font-size: 14px; color: #BDBDBD; line-height: 1.45">Thu and Fri are empty. No guilt. Tell me what's up and I'll adjust the week.</span>
+  </div>
+  <span style="font-size: 14px; font-weight: 600; margin-top: 4px">What's getting in the way?</span>
+  <div style="display: flex; flex-wrap: wrap; gap: 8px"><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: #0A0A0A; color: #FFFFFF; font: 500 13px Inter, sans-serif">Busy</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #E8E8E6; background: #FFFFFF; color: #0A0A0A; font: 500 13px Inter, sans-serif">Sore</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #E8E8E6; background: #FFFFFF; color: #0A0A0A; font: 500 13px Inter, sans-serif">Low energy</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid #E8E8E6; background: #FFFFFF; color: #0A0A0A; font: 500 13px Inter, sans-serif">Travel</button></div>
+  <span style="font-size: 14px; font-weight: 600; margin-top: 4px">Buddy's plan</span>
+  <div style="border-radius: 22px; border: 1px solid #E8E8E6; display: flex; flex-direction: column">
+    <div style="display: flex; gap: 12px; padding: 14px; border-bottom: 1px solid #E8E8E6"><span style="width: 26px; height: 26px; border-radius: 13px; background: #0A0A0A; color: #FFFFFF; font: 600 12px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">1</span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Swap Thu to a 20-min home session</span><span style="font-size: 12px; color: #6B6B6B">Shadowbox 3 × 3 min, 60 camera-counted burpees</span></div></div>
+    <div style="display: flex; gap: 12px; padding: 14px; border-bottom: 1px solid #E8E8E6"><span style="width: 26px; height: 26px; border-radius: 13px; background: #0A0A0A; color: #FFFFFF; font: 600 12px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">2</span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Move Fri MMA to Sat 7 AM</span><span style="font-size: 12px; color: #6B6B6B">Ameen trains then too. I'll ask him.</span></div></div>
+    <div style="display: flex; gap: 12px; padding: 14px"><span style="width: 26px; height: 26px; border-radius: 13px; background: #5B3BFF; color: #FFFFFF; font: 600 12px Inter, sans-serif; display: flex; align-items: center; justify-content: center; flex-shrink: 0">3</span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">Streak stays alive</span><span style="font-size: 12px; color: #6B6B6B">Home sessions count when the camera verifies reps</span></div></div>
+  </div>
+  <div style="display: flex; gap: 10px; margin-top: auto">
+    <a href="Buddy.dc.html" style="flex-grow: 1; height: 52px; border-radius: 26px; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; text-decoration: none">Talk it through</a>
+    <a href="Main.dc.html" style="flex-grow: 1; height: 52px; border-radius: 26px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font: 600 15px Inter, sans-serif; text-decoration: none">Accept plan</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

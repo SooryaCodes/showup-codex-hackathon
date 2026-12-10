@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Host activity</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0">
+    <a href="Discover.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0">
+      <span style="font-size: 16px; font-weight: 600">Host an activity</span>
+      <span style="font-size: 12px; color: #6B6B6B">Public or crew only</span>
+    </div>
+    <span style="width: 44px; height: 44px"></span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Type</span><div style="display: flex; gap: 6px; overflow: hidden"><sc-for list="{{types}}" as="t" hint-placeholder-count="5"><button onClick="{{t.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: {{t.border}}; background: {{t.bg}}; color: {{t.fg}}; font: 600 13px Inter, sans-serif; white-space: nowrap; flex-shrink: 0">{{t.label}}</button></sc-for></div></div>
+  <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Title</span><div style="position: relative"><label for="h_title" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Sunday 5K at Marine Drive</label><input id="h_title" placeholder="Sunday 5K at Marine Drive" value="Sunday 5K at Marine Drive" style="width: 100%; box-sizing: border-box; height: 44px; border-radius: 14px; border: 1px solid #E8E8E6; background: #FFFFFF; padding: 0 14px 0 14px; font: 400 15px Inter, sans-serif; color: #0A0A0A; outline: none"></div></div>
+  <div style="display: flex; gap: 8px; flex-shrink: 0"><div style="flex-grow: 1; flex-basis: 0"><div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Date</span><div style="position: relative"><span style="position: absolute; left: 14px; top: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><label for="h_date" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Sun 14 Dec</label><input id="h_date" placeholder="Sun 14 Dec" value="Sun 14 Dec" style="width: 100%; box-sizing: border-box; height: 44px; border-radius: 14px; border: 1px solid #E8E8E6; background: #FFFFFF; padding: 0 14px 0 42px; font: 400 15px Inter, sans-serif; color: #0A0A0A; outline: none"></div></div></div><div style="flex-grow: 1; flex-basis: 0"><div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Time</span><div style="position: relative"><span style="position: absolute; left: 14px; top: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><label for="h_time" style="position: absolute; width: 1px; height: 1px; overflow: hidden">6:00 AM</label><input id="h_time" placeholder="6:00 AM" value="6:00 AM" style="width: 100%; box-sizing: border-box; height: 44px; border-radius: 14px; border: 1px solid #E8E8E6; background: #FFFFFF; padding: 0 14px 0 42px; font: 400 15px Inter, sans-serif; color: #0A0A0A; outline: none"></div></div></div></div>
+  <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Location</span><div style="position: relative"><span style="position: absolute; left: 14px; top: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span><label for="h_loc" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Add a meeting point</label><input id="h_loc" placeholder="Add a meeting point" value="" style="width: 100%; box-sizing: border-box; height: 44px; border-radius: 14px; border: 1px solid #E8E8E6; background: #FFFFFF; padding: 0 14px 0 42px; font: 400 15px Inter, sans-serif; color: #0A0A0A; outline: none"></div></div>
+  <div style="display: flex; gap: 8px; flex-shrink: 0">
+    <div style="flex-grow: 1; flex-basis: 0"><div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Spots</span><div style="height: 44px; border-radius: 14px; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: space-between; padding: 0 6px"><button onClick="{{dec}}" aria-label="Fewer spots" style="width: 32px; height: 32px; border-radius: 16px; border: 0; background: #F4F4F3; font: 600 16px Inter, sans-serif; color: #0A0A0A">−</button><span style="font-size: 15px; font-weight: 600">{{spots}}</span><button onClick="{{inc}}" aria-label="More spots" style="width: 32px; height: 32px; border-radius: 16px; border: 0; background: #F4F4F3; font: 600 16px Inter, sans-serif; color: #0A0A0A">+</button></div></div></div>
+    <div style="flex-grow: 1; flex-basis: 0"><div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Entry</span><div style="height: 44px; border-radius: 14px; background: #F4F4F3; padding: 4px; box-sizing: border-box; display: flex; gap: 4px"><sc-for list="{{entries}}" as="e" hint-placeholder-count="2"><button onClick="{{e.pick}}" style="flex-grow: 1; flex-basis: 0; border-radius: 10px; border: 0; background: {{e.bg}}; color: {{e.fg}}; font: 600 13px Inter, sans-serif">{{e.label}}</button></sc-for></div></div></div>
+  </div>
+  <sc-if value="{{paid}}" hint-placeholder-val="{{false}}">
+    <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Fee per person</span><div style="position: relative"><span style="position: absolute; left: 14px; top: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10M7 9h10M9 5c4 0 5 2 5 4s-2 4-5 4H8l7 6"/></svg></span><label for="h_fee" style="position: absolute; width: 1px; height: 1px; overflow: hidden">₹ 149</label><input id="h_fee" placeholder="₹ 149" value="₹ 149" style="width: 100%; box-sizing: border-box; height: 44px; border-radius: 14px; border: 1px solid #E8E8E6; background: #FFFFFF; padding: 0 14px 0 42px; font: 400 15px Inter, sans-serif; color: #0A0A0A; outline: none"></div><span style="font-size: 12px; color: #6B6B6B">Showup keeps 8% of paid entries. You get paid out every Monday.</span></div>
+  </sc-if>
+  <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><span style="font-size: 12px; font-weight: 600; color: #3A3A3A">Who can join</span><div style="height: 44px; border-radius: 14px; background: #F4F4F3; padding: 4px; box-sizing: border-box; display: flex; gap: 4px"><sc-for list="{{vis}}" as="v" hint-placeholder-count="2"><button onClick="{{v.pick}}" style="flex-grow: 1; flex-basis: 0; border-radius: 10px; border: 0; background: {{v.bg}}; color: {{v.fg}}; font: 600 13px Inter, sans-serif">{{v.label}}</button></sc-for></div></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 30px; background: #FFFFFF; border-top: 1px solid #E8E8E6; display: flex; gap: 10px"><a href="ActivityDetail.dc.html" style="flex-grow: 1; height: 52px; border-radius: 26px; border: 0; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; text-decoration: none; padding: 0 18px">Publish activity</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { type: 'Run', spots: 20, paid: false, vis: 'Public' }; }
+  renderVals() {
+    const seg = (label, on) => ({ label, bg: on ? '#0A0A0A' : 'transparent', fg: on ? '#FFFFFF' : '#0A0A0A' });
+    return {
+      types: ['Run', 'Gym session', 'Football', 'Open mat', 'Yoga'].map((t) => ({ label: t, border: t === this.state.type ? '0' : '1px solid #E8E8E6', bg: t === this.state.type ? '#0A0A0A' : '#FFFFFF', fg: t === this.state.type ? '#FFFFFF' : '#0A0A0A', pick: () => this.setState({ type: t }) })),
+      spots: String(this.state.spots),
+      dec: () => this.setState({ spots: Math.max(2, this.state.spots - 1) }),
+      inc: () => this.setState({ spots: this.state.spots + 1 }),
+      entries: ['Free', 'Paid'].map((e) => ({ ...seg(e, (e === 'Paid') === this.state.paid), pick: () => this.setState({ paid: e === 'Paid' }) })),
+      paid: this.state.paid,
+      vis: ['Crew only', 'Public'].map((v) => ({ ...seg(v, v === this.state.vis), pick: () => this.setState({ vis: v }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

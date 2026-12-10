@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Earn your check-in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#D9D2FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0A; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; position: relative; overflow: hidden; padding: 54px 16px 0; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="Camera.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center"><h1 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: -0.03em">Earn your check-in</h1><span style="font-size: 12px; color: #A9A3B5">10 squats to unlock Day 24</span></div>
+    <span style="width: 44px; height: 44px"></span>
+  </div>
+
+  <button onClick="{{addRep}}" aria-label="Camera view, tap to add a demo rep" style="height: 440px; border-radius: 32px; background: #1A1A1A; position: relative; overflow: hidden; flex-shrink: 0; border: 0; padding: 0; display: block; width: 100%">
+    <span style="position: absolute; left: 50%; bottom: 0; margin-left: -150px; width: 300px; height: 388px; display: block">
+      <img src="../assets/athlete_cutout.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom">
+      <svg width="300" height="388" viewBox="0 0 350 452" aria-hidden="true" style="position: absolute; inset: 0">
+        <g stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" fill="none">
+          <path d="M85 55 L25 120 L95 120 L175 105 L255 120 L325 120 L265 55"/>
+          <path d="M175 105 L175 300 M125 300 L225 300 M125 300 L122 430 M225 300 L222 430"/>
+        </g>
+        <path d="M125 300 L122 430 M225 300 L222 430" stroke="#5B3BFF" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <g fill="#5B3BFF" stroke="#FFFFFF" stroke-width="2.5">
+          <circle cx="175" cy="62" r="7"/><circle cx="85" cy="55" r="6"/><circle cx="25" cy="120" r="6"/><circle cx="95" cy="120" r="6"/><circle cx="255" cy="120" r="6"/><circle cx="325" cy="120" r="6"/><circle cx="265" cy="55" r="6"/><circle cx="175" cy="105" r="6"/><circle cx="125" cy="300" r="7"/><circle cx="225" cy="300" r="7"/><circle cx="122" cy="430" r="7"/><circle cx="222" cy="430" r="7"/>
+        </g>
+      </svg>
+    </span>
+    <span style="position: absolute; left: 14px; top: 14px; background: rgba(10,10,10,0.82); border-radius: 999px; padding: 6px 12px; font: 600 12px Inter, sans-serif; color: #FFFFFF; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5B3BFF"></span>{{phase}}</span>
+    <span style="position: absolute; right: 14px; top: 14px; width: 104px; height: 104px; border-radius: 24px; background: rgba(10,10,10,0.86); display: flex; align-items: center; justify-content: center">
+      <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true" style="position: absolute">
+        <circle cx="44" cy="44" r="38" stroke="#2E2E2E" stroke-width="6" fill="none"/>
+        <circle cx="44" cy="44" r="38" stroke="#5B3BFF" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="{{dash}}" transform="rotate(-90 44 44)"/>
+      </svg>
+      <span style="position: relative; display: flex; flex-direction: column; align-items: center; line-height: 1">
+        <span style="font: 600 30px 'Inter Tight', sans-serif; letter-spacing: -0.03em; color: #FFFFFF">{{reps}}</span>
+        <span style="font-size: 11px; color: #A9A3B5; margin-top: 3px">of 10</span>
+      </span>
+    </span>
+  </button>
+
+  <div style="display: flex; gap: 8px">
+    <div style="flex: 1; background: #161616; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; color: #9A9A9A">Depth</span>
+      <span style="font: 600 15px Inter, sans-serif">Hips below knees</span>
+    </div>
+    <div style="flex: 1; background: #161616; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 12px; color: #9A9A9A">Pace</span>
+      <span style="font: 600 15px Inter, sans-serif">2.1 s per rep</span>
+    </div>
+  </div>
+
+  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #A9A3B5; display: flex; gap: 8px">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" stroke="#A9A3B5" stroke-width="1.75" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="#A9A3B5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Your crew only sees reps the camera counted. Half reps don't count.
+  </p>
+
+  <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+    <a href="DayCard.dc.html" style="position: absolute; left: 16px; right: 16px; bottom: 28px; height: 56px; border-radius: 28px; background: #FFFFFF; color: #0A0A0A; display: flex; align-items: center; justify-content: center; font: 600 16px Inter, sans-serif; text-decoration: none">Make my Day Card</a>
+  </sc-if>
+  <sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 28px; height: 56px; border-radius: 28px; border: 1px solid #333333; color: #A9A3B5; display: flex; align-items: center; justify-content: center; font: 500 15px Inter, sans-serif">{{left}} more to unlock your Day Card</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { reps: 7 }; }
+  renderVals() {
+    const r = this.state.reps;
+    const c = 2 * Math.PI * 38;
+    return {
+      reps: r,
+      dash: (c * r / 10).toFixed(1) + ' ' + c.toFixed(1),
+      phase: r >= 10 ? 'Set complete' : (r % 2 ? 'Up · rep ' + r + ' counted' : 'Down · go lower'),
+      done: r >= 10,
+      notDone: r < 10,
+      left: 10 - r,
+      addRep: () => this.setState({ reps: r >= 10 ? 7 : r + 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Live battle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#B9A9FF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #161616; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; position: relative; overflow: hidden">
+  <img src="../assets/athlete_cutout.png" alt="You, mid-set, seen by the camera" style="position: absolute; left: -15px; top: 262px; width: 420px; height: 542px; object-fit: cover; opacity: 0.6">
+  <svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position: absolute; inset: 0">
+    <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none">
+      <path d="M195 391 L99 406 L27 412 L84 325"/>
+      <path d="M195 391 L291 406 L369 412 L306 325"/>
+      <path d="M195 391 L195 520 L147 622 M195 520 L243 622 M147 622 L243 622"/>
+      <path d="M192 355 L195 391"/>
+    </g>
+    <g stroke="#5B3BFF" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M147 622 L135 772 M243 622 L249 772"/>
+    </g>
+    <path d="M118 652 a40 40 0 0 1 54 -8" stroke="#5B3BFF" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <g fill="#5B3BFF" stroke="#FFFFFF" stroke-width="2">
+      <circle cx="192" cy="334" r="7"/><circle cx="195" cy="391" r="6"/>
+      <circle cx="99" cy="406" r="6"/><circle cx="291" cy="406" r="6"/>
+      <circle cx="27" cy="412" r="6"/><circle cx="369" cy="412" r="6"/>
+      <circle cx="84" cy="325" r="6"/><circle cx="306" cy="325" r="6"/>
+      <circle cx="147" cy="622" r="7"/><circle cx="243" cy="622" r="7"/>
+      <circle cx="135" cy="772" r="7"/><circle cx="249" cy="772" r="7"/>
+    </g>
+  </svg>
+
+  <div style="position: absolute; left: 20px; right: 20px; top: 52px; display: flex; justify-content: space-between; align-items: flex-start">
+    <div style="display: flex; flex-direction: column">
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #BDBDBD; letter-spacing: 0.06em"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FF4D4D"></span>LIVE · SQUATS</span>
+      <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 112px; letter-spacing: -0.05em; line-height: 0.9">27</span>
+      <span style="font-size: 13px; color: #BDBDBD">reps · 1st place</span>
+    </div>
+    <div role="img" aria-label="34 seconds left" style="width: 84px; height: 84px; position: relative; margin-top: 6px">
+      <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true" style="position: absolute; inset: 0">
+        <circle cx="42" cy="42" r="36" fill="#0A0A0A" stroke="#2A2A2A" stroke-width="6"/>
+        <circle cx="42" cy="42" r="36" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-dasharray="128 227" transform="rotate(-90 42 42)"/>
+      </svg>
+      <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 20px">0:34</span>
+    </div>
+  </div>
+
+  <div style="position: absolute; right: 20px; top: 220px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+    <span style="height: 36px; padding: 0 14px; border-radius: 18px; background: #FFFFFF; color: #0A0A0A; display: flex; align-items: center; gap: 6px; font: 600 13px Inter, sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12l5 5 9-10" stroke="#5B3BFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Deep squat</span>
+    <span style="height: 28px; padding: 0 12px; border-radius: 14px; background: #0A0A0A; border: 1px solid #333333; color: #BDBDBD; display: flex; align-items: center; gap: 6px; font-size: 12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#BDBDBD" stroke-width="1.75" stroke-linecap="round"/></svg>Rep 19: no rep — go lower</span>
+  </div>
+
+  <div style="position: absolute; left: 12px; right: 12px; bottom: 24px; border-radius: 26px; background: #0A0A0A; border: 1px solid #262626; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #8A8A8A; font-weight: 600; letter-spacing: 0.06em; padding-bottom: 2px"><span>LEADERBOARD</span><span>PACE / 10 S</span></div>
+    <sc-for list="{{board}}" as="b" hint-placeholder-count="4">
+      <div style="display: flex; align-items: center; gap: 10px; height: 34px; border-radius: 12px; padding: 0 8px; background: {{b.rowbg}}">
+        <span style="width: 14px; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 14px; color: {{b.rankfg}}">{{b.rank}}</span>
+        <span style="flex-grow: 1; font-size: 14px; font-weight: {{b.weight}}">{{b.name}}</span>
+        <span style="font-size: 11px; color: {{b.movefg}}; width: 22px; text-align: right">{{b.move}}</span>
+        <span style="font-size: 12px; color: #8A8A8A; width: 28px; text-align: right">{{b.pace}}</span>
+        <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 18px; width: 30px; text-align: right">{{b.reps}}</span>
+      </div>
+    </sc-for>
+    <a href="Results.dc.html" style="align-self: center; font-size: 12px; color: #8A8A8A; text-decoration: none; padding-top: 4px">See results</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const row = (rank, name, reps, pace, move, you) => ({
+      rank, name, reps, pace, move,
+      rowbg: you ? '#5B3BFF' : 'transparent', weight: you ? 600 : 500,
+      rankfg: you ? '#FFFFFF' : '#8A8A8A', movefg: move.startsWith('+') ? (you ? '#FFFFFF' : '#B9A9FF') : '#8A8A8A'
+    });
+    return {
+      board: [
+        row('1', 'You', 27, '5.1', '+1', true),
+        row('2', 'Rahul', 26, '4.8', '−1'),
+        row('3', 'Ameen', 21, '4.0', '='),
+        row('4', 'Judge 1', 17, '3.3', '+2')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

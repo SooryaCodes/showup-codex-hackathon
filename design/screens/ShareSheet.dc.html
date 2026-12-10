@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Share Day Card</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="DayCard.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; background: #F4F4F3; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    <span style="font: 600 17px 'Inter Tight', Inter, sans-serif">Share</span>
+    <div style="width: 44px"></div>
+  </div>
+
+  <div style="display: flex; gap: 14px; align-items: flex-start">
+    <div style="width: 120px; height: {{thumbH}}px; border-radius: 16px; overflow: hidden; flex-shrink: 0; background: #F4F4F3"><img src="../assets/dc_stats.jpg" alt="Your Day Card, Stats layout" style="width: 100%; height: 100%; object-fit: cover"></div>
+    <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 0">
+      <span style="font: 600 20px 'Inter Tight', Inter, sans-serif; letter-spacing: -0.4px">Day 23 · Push</span>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{sizes}}" as="z" hint-placeholder-count="3">
+          <button onClick="{{z.pick}}" style="height: 30px; padding: 0 12px; border-radius: 15px; border: {{z.border}}; background: {{z.bg}}; color: {{z.fg}}; font: 500 12px Inter, sans-serif">{{z.label}}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{toggleFaces}}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #F4F4F3; border: 0; border-radius: 14px; padding: 10px 12px; text-align: left">
+        <span style="display: flex; flex-direction: column"><span style="font: 600 12px Inter, sans-serif; color: #0A0A0A">Hide faces of others</span><span style="font-size: 11px; color: #6B6B6B">Blurs people behind you</span></span>
+        <span style="width: 38px; height: 22px; border-radius: 11px; background: {{faceTrack}}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 2px; left: {{faceKnob}}px; width: 18px; height: 18px; border-radius: 9px; background: #FFFFFF"></span></span>
+      </button>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 600 13px Inter, sans-serif">Caption</span><span style="font-size: 12px; color: #6B6B6B">Written by Buddy</span></div>
+    <div style="display: flex; gap: 6px">
+      <sc-for list="{{tones}}" as="t" hint-placeholder-count="3">
+        <button onClick="{{t.pick}}" style="flex: 1; height: 34px; border-radius: 17px; border: {{t.border}}; background: {{t.bg}}; color: {{t.fg}}; font: 600 12px Inter, sans-serif">{{t.label}}</button>
+      </sc-for>
+    </div>
+    <div style="background: #F4F4F3; border-radius: 16px; padding: 14px; min-height: 64px; box-sizing: border-box">
+      <label for="cap" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Caption</label>
+      <p id="cap" style="margin: 0; font-size: 15px; line-height: 1.45">{{caption}}</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <span style="font: 600 13px Inter, sans-serif">Send to</span>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+      <button style="background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #0A0A0A"><span style="width: 52px; height: 52px; border-radius: 26px; background: #0A0A0A; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1 6 4"/></svg></span><span style="font-size: 11px">Crew</span></button>
+      <button style="background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #0A0A0A"><span style="width: 52px; height: 52px; border-radius: 26px; background: #F4F4F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="16.8" cy="7.2" r="0.6" fill="#0A0A0A"/></svg></span><span style="font-size: 11px; text-align: center">IG Story</span></button>
+      <button style="background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #0A0A0A"><span style="width: 52px; height: 52px; border-radius: 26px; background: #F4F4F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg></span><span style="font-size: 11px">WhatsApp</span></button>
+      <button style="background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #0A0A0A"><span style="width: 52px; height: 52px; border-radius: 26px; background: #F4F4F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></span><span style="font-size: 11px">Save</span></button>
+      <button style="background: transparent; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #0A0A0A"><span style="width: 52px; height: 52px; border-radius: 26px; background: #F4F4F3; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span style="font-size: 11px">Copy link</span></button>
+    </div>
+  </div>
+
+  <a href="Posted.dc.html" style="margin-top: auto; margin-bottom: 28px; height: 54px; border-radius: 27px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; text-decoration: none"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5B3BFF"></span>Share</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { size: 'feed', tone: 'hype', faces: true }; }
+  renderVals() {
+    const s = this.state;
+    const caps = {
+      hype: 'Day 23. Bench moved 62.5 for five. Not stopping now.',
+      funny: 'Day 23 of telling my bed "not today". Bench 62.5, ego intact.',
+      savage: '23 days straight. Rahul, the push-up challenge is waiting.'
+    };
+    const onOff = (on) => ({ bg: on ? '#0A0A0A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0A0A0A', border: on ? '1px solid #0A0A0A' : '1px solid #E8E8E6' });
+    return {
+      thumbH: s.size === 'story' ? 213 : s.size === 'square' ? 120 : 150,
+      caption: caps[s.tone],
+      sizes: [{ id: 'feed', label: 'Feed' }, { id: 'story', label: 'Story' }, { id: 'square', label: 'Square' }].map((x) => ({ ...x, ...onOff(s.size === x.id), pick: () => this.setState({ size: x.id }) })),
+      tones: [{ id: 'hype', label: 'Hype' }, { id: 'funny', label: 'Funny' }, { id: 'savage', label: 'Savage' }].map((x) => ({ ...x, ...onOff(s.tone === x.id), pick: () => this.setState({ tone: x.id }) })),
+      toggleFaces: () => this.setState({ faces: !s.faces }),
+      faceTrack: s.faces ? '#5B3BFF' : '#D6D6D3',
+      faceKnob: s.faces ? 18 : 2
+    };
+  }
+}
+</script>
+</body>
+</html>

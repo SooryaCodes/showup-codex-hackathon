@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <div style="width: 52px; height: 52px; border-radius: 26px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 20px; flex-shrink: 0">S</div>
+    <div style="display: flex; flex-direction: column; flex-grow: 1; gap: 2px">
+      <h1 style="margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 24px; letter-spacing: -0.03em; line-height: 1.1">Soorya</h1>
+      <span style="font-size: 13px; color: #6B6B6B">Cutting to 72 kg · Gym Bros</span>
+    </div>
+    <a href="Settings.dc.html" aria-label="Settings" style="box-sizing: border-box; width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="#0A0A0A" stroke-width="1.75"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round"/></svg></a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="border-radius: 20px; background: #0A0A0A; color: #FFFFFF; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 30px; letter-spacing: -0.03em; line-height: 1.05">23</span><span style="font-size: 12px; color: #9A9A9A">Day streak</span></div>
+    <div style="border-radius: 20px; background: #F4F4F3; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 30px; letter-spacing: -0.03em; line-height: 1.05">61</span><span style="font-size: 12px; color: #6B6B6B">Day Cards</span></div>
+    <div style="border-radius: 20px; background: #F4F4F3; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 30px; letter-spacing: -0.03em; line-height: 1.05">18</span><span style="font-size: 12px; color: #6B6B6B">Protein days</span></div>
+  </div>
+
+  <div style="border-radius: 22px; border: 1px solid #E8E8E6; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Weekly split</h2><button style="border: 0; background: transparent; padding: 0; font: 500 13px Inter, sans-serif; color: #6B6B6B">Edit</button></div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+        <div style="border-radius: 12px; background: {{d.bg}}; color: {{d.fg}}; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 3px">
+          <span style="font-size: 11px; opacity: 0.7">{{d.dow}}</span>
+          <span style="font-size: 12px; font-weight: 600">{{d.what}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="border-radius: 28px; background: #0A0A0A; color: #FFFFFF; padding: 18px; position: relative; overflow: visible; flex-shrink: 0">
+    <img src="../assets/icon_chest.png" alt="3D reward chest" style="position: absolute; right: 12px; top: -26px; width: 104px; height: 90px; object-fit: contain">
+    <span style="font-size: 12px; color: #9A9A9A; font-weight: 500">Showup Pro</span>
+    <div style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.03em; margin-top: 4px; max-width: 220px; line-height: 1.2">Reels, every card style, unlimited crews</div>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 14px">
+      <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.03em">₹149<span style="font-family: Inter, sans-serif; font-size: 13px; font-weight: 400; color: #9A9A9A"> / month</span></span>
+      <a href="Paywall.dc.html" style="height: 42px; padding: 0 18px; border-radius: 21px; background: #5B3BFF; color: #FFFFFF; display: flex; align-items: center; font: 600 14px Inter, sans-serif; text-decoration: none">Try 7 days free</a>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+      <a href="{{r.href}}" style="display: flex; align-items: center; justify-content: space-between; height: 46px; border-bottom: 1px solid #E8E8E6; text-decoration: none; font-size: 14px">{{r.label}}<span style="display: flex; align-items: center; gap: 6px; color: #6B6B6B; font-size: 13px">{{r.value}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="#6B6B6B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    </sc-for>
+  </div>
+<nav style="position: absolute; left: 20px; right: 20px; bottom: 22px; height: 64px; border-radius: 32px; background: #0A0A0A; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; box-sizing: border-box">
+<a href="Main.dc.html" aria-label="Today" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></a>
+<a href="RoyaleHub.dc.html" aria-label="Royale" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></a>
+<a href="Camera.dc.html" aria-label="Check in" style="width: 48px; height: 48px; border-radius: 24px; background: #5B3BFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<a href="Crew.dc.html" aria-label="Crew" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 14c2 1 3 2.5 3 5"/></svg></a>
+<a href="Profile.dc.html" aria-label="Profile" style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const lift = { bg: '#0A0A0A', fg: '#FFFFFF' }, mma = { bg: '#F4F4F3', fg: '#0A0A0A' }, run = { bg: '#5B3BFF', fg: '#FFFFFF' };
+    return {
+      week: [
+        { dow: 'Mon', what: 'Push', ...lift }, { dow: 'Tue', what: 'Pull', ...lift }, { dow: 'Wed', what: 'Legs', ...lift },
+        { dow: 'Thu', what: 'MMA', ...mma }, { dow: 'Fri', what: 'MMA', ...mma }, { dow: 'Sat', what: 'Run', ...run }, { dow: 'Sun', what: 'MMA', ...mma }
+      ],
+      rows: [
+        { label: 'Streak history', value: '23 days', href: 'History.dc.html' },
+        { label: 'Day Cards', value: '24 cards', href: 'Gallery.dc.html' },
+        { label: 'What Buddy knows', value: 'Coach tone', href: 'BuddyMemory.dc.html' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Leaderboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0">
+    <a href="Crew.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0">
+      <span style="font-size: 16px; font-weight: 600">Leaderboard</span>
+      <span style="font-size: 12px; color: #6B6B6B">Season 1 · week 6</span>
+    </div>
+    <button aria-label="Share leaderboard" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 9l5-5 5 5M5 14v5h14v-5"/></svg></button>
+  </div>
+  <div style="display: flex; gap: 4px; background: #F4F4F3; border-radius: 22px; padding: 4px; flex-shrink: 0">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+      <button onClick="{{t.pick}}" style="flex-grow: 1; flex-basis: 0; height: 36px; border-radius: 18px; border: 0; background: {{t.bg}}; color: {{t.fg}}; font: 600 13px Inter, sans-serif">{{t.label}}</button>
+    </sc-for>
+  </div>
+  <div style="display: flex; gap: 6px; flex-shrink: 0">
+    <sc-for list="{{metrics}}" as="m" hint-placeholder-count="3">
+      <button onClick="{{m.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: {{m.border}}; background: #FFFFFF; color: #0A0A0A; font: 600 13px Inter, sans-serif">{{m.label}}</button>
+    </sc-for>
+  </div>
+  <div style="border-radius: 24px; background: #0A0A0A; color: #FFFFFF; padding: 14px 16px; display: flex; align-items: center; gap: 12px; position: relative; flex-shrink: 0">
+    <img src="../assets/icon_crown.png" alt="3D crown for first place" style="width: 52px; height: 52px; object-fit: contain; flex-shrink: 0">
+    <span style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1"><span style="font-size: 12px; color: #9A9A9A">1st · {{scopeLabel}}</span><span style="font-size: 17px; font-weight: 600">{{leaderName}}</span></span>
+    <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; letter-spacing: -0.03em; font-size: 32px">{{leaderValue}}<span style="font-size: 13px; color: #9A9A9A; font-family: Inter, sans-serif; font-weight: 400; letter-spacing: 0"> {{unit}}</span></span>
+  </div>
+  <div style="display: flex; flex-direction: column; flex-shrink: 0">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div style="display: flex; align-items: center; gap: 12px; height: 50px; border-bottom: 1px solid #E8E8E6">
+        <span style="width: 20px; font-size: 13px; color: #6B6B6B; font-weight: 600">{{r.rank}}</span>
+        <span style="width: 34px; height: 34px; border-radius: 17px; background: #F4F4F3; border: 1.5px solid #E8E8E6; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">{{r.init}}</span>
+        <span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 14px; font-weight: 500">{{r.name}}</span><span style="font-size: 12px; color: #6B6B6B">{{r.sub}}</span></span>
+        <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; letter-spacing: -0.03em; font-size: 18px">{{r.value}}</span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 98px; height: 58px; border-radius: 20px; background: #FFFFFF; border: 1.5px solid #5B3BFF; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 14px">
+    <span style="width: 20px; font-size: 13px; color: #5B3BFF; font-weight: 600">{{meRank}}</span>
+    <span style="width: 34px; height: 34px; border-radius: 17px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">S</span>
+    <span style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-size: 14px; font-weight: 600">You</span><span style="font-size: 12px; color: #6B6B6B">{{meSub}}</span></span>
+    <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; letter-spacing: -0.03em; font-size: 18px">{{meValue}}</span>
+  </div>
+<nav style="position: absolute; left: 20px; right: 20px; bottom: 22px; height: 64px; border-radius: 32px; background: #0A0A0A; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; box-sizing: border-box">
+<a href="Main.dc.html" aria-label="Today" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></a>
+<a href="RoyaleHub.dc.html" aria-label="Royale" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg></a>
+<a href="Camera.dc.html" aria-label="Check in" style="width: 48px; height: 48px; border-radius: 24px; background: #5B3BFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+<a href="Crew.dc.html" aria-label="Crew" style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M16 6a3 3 0 0 1 0 6M18 14c2 1 3 2.5 3 5"/></svg></a>
+<a href="Profile.dc.html" aria-label="Profile" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Crew', metric: 'Streak' }; }
+  renderVals() {
+    const tab = this.state.tab, metric = this.state.metric;
+    const people = {
+      Crew: [['R','Rahul','Gym Bros'],['A','Ameen','Gym Bros'],['J','Arjun','Gym Bros'],['N','Nikhil','Gym Bros']],
+      Kochi: [['M','Meera K','Kaloor Lifters'],['F','Faiz','Fort Kochi Runners'],['R','Rahul','Gym Bros'],['D','Divya','Edappally Fit']],
+      Friends: [['R','Rahul','Gym Bros'],['V','Vishnu','college'],['A','Ameen','Gym Bros'],['K','Kiran','college']]
+    };
+    const vals = {
+      Streak: { unit: 'days', lead: [62, 41], list: [41, 29, 17, 9], me: 23, meRank: { Crew: '2', Kochi: '38', Friends: '3' } },
+      Reps: { unit: 'reps', lead: [2140, 1610], list: [1610, 1420, 1205, 980], me: 1388, meRank: { Crew: '3', Kochi: '51', Friends: '2' } },
+      Battles: { unit: 'wins', lead: [19, 7], list: [7, 6, 4, 2], me: 5, meRank: { Crew: '3', Kochi: '44', Friends: '3' } }
+    };
+    const v = vals[metric];
+    const leader = tab === 'Kochi' ? 'Arun S · Kochi Barbell' : tab === 'Friends' ? 'Rahul Menon' : 'Rahul Menon';
+    const leadVal = tab === 'Kochi' ? v.lead[0] : v.lead[1];
+    const list = people[tab].map((p, i) => ({ rank: String(i + 2), init: p[0], name: p[1], sub: p[2], value: String(tab === 'Kochi' ? Math.round(v.list[i] * 1.3) : v.list[i] - (i === 0 ? 0 : 0)) }));
+    return {
+      tabs: ['Crew', 'Kochi', 'Friends'].map((t) => ({ label: t, bg: t === tab ? '#0A0A0A' : 'transparent', fg: t === tab ? '#FFFFFF' : '#0A0A0A', pick: () => this.setState({ tab: t }) })),
+      metrics: ['Streak', 'Reps', 'Battles'].map((m) => ({ label: m, border: m === metric ? '1.5px solid #0A0A0A' : '1px solid #E8E8E6', pick: () => this.setState({ metric: m }) })),
+      scopeLabel: tab === 'Kochi' ? 'Kochi' : tab === 'Friends' ? 'Friends' : 'Gym Bros',
+      leaderName: leader, leaderValue: String(leadVal), unit: v.unit,
+      rows: list,
+      meRank: v.meRank[tab], meValue: String(v.me), meSub: tab === 'Kochi' ? 'Top 12% in Kochi' : 'Camera-counted only'
+    };
+  }
+}
+</script>
+</body>
+</html>

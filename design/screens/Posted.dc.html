@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Posted to your crew</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 56px 20px 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+  <div style="align-self: stretch; display: flex; justify-content: flex-end; height: 44px">
+    <a href="Main.dc.html" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round"/></svg></a>
+  </div>
+
+  <div style="width: 180px; height: 240px; border-radius: 24px; overflow: hidden; position: relative; background: #5B3BFF; transform: rotate(-3deg); flex-shrink: 0; box-shadow: 0 18px 40px rgba(10,10,10,0.18)">
+    <img src="../assets/bg_violet.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+    <img src="../assets/athlete_cutout.png" alt="Your Day 24 card" style="position: absolute; left: 50%; bottom: 0; margin-left: -75px; width: 150px; height: 190px; object-fit: contain; object-position: bottom">
+    <span style="position: absolute; left: 12px; top: 12px; background: #0A0A0A; color: #FFFFFF; border-radius: 999px; padding: 5px 10px; font: 600 12px Inter, sans-serif">Day 24</span>
+    <span style="position: absolute; right: 12px; top: 12px; background: #FFFFFF; border-radius: 999px; padding: 5px 10px; font: 600 12px Inter, sans-serif">10 reps verified</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+    <h1 style="margin: 0; font: 600 32px/1.08 'Inter Tight', Inter, sans-serif; letter-spacing: -1px">Posted to Gym Bros</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #6B6B6B">Rahul and Ameen will see it on their Today screen.</p>
+  </div>
+
+  <div style="align-self: stretch; background: #0A0A0A; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; color: #FFFFFF">
+    <img src="../assets/icon_flame.png" alt="3D flame" style="width: 52px; height: 56px; object-fit: contain; flex-shrink: 0">
+    <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+      <span style="font: 600 24px 'Inter Tight', sans-serif; letter-spacing: -0.03em">Day 24 streak</span>
+      <span style="font-size: 13px; color: #9A9A9A">+1 today · best is 41</span>
+    </div>
+    <span style="background: #5B3BFF; border-radius: 999px; padding: 6px 10px; font: 600 12px Inter, sans-serif">+1</span>
+  </div>
+
+  <div style="align-self: stretch; display: flex; flex-direction: column; gap: 8px">
+    <span style="font: 600 13px Inter, sans-serif; color: #6B6B6B; text-transform: uppercase; letter-spacing: 0.06em">Crew reactions</span>
+    <sc-for list="{{reactions}}" as="r" hint-placeholder-count="2">
+      <div style="display: flex; align-items: center; gap: 10px; background: #F4F4F3; border-radius: 16px; padding: 10px 12px">
+        <span style="width: 32px; height: 32px; border-radius: 16px; background: {{r.bg}}; color: {{r.fg}}; display: flex; align-items: center; justify-content: center; font: 600 13px Inter, sans-serif; flex-shrink: 0">{{r.i}}</span>
+        <span style="font-size: 14px; flex-grow: 1"><b style="font-weight: 600">{{r.name}}</b> {{r.text}}</span>
+        <span style="font-size: 12px; color: #6B6B6B">{{r.t}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 28px; display: flex; flex-direction: column; gap: 6px">
+    <a href="Lobby.dc.html" style="height: 56px; border-radius: 28px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px Inter, sans-serif; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z" stroke="#FFFFFF" stroke-width="1.75" stroke-linejoin="round"/></svg>Challenge Rahul to a battle</a>
+    <a href="Main.dc.html" style="height: 44px; border-radius: 22px; color: #0A0A0A; display: flex; align-items: center; justify-content: center; font: 500 15px Inter, sans-serif; text-decoration: none">Back to Today</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      reactions: [
+        { i: 'R', name: 'Rahul', text: 'beat my 41 then talk', t: 'now', bg: '#0A0A0A', fg: '#FFFFFF' },
+        { i: 'A', name: 'Ameen', text: 'ok ok, coming tomorrow', t: '1m', bg: '#5B3BFF', fg: '#FFFFFF' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

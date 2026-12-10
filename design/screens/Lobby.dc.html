@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Battle lobby</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A0A0A}a:hover{color:#5B3BFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #0A0A0A; position: relative; overflow: hidden; padding: 54px 20px 28px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <a href="RoyaleHub.dc.html" aria-label="Leave lobby" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round"/></svg></a>
+    <span style="display: flex; align-items: center; gap: 6px; font: 600 14px Inter, sans-serif"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5B3BFF"></span>Lobby open</span>
+    <button aria-label="Battle settings" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E8E8E6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="#0A0A0A" stroke-width="1.75" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="#0A0A0A" stroke-width="1.75"/><circle cx="8" cy="17" r="2" stroke="#0A0A0A" stroke-width="1.75"/></svg></button>
+  </div>
+
+  <div style="display: flex; gap: 8px">
+    <sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+      <button onClick="{{m.pick}}" style="flex: 1 1 0; height: 40px; border-radius: 20px; border: {{m.border}}; background: {{m.bg}}; color: {{m.fg}}; font: 600 13px Inter, sans-serif">{{m.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="border-radius: 28px; background: #0A0A0A; padding: 16px; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 12px; flex-shrink: 0">
+    <span style="font-size: 12px; color: #9A9A9A; font-weight: 500">{{modeLine}}</span>
+    <div style="background: #FFFFFF; border-radius: 18px; padding: 12px">
+      <div role="img" aria-label="QR code to join this battle" style="width: 126px; height: 126px; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr))">
+        <sc-for list="{{qr}}" as="q" hint-placeholder-count="441">
+          <span style="display: block; width: 6px; height: 6px; background: {{q.c}}"></span>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+      <span style="font-size: 12px; color: #9A9A9A">Scan, or enter code</span>
+      <span style="font-family: 'Inter Tight', sans-serif; font-weight: 600; font-size: 40px; letter-spacing: 0.18em; line-height: 1.1; padding-left: 0.18em">KX7Q</span>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 600">Players</h2>
+    <span style="font-size: 13px; color: #6B6B6B">4 joined · 3 ready</span>
+  </div>
+  <div style="border-radius: 22px; background: #F4F4F3; padding: 2px 14px">
+    <sc-for list="{{players}}" as="p" hint-placeholder-count="4">
+      <div style="display: flex; align-items: center; gap: 10px; height: 46px; border-bottom: {{p.line}}">
+        <span style="width: 30px; height: 30px; border-radius: 15px; background: {{p.av}}; color: {{p.avfg}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0">{{p.init}}</span>
+        <span style="flex-grow: 1; font-size: 14px; font-weight: 500">{{p.name}}</span>
+        <span style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: #6B6B6B"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3" stroke="#6B6B6B" stroke-width="1.75"/><circle cx="12" cy="13.5" r="3" stroke="#6B6B6B" stroke-width="1.75"/></svg>{{p.cam}}</span>
+        <span style="min-width: 58px; text-align: center; height: 26px; line-height: 26px; border-radius: 13px; font-size: 12px; font-weight: 600; background: {{p.sbg}}; color: {{p.sfg}}">{{p.state}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 12px; color: #6B6B6B; text-align: center">Prop your phone 2 m away so your whole body is in frame</span>
+    <a href="Countdown.dc.html" style="height: 56px; border-radius: 28px; background: #0A0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 16px Inter, sans-serif; text-decoration: none"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5B3BFF"></span>Start battle</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'squats' }; }
+  renderVals() {
+    const N = 21, cells = [];
+    const finder = (r, c, r0, c0) => {
+      const y = r - r0, x = c - c0;
+      if (y < 0 || x < 0 || y > 6 || x > 6) return null;
+      if (y === 0 || y === 6 || x === 0 || x === 6) return true;
+      if (y >= 2 && y <= 4 && x >= 2 && x <= 4) return true;
+      return false;
+    };
+    let seed = 7;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      let v = finder(r, c, 0, 0);
+      if (v === null) v = finder(r, c, 0, 14);
+      if (v === null) v = finder(r, c, 14, 0);
+      const inSep = (r <= 7 && c <= 7) || (r <= 7 && c >= 13) || (r >= 13 && c <= 7);
+      if (v === null) v = inSep ? false : (r === 6 || c === 6) ? ((r + c) % 2 === 0) : rnd() > 0.52;
+      cells.push({ c: v ? '#0A0A0A' : '#FFFFFF' });
+    }
+    const list = [
+      { id: 'squats', label: 'Squats', line: 'Squats · 60 seconds · most reps wins' },
+      { id: 'pushups', label: 'Push-ups', line: 'Push-ups · 60 seconds · most reps wins' },
+      { id: 'jacks', label: 'Jumping jacks', line: 'Jumping jacks · 45 seconds · most reps wins' }
+    ];
+    const cur = list.find((x) => x.id === this.state.mode) || list[0];
+    const ready = { state: 'Ready', sbg: '#0A0A0A', sfg: '#FFFFFF' };
+    return {
+      qr: cells,
+      modeLine: cur.line,
+      modes: list.map((x) => ({ ...x, pick: () => this.setState({ mode: x.id }), bg: x.id === cur.id ? '#0A0A0A' : '#FFFFFF', fg: x.id === cur.id ? '#FFFFFF' : '#0A0A0A', border: x.id === cur.id ? '1px solid #0A0A0A' : '1px solid #E8E8E6' })),
+      players: [
+        { init: 'S', name: 'You', cam: 'Body found', av: '#5B3BFF', avfg: '#FFFFFF', line: '1px solid #E3E3E1', ...ready },
+        { init: 'R', name: 'Rahul', cam: 'Body found', av: '#FFFFFF', avfg: '#0A0A0A', line: '1px solid #E3E3E1', ...ready },
+        { init: 'A', name: 'Ameen', cam: 'Body found', av: '#FFFFFF', avfg: '#0A0A0A', line: '1px solid #E3E3E1', ...ready },
+        { init: 'J', name: 'Judge 1', cam: 'Step back', av: '#FFFFFF', avfg: '#0A0A0A', line: '0', state: 'Joining', sbg: '#FFFFFF', sfg: '#6B6B6B' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

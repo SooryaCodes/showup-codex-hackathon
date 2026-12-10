@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Showup — Day Card editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFFFFF}a:hover{color:#B9ACFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0A0A; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; position: relative; overflow: hidden; padding: 54px 20px 0; display: flex; flex-direction: column; gap: 12px">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <a href="RepVerify.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #1C1C1C; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div style="display: flex; background: #1C1C1C; border-radius: 22px; padding: 4px; gap: 2px">
+      <sc-for list="{{sizes}}" as="s" hint-placeholder-count="2">
+        <button onClick="{{s.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; border: 0; background: {{s.bg}}; color: {{s.fg}}; font: 600 13px Inter, sans-serif">{{s.label}}</button>
+      </sc-for>
+    </div>
+    <a href="ShareSheet.dc.html" aria-label="Share" style="width: 44px; height: 44px; border-radius: 22px; background: #1C1C1C; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6h14v-6"/></svg></a>
+  </div>
+
+  <div style="height: 360px; display: flex; justify-content: center; flex-shrink: 0">
+    <div style="width: {{frameW}}px; height: 360px; border-radius: 22px; overflow: hidden; position: relative; background: {{frameBg}}">
+
+      <sc-if value="{{isFramed}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; left: 10px; right: 10px; top: 10px; height: {{framedPhotoH}}px; border-radius: 14px; overflow: hidden"><img src="../assets/user_mirror.jpg" alt="Your check-in photo" style="width: 100%; height: 100%; object-fit: cover"></div>
+        <div style="position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; color: {{ink}}">
+          <span style="font: 700 22px 'Inter Tight', Inter, sans-serif; letter-spacing: -0.5px">Day 23</span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 6px; column-gap: 6px">
+            <sc-for list="{{stats}}" as="st" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; min-width: 0"><span style="font: 600 12px 'Inter Tight', Inter, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{st.value}}</span><span style="font-size: 9px; opacity: 0.6">{{st.label}}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isPhoto}}" hint-placeholder-val="{{ true }}">
+        <img src="../assets/user_mirror.jpg" alt="Your check-in photo, untouched" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+        <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background: linear-gradient(to top, rgba(0,0,0,0.78), rgba(0,0,0,0))"></div>
+        <sc-if value="{{isBig}}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; left: 0; right: 0; top: 0; height: 120px; background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0))"></div>
+          <div style="position: absolute; left: 14px; top: 10px; color: {{ink}}; display: flex; flex-direction: column">
+            <span style="font: 800 72px 'Inter Tight', Inter, sans-serif; line-height: 0.95; letter-spacing: -2.5px">23</span>
+            <span style="font: 700 10px Inter, sans-serif; letter-spacing: 0.6px">DAYS SHOWING UP</span>
+          </div>
+          <span style="position: absolute; left: 14px; right: 14px; bottom: 14px; font: 600 11px Inter, sans-serif; color: {{ink}}">{{oneLine}}</span>
+        </sc-if>
+        <sc-if value="{{isStats}}" hint-placeholder-val="{{ true }}">
+          <div style="position: absolute; left: 14px; right: 14px; bottom: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; column-gap: 6px; color: {{ink}}">
+            <sc-for list="{{stats}}" as="st" hint-placeholder-count="6">
+              <div style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 9px; opacity: 0.8">{{st.label}}</span><span style="font: 700 14px 'Inter Tight', Inter, sans-serif; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{st.value}}</span></div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <sc-if value="{{showMark}}" hint-placeholder-val="{{ true }}">
+        <span style="position: absolute; right: 14px; top: 14px; font: 800 12px 'Inter Tight', Inter, sans-serif; color: {{markInk}}">showup</span>
+      </sc-if>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 600 13px Inter, sans-serif">Layout</span><a href="Posters.dc.html" style="font-size: 12px; color: #B9ACFF; text-decoration: none">More styles</a></div>
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{layouts}}" as="l" hint-placeholder-count="4">
+        <button onClick="{{l.pick}}" aria-label="{{l.label}} layout" style="flex: 1; height: 62px; border-radius: 14px; border: {{l.border}}; background: #1C1C1C; padding: 0; overflow: hidden; position: relative">
+          <img src="{{l.thumb}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85">
+          <span style="position: absolute; left: 4px; right: 4px; bottom: 4px; background: rgba(10,10,10,0.82); border-radius: 7px; padding: 2px 0; font: 600 10px Inter, sans-serif; color: #FFFFFF; text-align: center">{{l.label}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 600 13px Inter, sans-serif">What to show</span><span style="font-size: 12px; color: {{hintColor}}">{{hint}}</span></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="9">
+        <button onClick="{{c.toggle}}" style="height: 30px; padding: 0 11px; border-radius: 15px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font: 500 12px Inter, sans-serif">{{c.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 6px">
+      <span style="font-size: 12px; color: #9A9A9A; margin-right: 2px">Text</span>
+      <sc-for list="{{colors}}" as="k" hint-placeholder-count="3">
+        <button onClick="{{k.pick}}" style="height: 30px; padding: 0 10px; border-radius: 15px; border: {{k.border}}; background: #1C1C1C; color: #FFFFFF; font: 500 12px Inter, sans-serif">{{k.label}}</button>
+      </sc-for>
+    </div>
+    <button onClick="{{toggleMark}}" aria-label="Watermark" style="display: flex; align-items: center; gap: 6px; background: transparent; border: 0; color: #FFFFFF; font: 500 12px Inter, sans-serif; padding: 0">
+      <span>Mark</span><span style="background: #5B3BFF; border-radius: 6px; padding: 1px 5px; font: 700 9px Inter, sans-serif">PRO</span>
+      <span style="width: 38px; height: 22px; border-radius: 11px; background: {{markTrack}}; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: {{markKnob}}px; width: 18px; height: 18px; border-radius: 9px; background: #FFFFFF"></span></span>
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 10px; margin-top: auto; margin-bottom: 28px">
+    <button style="width: 110px; height: 54px; border-radius: 27px; border: 1px solid #333333; background: transparent; color: #FFFFFF; font: 600 15px Inter, sans-serif">Save</button>
+    <a href="Posted.dc.html" style="flex: 1; height: 54px; border-radius: 27px; background: #FFFFFF; color: #0A0A0A; display: flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px Inter, sans-serif; text-decoration: none"><span style="width: 8px; height: 8px; border-radius: 4px; background: #5B3BFF"></span>Post to crew</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { size: 'feed', layout: 'stats', show: ['workout', 'time', 'lift', 'reps', 'streak', 'crew'], color: 'auto', mark: true, warn: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const ALL = [
+      { id: 'workout', label: 'Workout', value: 'Push' },
+      { id: 'time', label: 'Time', value: '58m 12s' },
+      { id: 'lift', label: 'Top lift', value: 'Bench 62.5 kg PR' },
+      { id: 'reps', label: 'Reps verified', value: '44' },
+      { id: 'streak', label: 'Streak', value: '23 days' },
+      { id: 'crew', label: 'Crew', value: 'Gym Bros' },
+      { id: 'protein', label: 'Protein', value: '116 g' },
+      { id: 'location', label: 'Location', value: 'Kochi' },
+      { id: 'date', label: 'Date', value: '10 Dec' }
+    ];
+    const shown = ALL.filter((x) => s.show.includes(x.id));
+    const framed = s.layout === 'framed';
+    const ink = s.color === 'black' ? '#0A0A0A' : s.color === 'white' ? '#FFFFFF' : (framed ? '#0A0A0A' : '#FFFFFF');
+    const story = s.size === 'story';
+    const toggle = (id) => () => {
+      const on = s.show.includes(id);
+      if (!on && s.show.length >= 6) { this.setState({ warn: true }); return; }
+      this.setState({ show: on ? s.show.filter((x) => x !== id) : [...s.show, id], warn: false });
+    };
+    const LAY = [
+      { id: 'stats', label: 'Stats', thumb: '../assets/dc_stats.jpg' },
+      { id: 'big', label: 'Big number', thumb: '../assets/dc_bignum.jpg' },
+      { id: 'framed', label: 'Framed', thumb: '../assets/dc_framed.jpg' },
+      { id: 'poster', label: 'Poster', thumb: '../assets/dc_swiss.jpg' }
+    ];
+    return {
+      frameW: story ? 203 : 288,
+      frameBg: framed ? '#F5F3EE' : '#1C1C1C',
+      framedPhotoH: 226,
+      isFramed: framed,
+      isPhoto: !framed,
+      isBig: s.layout === 'big',
+      isStats: s.layout === 'stats' || s.layout === 'poster',
+      ink,
+      markInk: framed ? '#0A0A0A' : '#FFFFFF',
+      showMark: s.mark,
+      stats: shown,
+      oneLine: shown.slice(0, 3).map((x) => x.value).join(' · '),
+      hint: s.warn ? 'Up to 6 — turn one off first' : `${s.show.length} of 6`,
+      hintColor: s.warn ? '#FFB23F' : '#9A9A9A',
+      sizes: [{ id: 'feed', label: 'Feed 4:5' }, { id: 'story', label: 'Story 9:16' }].map((x) => ({ ...x, bg: s.size === x.id ? '#FFFFFF' : 'transparent', fg: s.size === x.id ? '#0A0A0A' : '#FFFFFF', pick: () => this.setState({ size: x.id }) })),
+      layouts: LAY.map((x) => ({ ...x, border: s.layout === x.id ? '2px solid #FFFFFF' : '1px solid #2A2A2A', pick: () => this.setState({ layout: x.id }) })),
+      chips: ALL.map((x) => { const on = s.show.includes(x.id); return { ...x, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#0A0A0A' : '#D0D0D0', border: on ? '1px solid #FFFFFF' : '1px solid #333333', toggle: toggle(x.id) }; }),
+      colors: [{ id: 'auto', label: 'Auto' }, { id: 'white', label: 'White' }, { id: 'black', label: 'Black' }].map((x) => ({ ...x, border: s.color === x.id ? '1.5px solid #FFFFFF' : '1px solid #2A2A2A', pick: () => this.setState({ color: x.id }) })),
+      toggleMark: () => this.setState({ mark: !s.mark }),
+      markTrack: s.mark ? '#5B3BFF' : '#3A3A3A',
+      markKnob: s.mark ? 18 : 2
+    };
+  }
+}
+</script>
+</body>
+</html>
