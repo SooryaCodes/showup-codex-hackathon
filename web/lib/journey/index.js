@@ -58,7 +58,6 @@ export async function saveOnboardingProfile({ goal, plan, proteinTarget }) {
       split,
       days_per_week: activeDays,
       protein_target_g: proteinTarget,
-      onboarded_at: new Date().toISOString(),
     })
     .eq('id', authData.user.id)
     .select('id')
@@ -86,6 +85,13 @@ export async function saveDailyCheckin({ photoDataUrl = '', caption = '', weight
     p_note: caption.trim() || null,
   });
   if (checkinError) throw checkinError;
+
+  const { error: onboardingError } = await supabase
+    .from('profiles')
+    .update({ onboarded_at: new Date().toISOString() })
+    .eq('id', authData.user.id);
+  if (onboardingError) throw onboardingError;
+
   if (!photoDataUrl) return { persisted: true, photoSaved: false };
 
   let storagePath = null;
