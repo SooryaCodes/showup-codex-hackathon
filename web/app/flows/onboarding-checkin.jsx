@@ -13,6 +13,7 @@ import { createSupabaseBrowserClient } from '../../lib/supabase/client';
 import { saveDailyCheckin, saveOnboardingProfile } from '../../lib/journey';
 import { getDailyQuote } from '../../lib/quotes';
 import { useTodayData } from '../../lib/today/data';
+import { dicebear } from '../../lib/avatar';
 import PoseCamera from '../../components/PoseCamera';
 
 const asset = (name) => '/assets/' + name;
@@ -50,7 +51,7 @@ function Header({ back, navigate, title, detail, dark = false, right, backLabel 
 }
 
 export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () => {}, toast, onAuth }) {
-  const [goal, setGoal] = useState('Cut');
+  const [goal, setGoal] = useState('Lose fat');
   const [plan, setPlan] = useState(activities);
   const [protein, setProtein] = useState(130);
   const [code, setCode] = useState('GYMBROS-24');
@@ -142,19 +143,25 @@ export function OnboardingCheckinScreen({ screen = 'Onboarding', navigate = () =
 }
 
 function OnboardingPage({ navigate }) {
+  const start = (mode) => { try { sessionStorage.setItem('showup:authMode', mode); } catch { /* storage off */ } navigate('SignIn'); };
+  const points = [['Check in daily', 'One photo a day keeps your streak alive.'], ['Count reps with your camera', 'Squats, push-ups and jumping jacks, counted for you.'], ['Train with friends', 'Join a crew, plan sessions and race each other live.']];
   return <main className={[styles.page, styles.onboardingPage].join(' ')}>
     <div className={styles.onboardingInner}>
-      <div className={styles.brandRow}><span className={styles.wordmark}>showup</span><button type="button" className={styles.skipButton} onClick={() => navigate('Main')}>Skip</button></div>
+      <div className={styles.brandRow}><span className={styles.wordmark}>showup</span></div>
       <div className={styles.welcomeArt}><div className={styles.welcomeImage}><img src={asset('hero.jpg')} alt="Runner moving through a training session" /></div><img className={styles.welcomeFlame} src={asset('icon_flame.png')} alt="" /></div>
-      <Heading title={<>Show up.<br />Every day.</>} detail="Snap a check-in, log meals from a photo, and keep your crew honest. Your buddy handles the rest." />
-      <div className={styles.onboardingDots} aria-label="Welcome, screen 1 of 3"><i className={styles.dotActive} /><i /><i /></div>
-      <div className={styles.bottomActions}><PrimaryButton light onClick={() => navigate('SignIn')}>Get started</PrimaryButton><button type="button" className={styles.darkTextButton} onClick={() => navigate('SignIn')}>I have an account</button></div>
+      <Heading title={<>Show up.<br />Every day.</>} detail="A simple way to stay consistent with your workouts." />
+      <ul className={styles.welcomePoints}>{points.map(([title, detail]) => <li key={title}><Check size={16} strokeWidth={2.4} /><span><b>{title}</b><small>{detail}</small></span></li>)}</ul>
+      <div className={styles.bottomActions}>
+        <PrimaryButton light onClick={() => start('signUp')}>Create an account</PrimaryButton>
+        <button type="button" className={styles.darkTextButton} onClick={() => start('demo')}>Look around with a demo account</button>
+        <button type="button" className={styles.darkTextButton} onClick={() => start('signIn')}>I already have an account</button>
+      </div>
     </div>
   </main>;
 }
 
 function SignInPage({ navigate }) {
-  const [mode, setMode] = useState('signIn');
+  const [mode, setMode] = useState(() => { try { const m = sessionStorage.getItem('showup:authMode'); return m === 'signUp' ? 'signUp' : 'signIn'; } catch { return 'signIn'; } });
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -209,11 +216,18 @@ function SignInPage({ navigate }) {
     } finally { setBusy(false); }
   };
 
+  useEffect(() => {
+    let wantsDemo = false;
+    try { wantsDemo = sessionStorage.getItem('showup:authMode') === 'demo'; sessionStorage.removeItem('showup:authMode'); } catch { /* storage off */ }
+    if (wantsDemo) tryDemo();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return <main className={[styles.page, styles.darkPage].join(' ')}>
     <div className={styles.narrowPage}>
       <div className={styles.brandHeader}><BackButton to="Onboarding" navigate={navigate} dark /><span className={styles.wordmark}>showup</span><span className={styles.headerSpacer} /></div>
       <div className={styles.signInArt}><img src={asset('crew.jpg')} alt="Friends cheering each other on" /></div>
-      <Heading title={mode === 'signUp' ? <>Start showing<br />up.</> : <>Your crew is<br />waiting.</>} detail={mode === 'signUp' ? 'Create an account, set a plan that fits your week, then log your first check-in.' : 'Sign in to save your streak, Day Cards, meal logs and crew progress.'} />
+      <Heading title={mode === 'signUp' ? <>Start showing<br />up.</> : <>Your crew is<br />waiting.</>} detail={mode === 'signUp' ? 'It takes a minute. Then pick how often you want to train.' : 'Sign in to pick up where you left off.'} />
       <div className={styles.emailAuth}>
         {mode === 'signUp' && <label className={styles.emailField}>Name<input autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Your name" maxLength={80} /></label>}
         <form onSubmit={submit}>
@@ -223,7 +237,7 @@ function SignInPage({ navigate }) {
           {notice && <p className={styles.emailMessage} role="status">{notice}</p>}
           <PrimaryButton type="submit" light disabled={busy}>{busy ? 'Connecting…' : mode === 'signUp' ? 'Create account' : 'Sign in with email'}</PrimaryButton>
         </form>
-        <button type="button" className={styles.demoButton} onClick={tryDemo} disabled={busy}><span><strong>Try the demo</strong><small>Open a ready-made Showup account</small></span><ArrowRight size={18} /></button>
+        <button type="button" className={styles.demoButton} onClick={tryDemo} disabled={busy}><span><strong>Try the demo</strong><small>See the app with a month of example data</small></span><ArrowRight size={18} /></button>
         <button type="button" className={styles.emailSwitch} onClick={() => { setMode(mode === 'signIn' ? 'signUp' : 'signIn'); setError(''); setNotice(''); }}>{mode === 'signIn' ? 'New to Showup? Create an account' : 'Already have an account? Sign in'}</button>
         <p className={styles.terms}>By continuing you agree to the Terms and Privacy Policy.</p>
       </div>
@@ -231,45 +245,44 @@ function SignInPage({ navigate }) {
   </main>;
 }
 
-function SetupPage({ navigate, goal, setGoal, plan, setPlan, protein, setProtein }) {
+function SetupPage({ navigate, goal, setGoal, protein, setProtein }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const goals = ['Cut', 'Build', 'Stay consistent', 'Fight fit'];
-  const cycleDay = (index) => setPlan((current) => current.map((activity, i) => i === index ? activityCycle[(activityCycle.indexOf(activity) + 1) % activityCycle.length] : activity));
+  const [daysPerWeek, setDaysPerWeek] = useState(4);
+  const [touchedProtein, setTouchedProtein] = useState(false);
+  const goals = [['Lose fat', 'Get leaner, keep strength'], ['Build muscle', 'Get bigger and stronger'], ['Get fitter', 'More energy and stamina'], ['Stay consistent', 'Just keep showing up']];
+  const suggested = { 'Lose fat': 130, 'Build muscle': 150, 'Get fitter': 110, 'Stay consistent': 100 };
+  const chooseGoal = (item) => { setGoal(item); if (!touchedProtein) setProtein(suggested[item] || 120); };
   const savePlan = async () => {
     if (saving) return;
     setSaving(true); setError('');
     try {
-      await saveOnboardingProfile({ goal, plan, proteinTarget: protein });
-      navigate('Camera');
+      await saveOnboardingProfile({ goal, daysPerWeek, proteinTarget: protein });
+      navigate('JoinCrew');
     } catch (cause) {
       setError(cause?.message || 'Your plan could not be saved. Please try again.');
     } finally { setSaving(false); }
   };
-  const trainingDays = plan.filter((activity) => activity !== 'Rest').length;
+  const planName = daysPerWeek <= 3 ? 'full-body workouts' : daysPerWeek === 4 ? 'upper body / lower body days' : 'push, pull and leg days';
   return <main className={[styles.page, styles.lightPage].join(' ')}>
     <div className={styles.narrowPage}>
-      <div className={styles.stepHeader}><BackButton to="SignIn" navigate={navigate} /><Progress step={2} /><span className={styles.stepCount}>2/4</span></div>
-      <Heading title="Set up your week" detail="Choose a plan you can keep. Save it to your profile, then take your first check-in." />
-      <section className={styles.formSection} aria-labelledby="goal-heading"><h2 className={styles.sectionLabel} id="goal-heading">Goal</h2><div className={styles.goalOptions}>{goals.map((item) => <button key={item} type="button" onClick={() => setGoal(item)} aria-pressed={goal === item} className={[styles.choiceChip, goal === item ? styles.choiceSelected : ''].filter(Boolean).join(' ')}>{item}</button>)}</div></section>
-      <section className={styles.formSection} aria-labelledby="split-heading"><div className={styles.sectionHeading}><h2 className={styles.sectionLabel} id="split-heading">Weekly split</h2><span>{trainingDays} training days · tap a day to change it</span></div><div className={styles.weekGrid}>{plan.map((activity, index) => <button key={days[index]} type="button" onClick={() => cycleDay(index)} aria-label={days[index] + ': ' + activity + '. Tap to change'} className={[styles.weekDay, activity === 'Rest' ? styles.restDay : ''].filter(Boolean).join(' ')}><span>{days[index]}</span><i style={{ backgroundColor: activityColors[activity] }} /><b>{activity}</b></button>)}</div></section>
-      <section className={styles.proteinCard} aria-label="Daily protein target"><div><span>Daily protein target</span><strong>{protein} <small>g</small></strong></div><div className={styles.stepper}><IconButton label="Less protein" onClick={() => setProtein((value) => Math.max(60, value - 5))}><span aria-hidden="true">−</span></IconButton><IconButton label="More protein" dark onClick={() => setProtein((value) => Math.min(250, value + 5))}><Plus size={17} /></IconButton></div></section>
+      <div className={styles.stepHeader}><BackButton to="SignIn" navigate={navigate} /><Progress step={1} /><span className={styles.stepCount}>Step 1 of 2</span></div>
+      <Heading title="What are you training for?" detail="You can change all of this later in Settings." />
+      <section className={styles.formSection} aria-labelledby="goal-heading"><h2 className={styles.sectionLabel} id="goal-heading">Your goal</h2>
+        <div className={styles.goalList}>{goals.map(([item, hint]) => <button key={item} type="button" onClick={() => chooseGoal(item)} aria-pressed={goal === item} className={[styles.goalCard, goal === item ? styles.goalCardOn : ''].filter(Boolean).join(' ')}><b>{item}</b><small>{hint}</small></button>)}</div></section>
+      <section className={styles.formSection} aria-labelledby="days-heading"><h2 className={styles.sectionLabel} id="days-heading">Workouts per week</h2>
+        <div className={styles.goalOptions}>{[2, 3, 4, 5, 6].map((n) => <button key={n} type="button" onClick={() => setDaysPerWeek(n)} aria-pressed={daysPerWeek === n} className={[styles.choiceChip, daysPerWeek === n ? styles.choiceSelected : ''].filter(Boolean).join(' ')}>{n} days</button>)}</div>
+        <p className={styles.setupHint}>We'll plan {planName} for you.</p></section>
+      <section className={styles.proteinCard} aria-label="Daily protein goal"><div><span>Daily protein goal</span><strong>{protein} <small>grams</small></strong><small className={styles.setupHint}>Protein helps your muscles recover. We suggested this from your goal.</small></div><div className={styles.stepper}><IconButton label="Less protein" onClick={() => { setTouchedProtein(true); setProtein((value) => Math.max(60, value - 10)); }}><span aria-hidden="true">−</span></IconButton><IconButton label="More protein" dark onClick={() => { setTouchedProtein(true); setProtein((value) => Math.min(250, value + 10)); }}><Plus size={17} /></IconButton></div></section>
       {error && <p className={styles.setupError} role="alert">{error}</p>}
-      <div className={styles.stickyAction}><PrimaryButton disabled={saving} onClick={savePlan}>{saving ? 'Saving plan…' : 'Save plan and check in'}</PrimaryButton></div>
+      <div className={styles.stickyAction}><PrimaryButton disabled={saving || !goal} onClick={savePlan}>{saving ? 'Saving…' : 'Continue'}</PrimaryButton></div>
     </div>
   </main>;
 }
 
 function CalibratePage({ navigate }) {
-  const checks = [['Full body in frame', 'Done', true], ['Good light', 'Done', true], ['Phone at hip height', 'Checking…', false]];
-  return <main className={[styles.page, styles.lightPage].join(' ')}><div className={styles.narrowPage}>
-    <div className={styles.stepHeader}><BackButton to="Setup" navigate={navigate} /><Progress step={3} /><span className={styles.stepCount}>3/4</span></div>
-    <Heading title="Find your frame" detail="Prop your phone up and step back until your whole body shows." />
-    <div className={styles.calibratePreview}><img src={asset('athlete_cutout.png')} alt="Example full-body pose in the camera frame" /><PoseFigure className={styles.poseFigure} /><span className={styles.trackingBadge}><i />17 joints tracked</span></div>
-    <div className={styles.checkList} aria-label="Camera setup checks">{checks.map(([label, state, done]) => <div className={styles.checkRow} key={label}><span>{label}</span><b className={done ? '' : styles.checking}>{state}</b></div>)}</div>
-    <p className={styles.privacyNote}><LockKeyhole size={16} strokeWidth={1.8} aria-hidden="true" />Reps are counted on your phone. Video never leaves it.</p>
-    <div className={styles.stickyAction}><PrimaryButton onClick={() => navigate('JoinCrew')}>Looks good</PrimaryButton></div>
-  </div></main>;
+  useEffect(() => { navigate('JoinCrew'); }, [navigate]);
+  return null;
 }
 
 function PoseFigure({ className = '' }) {
@@ -277,18 +290,33 @@ function PoseFigure({ className = '' }) {
 }
 
 function JoinCrewPage({ navigate, code, setCode, notify }) {
-  const members = [['R', '#fff', '#0a0a0a'], ['A', '#5b3bff', '#fff'], ['N', '#2a2a2a', '#fff'], ['K', '#2a2a2a', '#fff']];
-  const shareInvite = async () => {
-    const text = 'Join Gym Bros on Showup. Invite code: ' + code;
-    try { if (navigator.share) await navigator.share({ title: 'Join Gym Bros', text }); else if (navigator.clipboard) { await navigator.clipboard.writeText(text); notify('Invite copied to your clipboard.'); } else notify('Invite code: ' + code); } catch { /* Share sheet dismissed. */ }
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const join = async (event) => {
+    event?.preventDefault();
+    const clean = code.trim().toUpperCase();
+    if (clean.length < 4) { setError('Enter the code your friend sent you.'); return; }
+    setBusy(true); setError('');
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: joinError } = await supabase.rpc('join_crew', { p_invite_code: clean });
+      if (joinError) throw joinError;
+      notify('You joined the crew.');
+      navigate('Main');
+    } catch (cause) {
+      setError(/invalid|expired|not found/i.test(cause?.message || '') ? 'That code didn’t work. Check it with your friend.' : (cause?.message || 'Could not join that crew.'));
+    } finally { setBusy(false); }
   };
   return <main className={[styles.page, styles.lightPage].join(' ')}><div className={styles.narrowPage}>
-    <div className={styles.stepHeader}><BackButton to="Calibrate" navigate={navigate} /><Progress step={4} /><span className={styles.stepCount}>4/4</span></div>
-    <Heading title="Join your crew" detail="Streaks are easier when someone's watching. Join with a code from a friend." />
-    <div className={styles.fieldGroup}><label className={styles.sectionLabel} htmlFor="invite-code">Invite code</label><div className={styles.codeField}><input id="invite-code" value={code} onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16))} autoCapitalize="characters" autoComplete="off" aria-label="Invite code" /><IconButton label="Scan QR code" onClick={() => notify('QR scanning is ready to connect to the camera flow.')}><ScanLine size={18} /></IconButton></div></div>
-    <section className={styles.crewInvite} aria-label="Gym Bros invitation"><div className={styles.inviteTop}><div><span>Rahul invited you to</span><h2>Gym Bros</h2></div><span className={styles.battleBadge}><i />Battle tonight</span></div><div className={styles.memberLine}><div className={styles.avatarStack}>{members.map(([initial, bg, color]) => <span key={initial} style={{ backgroundColor: bg, color }}>{initial}</span>)}</div><span>4 members · 41-day best streak</span></div><div className={styles.crewStats}>{[['5×', 'a week'], ['6:30', 'usual time'], ['12', 'battles won']].map(([value, label]) => <div key={label}><b>{value}</b><span>{label}</span></div>)}</div></section>
-    <div className={styles.secondaryActions}><button type="button" className={styles.secondaryButton} onClick={() => navigate('Crew')}><Plus size={16} />Create a crew</button><button type="button" className={styles.secondaryButton} onClick={shareInvite}><Share2 size={16} />Share invite link</button></div>
-    <div className={styles.stickyAction}><PrimaryButton onClick={() => { if (code.trim().length < 4) { notify('Enter a valid invite code to continue.'); return; } navigate('Main'); }}>Join Gym Bros and finish</PrimaryButton></div>
+    <div className={styles.stepHeader}><BackButton to="Setup" navigate={navigate} /><Progress step={2} /><span className={styles.stepCount}>Step 2 of 2</span></div>
+    <Heading title="Train with friends?" detail="A crew sees each other's check-ins and can race each other live. You can do this later too." />
+    <form className={styles.fieldGroup} onSubmit={join}><label className={styles.sectionLabel} htmlFor="invite-code">Have a crew code from a friend?</label>
+      <div className={styles.codeField}><input id="invite-code" value={code} placeholder="e.g. 7K2PQ9AB" onChange={(event) => setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16))} autoCapitalize="characters" autoComplete="off" aria-label="Crew code" /></div>
+      {error && <p className={styles.setupError} role="alert">{error}</p>}
+      <PrimaryButton type="submit" disabled={busy || code.trim().length < 4}>{busy ? 'Joining…' : 'Join crew'}</PrimaryButton>
+    </form>
+    <div className={styles.secondaryActions}><button type="button" className={styles.secondaryButton} onClick={() => navigate('CreateCrew')}><Plus size={16} />Start my own crew</button></div>
+    <div className={styles.stickyAction}><button type="button" className={styles.secondaryButton} onClick={() => navigate('Main')}>Skip for now</button></div>
   </div></main>;
 }
 
@@ -387,10 +415,10 @@ function PostedPage({ navigate }) {
   const reactions = [['R', 'Rahul', 'beat my 41 then talk', 'now', '#0a0a0a'], ['A', 'Ameen', 'ok ok, coming tomorrow', '1m', '#5b3bff']];
   return <main className={[styles.page, styles.lightPage, styles.postedPage].join(' ')}><div className={styles.narrowPage}>
     <div className={styles.closeHeader}><span /><IconButton label="Close" onClick={() => navigate('Main')}><X size={18} /></IconButton></div>
-    <div className={styles.postedArtwork}><img src={asset('bg_violet.jpg')} alt="" /><img className={styles.postedAthlete} src={asset('athlete_cutout.png')} alt="Your Day 24 check-in card" /><span>Day 24</span><b>10 reps verified</b></div>
+    <div className={styles.postedArtwork}><img src={asset('bg_violet.jpg')} alt="" /><img className={styles.postedAthlete} src={asset('athlete_cutout.png')} alt="Your Day 24 check-in card" /><span>Day 24</span><b>10 reps counted</b></div>
     <Heading centered title="Posted to Gym Bros" detail="Rahul and Ameen will see it on their Today screen." />
     <div className={styles.streakSummary}><img src={asset('icon_flame.png')} alt="" /><div><strong>Day 24 streak</strong><span>+1 today · best is 41</span></div><b>+1</b></div>
-    <section className={styles.reactions} aria-labelledby="reaction-heading"><h2 id="reaction-heading">Crew reactions</h2>{reactions.map(([initial, name, text, time, background]) => <div key={initial} className={styles.reactionRow}><span style={{ backgroundColor: background }}>{initial}</span><p><b>{name}</b> {text}</p><small>{time}</small></div>)}</section>
+    <section className={styles.reactions} aria-labelledby="reaction-heading"><h2 id="reaction-heading">Crew reactions</h2>{reactions.map(([initial, name, text, time]) => <div key={initial} className={styles.reactionRow}><span style={{ backgroundImage: `url(${dicebear(name)})`, backgroundSize: 'cover', color: 'transparent' }}>{initial}</span><p><b>{name}</b> {text}</p><small>{time}</small></div>)}</section>
     <div className={styles.postedActions}><Link href="/daycard" style={{ minHeight: 48, border: '1px solid #e8e8e6', borderRadius: 24, background: '#fff', color: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}><ImageDown size={17} />Edit and share your Day Card</Link><PrimaryButton onClick={() => navigate('Lobby')}><Zap size={18} />Challenge Rahul to a battle</PrimaryButton><button type="button" onClick={() => navigate('Main')}>Back to Today</button></div>
   </div></main>;
 }
