@@ -5,7 +5,17 @@ const goalValues = {
   Build: 'build_muscle',
   'Stay consistent': 'stay_consistent',
   'Fight fit': 'get_fit',
+  'Lose fat': 'lose_fat',
+  'Build muscle': 'build_muscle',
+  'Get fitter': 'get_fit',
 };
+
+/** Plain-language weekly plan from how many days someone wants to train. */
+export function planForDays(daysPerWeek) {
+  if (daysPerWeek <= 3) return 'Full body';
+  if (daysPerWeek === 4) return 'Upper/Lower';
+  return 'PPL';
+}
 
 export function dateKey(value) {
   if (!value) return '';
@@ -40,7 +50,7 @@ async function resolvePhotoUrl(supabase, path, bucket) {
   return error ? null : data?.signedUrl ?? null;
 }
 
-export async function saveOnboardingProfile({ goal, plan, proteinTarget }) {
+export async function saveOnboardingProfile({ goal, plan, proteinTarget, daysPerWeek }) {
   const supabase = createSupabaseBrowserClient();
   if (!supabase) throw new Error('Connect Showup to Supabase before saving your plan.');
 
@@ -48,9 +58,8 @@ export async function saveOnboardingProfile({ goal, plan, proteinTarget }) {
   if (authError) throw authError;
   if (!authData.user) throw new Error('Sign in to save your training plan.');
 
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const activeDays = plan.filter((activity) => activity !== 'Rest').length;
-  const split = plan.map((activity, index) => `${days[index]} ${activity}`).join(' · ');
+  const activeDays = daysPerWeek || (plan || []).filter((activity) => activity !== 'Rest').length || 4;
+  const split = planForDays(activeDays);
   const { data, error } = await supabase
     .from('profiles')
     .update({
@@ -58,6 +67,7 @@ export async function saveOnboardingProfile({ goal, plan, proteinTarget }) {
       split,
       days_per_week: activeDays,
       protein_target_g: proteinTarget,
+      onboarded_at: new Date().toISOString(),
     })
     .eq('id', authData.user.id)
     .select('id')
