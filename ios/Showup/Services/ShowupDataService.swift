@@ -12,6 +12,11 @@ struct ShowupMealItemInput {
     var fiberG: Double? = nil
 }
 
+struct ShowupDailyQuote: Decodable, Equatable {
+    let quote: String
+    let author: String?
+}
+
 enum ShowupDataServiceError: LocalizedError {
     case noMealItems
 
@@ -26,6 +31,19 @@ enum ShowupDataServiceError: LocalizedError {
 /// Writes user-owned daily data through the app's publishable-key Supabase client.
 /// Row access remains governed by the authenticated session and database RLS.
 enum ShowupDataService {
+    static func fetchDailyQuote(for date: Date = Date()) async throws -> ShowupDailyQuote? {
+        let dayOfYear = Calendar(identifier: .gregorian).ordinality(of: .day, in: .year, for: date) ?? 1
+        let client = try ShowupSupabaseService.client()
+        let rows: [ShowupDailyQuote] = try await client
+            .from("daily_quotes")
+            .select("quote,author")
+            .eq("day_of_year", value: dayOfYear)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first
+    }
+
     /// Returns false when there is no signed-in Supabase session, allowing the demo
     /// screens to continue without writing sample data to the database.
     @discardableResult

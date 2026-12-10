@@ -31,6 +31,8 @@ struct OnboardingCheckinScreenView: View {
     @State private var checkInNote = "Push day · 10 reps verified"
     @State private var checkInSaving = false
     @State private var checkInError = ""
+    @State private var dailyQuote: ShowupDailyQuote?
+    @State private var quoteFailed = false
 
     init(
         screen: String,
@@ -379,32 +381,72 @@ struct OnboardingCheckinScreenView: View {
     // MARK: Today and notifications
 
     private var today: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                Text("S").font(ShowupType.body(16, weight: .semibold)).frame(width: 44, height: 44).background(ShowupStyle.ink, in: Circle()).foregroundStyle(.white)
-                VStack(alignment: .leading, spacing: 1) { Text("Thursday, 10 Dec").font(ShowupType.body(12)).foregroundStyle(ShowupStyle.muted); Text("Good evening, Soorya").font(ShowupType.title(18)) }
-                Spacer(); FlowIconButton("Notifications", symbol: "bell.fill") { navigate("Notifications") }.background(ShowupStyle.surface, in: Circle())
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    Text("S").font(ShowupType.body(16, weight: .semibold)).frame(width: 44, height: 44).background(ShowupStyle.ink, in: Circle()).foregroundStyle(.white)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))).font(ShowupType.body(12)).foregroundStyle(ShowupStyle.muted)
+                        Text("Good \(greetingPeriod), Soorya").font(ShowupType.title(18))
+                    }
+                    Spacer(minLength: 4); FlowIconButton("Notifications", symbol: "bell.fill") { navigate("Notifications") }.background(ShowupStyle.surface, in: Circle())
+                }
+                .padding(.top, 8)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    ZStack(alignment: .topTrailing) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Current streak").font(ShowupType.body(12)).foregroundStyle(Color(hex: 0x9A9A9A))
+                            HStack(alignment: .firstTextBaseline, spacing: 1) { Text("23").font(ShowupType.title(62)); Text(" days").font(ShowupType.body(18, weight: .medium)).foregroundStyle(Color(hex: 0x9A9A9A)) }
+                        }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        Image("icon_flame").resizable().scaledToFit().frame(width: 108, height: 116).accessibilityHidden(true)
+                    }
+                    .frame(height: 78)
+                    HStack { ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { index, day in VStack(spacing: 6) { Text(day).font(ShowupType.body(10)).foregroundStyle(Color(hex: 0x8E8E8E)); Circle().fill(index < 3 ? .white : index == 3 ? ShowupStyle.violet : Color(hex: 0x3A3A3A)).frame(width: 8, height: 8) }.frame(maxWidth: .infinity) } }
+                    Button { navigate("Camera") } label: { HStack(spacing: 12) { Image(systemName: "camera").font(.system(size: 17, weight: .medium)).frame(width: 48, height: 48).background(.white, in: Circle()).foregroundStyle(ShowupStyle.ink); Text("Slide to check in · Push day").font(ShowupType.body(13, weight: .medium)); Spacer(minLength: 0); Text("›››").foregroundStyle(Color(hex: 0x5A5A5A)) }.padding(5).frame(maxWidth: .infinity, minHeight: 58).background(Color(hex: 0x1C1C1C), in: Capsule()) }.buttonStyle(.plain).foregroundStyle(.white)
+                }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(ShowupStyle.ink, in: RoundedRectangle(cornerRadius: 30)).foregroundStyle(.white)
+                HStack { Text("Today").font(ShowupType.title(20)); Spacer(); Button("See journey") { navigate("Progress") }.font(ShowupType.body(12, weight: .medium)).foregroundStyle(ShowupStyle.muted) }
+                HStack(spacing: 12) {
+                    todayMetric("Protein", note: "46 g left", value: "84", suffix: " / 130 g", progress: 0.65, accent: true, destination: "Nutrition")
+                    todayMetric("This week", note: "Goal 6", value: "4", suffix: " sessions", progress: 4.0 / 6, accent: false, destination: "Progress")
+                }
+                Button { navigate("RoyaleHub") } label: { HStack(spacing: 12) { Image(systemName: "bolt.fill").font(.system(size: 18)).frame(width: 44, height: 44).background(ShowupStyle.ink, in: Circle()).foregroundStyle(.white); VStack(alignment: .leading, spacing: 3) { HStack(spacing: 5) { Text("Rep Royale · today"); Circle().fill(ShowupStyle.violet).frame(width: 6, height: 6); Text("4h left") }.font(ShowupType.body(10)).foregroundStyle(ShowupStyle.muted); Text("60s squats · crew best 51").font(ShowupType.body(13, weight: .semibold)) }; Spacer(minLength: 2); Text("Battle").font(ShowupType.body(11, weight: .semibold)).padding(.horizontal, 14).frame(height: 36).background(ShowupStyle.ink, in: Capsule()).foregroundStyle(.white) }.padding(12).background(ShowupStyle.surface, in: RoundedRectangle(cornerRadius: 24)) }.buttonStyle(.plain)
+                Button { navigate("Crew") } label: { HStack(spacing: 12) { Image("crew").resizable().scaledToFill().frame(width: 56, height: 48).clipped().clipShape(RoundedRectangle(cornerRadius: 16)); VStack(alignment: .leading, spacing: 2) { Text("Gym Bros · 6:30 PM").font(ShowupType.body(13, weight: .semibold)); Text("Rahul and Ameen are in").font(ShowupType.body(11)).foregroundStyle(ShowupStyle.muted) }; Spacer(minLength: 3); Label("3 in", systemImage: "circle.fill").font(ShowupType.body(11)).labelStyle(.titleAndIcon).foregroundStyle(Color(hex: 0x5EA8FF)) }.padding(8).padding(.trailing, 8).overlay(RoundedRectangle(cornerRadius: 24).stroke(ShowupStyle.line)) }.buttonStyle(.plain)
+                dailyQuoteCard
             }
-            VStack(alignment: .leading, spacing: 10) {
-                Image("icon_flame").resizable().scaledToFit().frame(width: 108, height: 116).frame(maxWidth: .infinity, maxHeight: 96, alignment: .trailing).overlay(alignment: .topLeading) { Text("Current streak").font(ShowupType.body(12)).foregroundStyle(Color(hex: 0x9A9A9A)) }
-                HStack(alignment: .firstTextBaseline, spacing: 1) { Text("23").font(ShowupType.title(62)); Text(" days").font(ShowupType.body(18, weight: .medium)).foregroundStyle(Color(hex: 0x9A9A9A)) }
-                HStack { ForEach(Array(["M", "T", "W", "T", "F", "S", "S"].enumerated()), id: \.offset) { index, day in VStack(spacing: 6) { Text(day).font(ShowupType.body(10)).foregroundStyle(Color(hex: 0x8E8E8E)); Circle().fill(index < 3 ? .white : index == 3 ? ShowupStyle.violet : Color(hex: 0x3A3A3A)).frame(width: 8, height: 8) }.frame(maxWidth: .infinity) } }
-                Button { navigate("Camera") } label: { HStack(spacing: 12) { Image(systemName: "camera").font(.system(size: 17, weight: .medium)).frame(width: 48, height: 48).background(.white, in: Circle()).foregroundStyle(ShowupStyle.ink); Text("Slide to check in · Push day").font(ShowupType.body(13, weight: .medium)); Spacer(minLength: 0); Text("›››").foregroundStyle(Color(hex: 0x5A5A5A)) }.padding(5).frame(maxWidth: .infinity, minHeight: 58).background(Color(hex: 0x1C1C1C), in: Capsule()) }.buttonStyle(.plain).foregroundStyle(.white)
-            }.padding(20).frame(maxWidth: .infinity, alignment: .leading).background(ShowupStyle.ink, in: RoundedRectangle(cornerRadius: 30)).foregroundStyle(.white)
-            HStack { Text("Today").font(ShowupType.title(20)); Spacer(); Button("See journey") { navigate("Progress") }.font(ShowupType.body(12, weight: .medium)).foregroundStyle(ShowupStyle.muted) }
-            HStack(spacing: 12) {
-                todayMetric("Protein", note: "46 g left", value: "84", suffix: " / 130 g", progress: 0.65, accent: true, destination: "Nutrition")
-                todayMetric("This week", note: "Goal 6", value: "4", suffix: " sessions", progress: 4.0 / 6, accent: false, destination: "Progress")
-            }
-            Button { navigate("Lobby") } label: { HStack(spacing: 12) { Image(systemName: "bolt.fill").font(.system(size: 18)).frame(width: 44, height: 44).background(ShowupStyle.ink, in: Circle()).foregroundStyle(.white); VStack(alignment: .leading, spacing: 3) { HStack(spacing: 5) { Text("Rep Royale · today"); Circle().fill(ShowupStyle.violet).frame(width: 6, height: 6); Text("4h left") }.font(ShowupType.body(10)).foregroundStyle(ShowupStyle.muted); Text("60s squats · crew best 51").font(ShowupType.body(13, weight: .semibold)) }; Spacer(minLength: 2); Text("Battle").font(ShowupType.body(11, weight: .semibold)).padding(.horizontal, 14).frame(height: 36).background(ShowupStyle.ink, in: Capsule()).foregroundStyle(.white) }.padding(12).background(ShowupStyle.surface, in: RoundedRectangle(cornerRadius: 24)) }.buttonStyle(.plain)
-            Button { navigate("Buddy") } label: { HStack(spacing: 12) { Image("crew").resizable().scaledToFill().frame(width: 56, height: 48).clipShape(RoundedRectangle(cornerRadius: 16)); VStack(alignment: .leading, spacing: 2) { Text("Gym Bros · 6:30 PM").font(ShowupType.body(13, weight: .semibold)); Text("Rahul and Ameen are in").font(ShowupType.body(11)).foregroundStyle(ShowupStyle.muted) }; Spacer(minLength: 3); Label("3 in", systemImage: "circle.fill").font(ShowupType.body(11)).labelStyle(.titleAndIcon).foregroundStyle(Color(hex: 0x5EA8FF)) }.padding(8).padding(.trailing, 8).overlay(RoundedRectangle(cornerRadius: 24).stroke(ShowupStyle.line)) }.buttonStyle(.plain)
-            Spacer(minLength: 76)
+            .padding(.horizontal, 20).padding(.top, 2).padding(.bottom, 18)
         }
-        .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 10)
         .safeAreaInset(edge: .bottom, spacing: 0) { FlowTabBar(active: 0, navigate: navigate).padding(.bottom, 5).padding(.horizontal, 20).background(LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom)) }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .task {
+            do {
+                dailyQuote = try await ShowupDataService.fetchDailyQuote()
+                quoteFailed = dailyQuote == nil
+            } catch { quoteFailed = true }
+        }
         .background(.white)
         .accessibilityIdentifier("Showup.Today")
+    }
+
+    private var greetingPeriod: String {
+        switch Calendar.current.component(.hour, from: .now) {
+        case 5..<12: "morning"
+        case 12..<17: "afternoon"
+        default: "evening"
+        }
+    }
+
+    private var dailyQuoteCard: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("TODAY'S NOTE").font(ShowupType.body(10, weight: .semibold)).tracking(1).foregroundStyle(ShowupStyle.muted)
+            if let dailyQuote {
+                Text("“\(dailyQuote.quote)”").font(ShowupType.title(16)).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                if let author = dailyQuote.author, !author.isEmpty { Text(author).font(ShowupType.body(11)).foregroundStyle(ShowupStyle.muted) }
+            } else {
+                Text(quoteFailed ? "Show up for the next rep. The rest follows." : "Finding today's quote…").font(ShowupType.title(16)).lineSpacing(2)
+                Text(quoteFailed ? "Showup" : "Daily quote").font(ShowupType.body(11)).foregroundStyle(ShowupStyle.muted)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(16).background(ShowupStyle.surface, in: RoundedRectangle(cornerRadius: 22))
     }
 
     private func todayMetric(_ title: String, note: String, value: String, suffix: String, progress: Double, accent: Bool, destination: String) -> some View {

@@ -15,6 +15,9 @@
 		C7784B26F716B9200A8DC97C /* ShowupDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C132C00C634CF4D4A58D0163 /* ShowupDataService.swift */; };
 		F2EE23D5A2CBD2B781F10252 /* ShowupCrewService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */; };
 		F62B16B0F72F48FC1B09EB95 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 3B6A870D45CD15E1F6883C76 /* Supabase */; };
+		B02400000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B02400000000000000000004 /* Assets.xcassets */; };
+		B02400000000000000000002 /* Inter-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B02400000000000000000005 /* Inter-Variable.ttf */; };
+		B02400000000000000000003 /* InterTight-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B02400000000000000000006 /* InterTight-Variable.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -27,6 +30,9 @@
 		F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodProgressViews.swift; sourceTree = "<group>"; };
 		F5674408C068061340505E68 /* ShowupApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupApp.swift; sourceTree = "<group>"; };
 		F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ShowupSecrets.xcconfig; sourceTree = "<group>"; };
+		B02400000000000000000004 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B02400000000000000000005 /* Inter-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Variable.ttf"; sourceTree = "<group>"; };
+		B02400000000000000000006 /* InterTight-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InterTight-Variable.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -39,6 +45,19 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B02400000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B02400000000000000000001 /* Assets.xcassets in Resources */,
+				B02400000000000000000002 /* Inter-Variable.ttf in Resources */,
+				B02400000000000000000003 /* InterTight-Variable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXGroup section */
 		2532A50764137BB709F6B4E1 /* Products */ = {
@@ -56,6 +75,9 @@
 				A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */,
 				F5674408C068061340505E68 /* ShowupApp.swift */,
 				F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */,
+				B02400000000000000000004 /* Assets.xcassets */,
+				B02400000000000000000005 /* Inter-Variable.ttf */,
+				B02400000000000000000006 /* InterTight-Variable.ttf */,
 				44A5379C90B625D11124055B /* SocialProfileViews.swift */,
 				EFD9BB0C8AA65F2CA6E62B73 /* Services */,
 			);
@@ -89,6 +111,7 @@
 			buildPhases = (
 				D51EA68562E8BEE848EE2B73 /* Sources */,
 				8A6CBD7DFCDCB6D6891212DC /* Frameworks */,
+				B02400000000000000000007 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -156,7 +179,7 @@
 		61B68378A91C9C4D9E880FE4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Showup/Info.plist;
@@ -177,7 +200,7 @@
 		7687D5D8B9CB8234F4E49C22 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = Showup/Info.plist;
