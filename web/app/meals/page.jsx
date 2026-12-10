@@ -22,7 +22,7 @@ function TopBar() {
 }
 
 function EmptyState({ title, body, action = 'Return to Showup', onClick }) {
-  return <section className={styles.emptyState}><span className={styles.emptyMark}><Utensils size={21} /></span><h2>{title}</h2><p>{body}</p>{onClick ? <button className={styles.actionButton} type="button" onClick={onClick}>{action}<ArrowRight size={16} /></button> : <a className={styles.actionButton} href="/">{action}<ArrowRight size={16} /></a>}</section>;
+  return <section className={styles.emptyState}><img src="/art/empty-meals.jpg" alt="" width="132" height="132" style={{ objectFit: 'contain' }} /><h2>{title}</h2><p>{body}</p>{onClick ? <button className={styles.actionButton} type="button" onClick={onClick}>{action}<ArrowRight size={16} /></button> : <a className={styles.actionButton} href="/">{action}<ArrowRight size={16} /></a>}</section>;
 }
 
 function MacroCard({ label, value, unit, target, accent = false }) {
@@ -66,7 +66,7 @@ export default function MealsPage() {
         <div><span className={styles.eyebrow}>FOOD, OVER TIME</span><h1>Meals.</h1><p>Your day-by-day food log, with the totals next to your target.</p></div>
         <span className={styles.headingMark}><Utensils size={20} /></span>
       </section>
-      {status === 'loading' ? <div className={styles.loadState} role="status">Loading your meal history…</div> : status === 'unavailable' ? <EmptyState title="Connect your account" body="Your meal history syncs to your Showup account. Check the connection and try again." /> : status === 'signed_out' ? <EmptyState title="Meals stay with your account" body="Sign in to see meals from each day and compare your protein with your target." /> : status === 'error' ? <EmptyState title="We couldn't load your meals" body={error} action="Retry" onClick={load} /> : !mealDays.length ? <EmptyState title="A useful food history starts with one meal" body="Log your first meal in Showup. Its protein, calories, carbs and fats will add up here by day. Your protein goal will appear as a target once it’s set in onboarding." /> : <>
+      {status === 'loading' ? <div className={styles.loadState} role="status">Loading your meal history…</div> : status === 'unavailable' ? <EmptyState title="Connect your account" body="Your meal history syncs to your Showup account. Check the connection and try again." /> : status === 'signed_out' ? <EmptyState title="Meals stay with your account" body="Sign in to see meals from each day and compare your protein with your target." /> : status === 'error' ? <EmptyState title="We couldn't load your meals" body={error} action="Retry" onClick={load} /> : !mealDays.length ? <EmptyState title="A useful food history starts with one meal" body="Snap a photo of your plate and Buddy fills in the protein and calories. Each day adds up here." /> : <>
         <section className={styles.summary}>
           <div className={styles.summaryTitle}><div><span className={styles.eyebrow}>SELECTED DAY</span><h2>{dateLabel(selectedDay.date, { weekday: 'long', month: 'long', day: 'numeric' })}</h2></div><strong>{selectedDay.meals.length}<small> meals</small></strong></div>
           <div className={styles.proteinHero}>
