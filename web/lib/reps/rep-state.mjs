@@ -1,10 +1,11 @@
 export const REP_THRESHOLDS = Object.freeze({
-  visibility: 0.5,
-  smoothingFrames: 5,
-  debounceMs: 400,
-  squat: Object.freeze({ down: 100, up: 160 }),
-  pushup: Object.freeze({ down: 90, up: 155 }),
-  jumpingJack: Object.freeze({ ankleSpreadRatio: 1.5 }),
+  visibility: 0.35,
+  smoothingFrames: 3,
+  debounceMs: 350,
+  // A phone camera sees the knee from the front, which hides some of the bend: 120 degrees on screen is a real parallel-ish squat.
+  squat: Object.freeze({ down: 120, up: 155 }),
+  pushup: Object.freeze({ down: 105, up: 150 }),
+  jumpingJack: Object.freeze({ ankleSpreadRatio: 1.25 }),
 });
 
 const LANDMARKS = Object.freeze({
@@ -72,6 +73,25 @@ function average(values) {
   return values.length ? values.reduce((total, value) => total + value, 0) / values.length : null;
 }
 
+function visibilityOf(point) {
+  return Number(point?.visibility ?? 1);
+}
+
+/** Joint angle from the side the camera sees best, or the average when both sides are clear. */
+function bestSideAngle(landmarks, sides) {
+  const candidates = sides.map((indices) => {
+    const [a, b, c] = indices.map((index) => pointAt(landmarks, index));
+    if (!a || !b || !c) return null;
+    const vis = Math.min(visibilityOf(a), visibilityOf(b), visibilityOf(c));
+    if (vis < REP_THRESHOLDS.visibility) return null;
+    const angle = angleBetween(a, b, c);
+    return angle === null ? null : { angle, vis };
+  }).filter(Boolean);
+  if (!candidates.length) return null;
+  if (candidates.length === 2 && Math.abs(candidates[0].vis - candidates[1].vis) < 0.15) return (candidates[0].angle + candidates[1].angle) / 2;
+  return candidates.sort((x, y) => y.vis - x.vis)[0].angle;
+}
+
 function distance(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
@@ -119,13 +139,11 @@ export function createRepStateMachine(exercise) {
     return true;
   }
 
-  function invalid(now, landmarks) {
-    state.phase = 'unknown';
-    state.attempting = false;
-    state.reachedDepth = false;
+  function invalid(now, landmarks, message = 'Full body in frame') {
+    // Keep the half-finished rep for a moment: one dropped frame should not cost a rep.
     state.angleSamples = [];
-    rememberFeedback('Full body in frame', now);
-    return snapshot({ valid: false, feedback: 'Full body in frame', landmarks, now });
+    rememberFeedback(message, now);
+    return snapshot({ valid: false, feedback: message, landmarks, now });
   }
 
   function updateAngleMachine(angle, now, lower, upper, goodFeedback) {
@@ -168,13 +186,15 @@ export function createRepStateMachine(exercise) {
     const rightHip = pointAt(landmarks, LANDMARKS.rightHip);
     const leftAnkle = pointAt(landmarks, LANDMARKS.leftAnkle);
     const rightAnkle = pointAt(landmarks, LANDMARKS.rightAnkle);
-    const hipWidth = distance(leftHip, rightHip);
-    const ankleWidth = distance(leftAnkle, rightAnkle);
+    const legsVisible = pointsAreVisible(landmarks, [LANDMARKS.leftHip, LANDMARKS.rightHip, LANDMARKS.leftAnkle, LANDMARKS.rightAnkle]);
+    const ankleSpreadIsWide = legsVisible
+      ? distance(leftAnkle, rightAnkle) > distance(leftHip, rightHip) * REP_THRESHOLDS.jumpingJack.ankleSpreadRatio
+      : null;
     const wristsAboveShoulders = leftWrist.y < leftShoulder.y && rightWrist.y < rightShoulder.y;
     const wristsBelowShoulders = leftWrist.y > leftShoulder.y && rightWrist.y > rightShoulder.y;
-    const ankleSpreadIsWide = ankleWidth > hipWidth * REP_THRESHOLDS.jumpingJack.ankleSpreadRatio;
-    const open = wristsAboveShoulders && ankleSpreadIsWide;
-    const closed = wristsBelowShoulders && !ankleSpreadIsWide;
+    // Arms decide; when the feet are in frame they have to agree.
+    const open = wristsAboveShoulders && ankleSpreadIsWide !== false;
+    const closed = wristsBelowShoulders && ankleSpreadIsWide !== true;
     let counted = false;
     let feedback = '';
 
@@ -197,29 +217,26 @@ export function createRepStateMachine(exercise) {
       if (!Array.isArray(landmarks)) return invalid(now, null);
 
       if (kind === 'squat') {
-        const required = [LANDMARKS.leftHip, LANDMARKS.rightHip, LANDMARKS.leftKnee, LANDMARKS.rightKnee, LANDMARKS.leftAnkle, LANDMARKS.rightAnkle];
-        if (!pointsAreVisible(landmarks, required)) return invalid(now, landmarks);
-        const kneeAngles = [
-          angleBetween(pointAt(landmarks, LANDMARKS.leftHip), pointAt(landmarks, LANDMARKS.leftKnee), pointAt(landmarks, LANDMARKS.leftAnkle)),
-          angleBetween(pointAt(landmarks, LANDMARKS.rightHip), pointAt(landmarks, LANDMARKS.rightKnee), pointAt(landmarks, LANDMARKS.rightAnkle)),
-        ];
-        if (kneeAngles.some((angle) => angle === null)) return invalid(now, landmarks);
-        return updateAngleMachine(average(kneeAngles), now, REP_THRESHOLDS.squat.down, REP_THRESHOLDS.squat.up, 'Deep squat ✓');
+        // Use whichever leg the camera sees best; side-on and front-on both work.
+        const angle = bestSideAngle(landmarks, [
+          [LANDMARKS.leftHip, LANDMARKS.leftKnee, LANDMARKS.leftAnkle],
+          [LANDMARKS.rightHip, LANDMARKS.rightKnee, LANDMARKS.rightAnkle],
+        ]);
+        if (angle === null) return invalid(now, landmarks, 'Step back so your legs are in frame');
+        return updateAngleMachine(angle, now, REP_THRESHOLDS.squat.down, REP_THRESHOLDS.squat.up, 'Squat ✓');
       }
 
       if (kind === 'pushup') {
-        const required = [LANDMARKS.leftShoulder, LANDMARKS.rightShoulder, LANDMARKS.leftElbow, LANDMARKS.rightElbow, LANDMARKS.leftWrist, LANDMARKS.rightWrist];
-        if (!pointsAreVisible(landmarks, required)) return invalid(now, landmarks);
-        const elbowAngles = [
-          angleBetween(pointAt(landmarks, LANDMARKS.leftShoulder), pointAt(landmarks, LANDMARKS.leftElbow), pointAt(landmarks, LANDMARKS.leftWrist)),
-          angleBetween(pointAt(landmarks, LANDMARKS.rightShoulder), pointAt(landmarks, LANDMARKS.rightElbow), pointAt(landmarks, LANDMARKS.rightWrist)),
-        ];
-        if (elbowAngles.some((angle) => angle === null)) return invalid(now, landmarks);
-        return updateAngleMachine(average(elbowAngles), now, REP_THRESHOLDS.pushup.down, REP_THRESHOLDS.pushup.up, 'Push-up ✓');
+        const angle = bestSideAngle(landmarks, [
+          [LANDMARKS.leftShoulder, LANDMARKS.leftElbow, LANDMARKS.leftWrist],
+          [LANDMARKS.rightShoulder, LANDMARKS.rightElbow, LANDMARKS.rightWrist],
+        ]);
+        if (angle === null) return invalid(now, landmarks, 'Put the phone side-on, arms in frame');
+        return updateAngleMachine(angle, now, REP_THRESHOLDS.pushup.down, REP_THRESHOLDS.pushup.up, 'Push-up ✓');
       }
 
-      const required = [LANDMARKS.leftShoulder, LANDMARKS.rightShoulder, LANDMARKS.leftWrist, LANDMARKS.rightWrist, LANDMARKS.leftHip, LANDMARKS.rightHip, LANDMARKS.leftAnkle, LANDMARKS.rightAnkle];
-      if (!pointsAreVisible(landmarks, required)) return invalid(now, landmarks);
+      const required = [LANDMARKS.leftShoulder, LANDMARKS.rightShoulder, LANDMARKS.leftWrist, LANDMARKS.rightWrist];
+      if (!pointsAreVisible(landmarks, required)) return invalid(now, landmarks, 'Step back so your arms are in frame');
       return updateJumpingJack(landmarks, now);
     },
     reset() {

@@ -66,7 +66,7 @@ export default function AppSidebar() {
   };
 
   return <><aside className="app-sidebar" aria-label="Showup">
-    <a className="sidebar-brand" href="/#Main" onClick={(e) => go(e, '/#Main')}><span className="sidebar-logo">S</span><span>showup</span></a>
+    <a className="sidebar-brand" href="/#Main" onClick={(e) => go(e, '/#Main')}><img className="sidebar-logo" src="/brand/showup-mark.png" alt="" width="32" height="32" /><span>showup</span></a>
     <a className="sidebar-checkin" href="/#Camera" onClick={(e) => go(e, '/#Camera')}><Plus size={18} strokeWidth={2.2} />Check in</a>
     <nav className="sidebar-nav" aria-label="Sections">
       {NAV.map((item) => { const Icon = item.icon; const active = isActive(item); return <a key={item.label} href={item.href} onClick={(e) => go(e, item.href)} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}><Icon size={19} strokeWidth={1.8} /><span>{item.label}</span></a>; })}

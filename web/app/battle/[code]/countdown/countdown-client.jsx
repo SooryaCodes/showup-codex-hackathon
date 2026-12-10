@@ -51,7 +51,8 @@ export default function CountdownClient({ code }) {
           return;
         }
         guestTokenRef.current = guestToken;
-        const { room: initialRoom } = await refresh(supabase);
+        const initial = await refresh(supabase);
+        const initialRoom = initial.room;
         if (!active) return;
         const myPlayer = initialRoom.players?.find((player) => player.id === initialRoom.viewer_player_id);
         if (!myPlayer) {
@@ -121,7 +122,7 @@ export default function CountdownClient({ code }) {
         <header className="stage-top">
           <Link className="round-icon" href={'/battle/' + normalizedCode} aria-label="Return to lobby"><X size={18} /></Link>
           <span className="stage-title">{room?.exercise || 'Battle'} · {room?.duration_seconds || 60} s</span>
-          <span className="stage-title">{readyPlayers || room?.players?.length || 0}/{room?.max_players || 8} ready</span>
+          <span className="stage-title">{Math.min(readyPlayers || room?.players?.length || 0, room?.players?.length || 1)}/{room?.players?.length || 1} ready</span>
         </header>
 
         <div className="countdown">

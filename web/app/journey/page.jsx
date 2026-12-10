@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   ArrowLeft, ArrowRight, CalendarDays, Camera, Check, ChevronRight,
-  Images, Scale, Sparkles, Utensils, X,
+  Images, Play, Scale, Sparkles, Utensils, X,
 } from 'lucide-react';
+
+const TransformationReel = dynamic(() => import('../../components/TransformationReel'), { ssr: false });
 import styles from './journey.module.css';
 import { dateFromKey, dateKey, getStreakLength, loadJourneyData, summarizeMacros } from '../../lib/journey';
 
@@ -21,7 +24,7 @@ function Photo({ src, alt, className = '', label = 'No photo yet' }) {
 
 function TopBar({ active }) {
   return <header className={styles.topbar}>
-    <a href="/" className={styles.brand} aria-label="Showup home"><span className={styles.brandMark}>s</span><span>showup</span></a>
+    <a href="/" className={styles.brand} aria-label="Showup home"><img src="/brand/showup-mark.png" alt="" width="28" height="28" style={{ borderRadius: 8 }} /><span>showup</span></a>
     <nav className={styles.topNav} aria-label="Your progress">
       <a href="/journey" aria-current={active === 'journey' ? 'page' : undefined}>Journey</a>
       <a href="/meals" aria-current={active === 'meals' ? 'page' : undefined}>Meals</a>
@@ -148,6 +151,7 @@ export default function JourneyPage() {
   const [error, setError] = useState('');
   const [tab, setTab] = useState('days');
   const [selectedDate, setSelectedDate] = useState('');
+  const [reelOpen, setReelOpen] = useState(false);
 
   const load = async () => {
     setStatus('loading'); setError('');
@@ -183,6 +187,11 @@ export default function JourneyPage() {
           <div><span>Latest weight</span><strong>{lastWeight ? `${Number(lastWeight).toFixed(1)}` : '—'}<small>{lastWeight ? ' kg' : ' not logged'}</small></strong></div>
         </section>
 
+        <section className={styles.reelCard} aria-label="Transformation reel">
+          <div><span className={styles.eyebrow}>NEW · TRANSFORMATION REEL</span><h2>Turn your check-ins into a video.</h2><p>{photoDays.length >= 2 ? `${photoDays.length} photos, one beat each, set to music. Ready to post.` : 'Add at least two photo check-ins and we will cut them into a reel with music.'}</p></div>
+          <button type="button" className={styles.reelButton} disabled={photoDays.length < 2} onClick={() => setReelOpen(true)}><Play size={17} /> Make my reel</button>
+        </section>
+
         <section className={styles.chartRow}>
           <article className={styles.chartPanel}><div className={styles.panelHeading}><div><span className={styles.eyebrow}>BODY WEIGHT</span><h2>Trend</h2></div><Scale size={18} /></div><WeightChart days={data.days} /></article>
           <article className={styles.chartPanel}><div className={styles.panelHeading}><div><span className={styles.eyebrow}>CONSISTENCY</span><h2>Last 5 weeks</h2></div><Check size={18} /></div><ConsistencyChart days={data.days} /></article>
@@ -202,6 +211,7 @@ export default function JourneyPage() {
           </> : <Comparison photoDays={photoDays} />}
         </section>
       </>}
+      {reelOpen && <TransformationReel photoDays={photoDays} streak={streak} name={data.profile?.display_name?.split(' ')[0]} onClose={() => setReelOpen(false)} />}
       <footer className={styles.footer}><span>showup</span><span>Your effort, kept.</span><a href="/meals">Meal history <ChevronRight size={15} /></a></footer>
     </div>
   </main>;

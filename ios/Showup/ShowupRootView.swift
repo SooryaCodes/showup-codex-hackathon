@@ -280,6 +280,8 @@ struct ShowupRootView: View {
             BuddyChatNativeView(navigate: router.go)
         } else if route == "MealCapture" {
             MealCaptureNativeView(navigate: router.go)
+        } else if route == "Reel" {
+            ReelNativeView(navigate: router.go)
         } else if route == "Discover" {
             DiscoverNativeView(navigate: router.go)
         } else if route == "Crew" {

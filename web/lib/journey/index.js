@@ -149,7 +149,7 @@ export async function loadJourneyData() {
   if (!user) return { status: 'signed_out', days: [], profile: null };
 
   const [profileResult, checkinResult, sessionResult, entryResult, mealResult, itemResult] = await Promise.all([
-    supabase.from('profiles').select('goal, split, days_per_week, protein_target_g, onboarded_at').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('display_name, goal, split, days_per_week, protein_target_g, onboarded_at').eq('id', user.id).maybeSingle(),
     supabase.from('check_ins').select('id, check_in_date, check_in_type, note, photo_path, weight_kg, caption, created_at').eq('user_id', user.id).order('check_in_date', { ascending: true }),
     supabase.from('workout_sessions').select('id, activity, started_at, duration_seconds, claimed_reps, source, verification_status, notes').eq('user_id', user.id).order('started_at', { ascending: true }),
     supabase.from('session_entries').select('id, session_id, exercise, set_number, reps, duration_seconds, weight_kg').eq('user_id', user.id).order('created_at', { ascending: true }),

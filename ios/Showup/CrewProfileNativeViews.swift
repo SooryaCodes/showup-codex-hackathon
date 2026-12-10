@@ -533,6 +533,7 @@ struct ProfileNativeView: View {
 
             Section {
                 row("Journey", "photo.stack", "Progress")
+                row("Transformation reel", "film.stack", "Reel")
                 row("Meals", "fork.knife", "Nutrition")
                 row("Buddy (AI coach)", "sparkles", "Buddy")
                 row("What Buddy knows", "brain.head.profile", "BuddyMemory")

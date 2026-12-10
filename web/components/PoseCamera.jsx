@@ -108,7 +108,7 @@ export default function PoseCamera({ exercise = 'squat', reps = 0, target = 10, 
 
   const feedback = counter.feedback || 'Move through one full rep';
   const isSuccess = feedback.includes('✓') || feedback === 'Full body in frame';
-  const needsCorrection = counter.status === 'error' || /No rep|Slow down|Full body/.test(feedback);
+  const needsCorrection = counter.status === 'error' || /No rep|Slow down|Full body|Step back|Put the phone/.test(feedback);
 
   return <div className="poseCamera" role="group" aria-label="Live rep counter camera">
     <video ref={counter.videoRef} className="poseVideo" autoPlay muted playsInline aria-label="Mirrored front camera view" />

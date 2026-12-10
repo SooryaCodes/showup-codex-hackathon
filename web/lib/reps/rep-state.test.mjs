@@ -41,19 +41,19 @@ test('squat counts a full down to up rep and rejects a shallow return', () => {
   feed(machine, landmarksWithAngle('squat', 95), 100);
   const rep = feed(machine, landmarksWithAngle('squat', 170), 200);
   assert.equal(rep.count, 1);
-  assert.equal(rep.feedback, 'Deep squat ✓');
+  assert.equal(rep.feedback, 'Squat ✓');
 
-  feed(machine, landmarksWithAngle('squat', 140), 800);
+  feed(machine, landmarksWithAngle('squat', 135), 800);
   const shallow = feed(machine, landmarksWithAngle('squat', 170), 900);
   assert.equal(shallow.count, 1);
   assert.equal(shallow.feedback, 'No rep — go lower');
 });
 
-test('squat angles use a five-frame moving average and reps debounce for 400 ms', () => {
+test('squat angles use a three-frame moving average and reps debounce for 350 ms', () => {
   const machine = createRepStateMachine('squat');
   feed(machine, landmarksWithAngle('squat', 170), 0);
   const firstLow = machine.update(landmarksWithAngle('squat', 95), 100);
-  assert.ok(firstLow.angle > 100, 'one low frame is smoothed with the preceding upright frame');
+  assert.ok(firstLow.angle > 120, 'one low frame is smoothed with the preceding upright frame');
 
   feed(machine, landmarksWithAngle('squat', 95), 116, 4, 16);
   assert.equal(machine.update(landmarksWithAngle('squat', 95), 180).phase, 'down');
@@ -63,10 +63,10 @@ test('squat angles use a five-frame moving average and reps debounce for 400 ms'
   const quickSecondRep = feed(machine, landmarksWithAngle('squat', 170), 376, 6, 16);
   assert.equal(quickSecondRep.count, 1, 'a second rep inside the debounce window is discarded');
   assert.equal(quickSecondRep.feedback, 'Slow down');
-  assert.equal(REP_THRESHOLDS.debounceMs, 400);
+  assert.equal(REP_THRESHOLDS.debounceMs, 350);
 });
 
-test('push-up counts only after elbow angle goes below 90 degrees and returns above 155', () => {
+test('push-up counts only after elbow angle goes below 105 degrees and returns above 150', () => {
   const machine = createRepStateMachine('push-ups');
   feed(machine, landmarksWithAngle('pushup', 170), 0);
   feed(machine, landmarksWithAngle('pushup', 85), 100);
@@ -90,9 +90,25 @@ test('jumping jack counts closed to open to closed, once per cycle', () => {
 
 test('low visibility blocks a squat rep and asks for the full body', () => {
   const machine = createRepStateMachine('squat');
-  const lowVisibility = landmarksWithAngle('squat', 95, 0.4);
+  const lowVisibility = landmarksWithAngle('squat', 95, 0.2);
   const result = machine.update(lowVisibility, 0);
   assert.equal(result.valid, false);
-  assert.equal(result.feedback, 'Full body in frame');
+  assert.equal(result.feedback, 'Step back so your legs are in frame');
   assert.equal(result.count, 0);
+});
+
+test('squat counts with only one leg visible (side-on camera)', () => {
+  const machine = createRepStateMachine('squat');
+  const sideOn = (deg) => { const p = landmarksWithAngle('squat', deg); for (const i of [24, 26, 28]) p[i].visibility = 0.1; return p; };
+  feed(machine, sideOn(170), 0);
+  feed(machine, sideOn(110), 100);
+  assert.equal(feed(machine, sideOn(170), 600).count, 1);
+});
+
+test('jumping jack counts from the arms when feet are out of frame', () => {
+  const machine = createRepStateMachine('jumping jacks');
+  const noFeet = (open) => { const p = jumpingJackLandmarks(open); p[27].visibility = 0; p[28].visibility = 0; return p; };
+  feed(machine, noFeet(false), 0);
+  feed(machine, noFeet(true), 100);
+  assert.equal(feed(machine, noFeet(false), 600).count, 1);
 });

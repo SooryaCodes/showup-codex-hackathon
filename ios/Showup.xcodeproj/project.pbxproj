@@ -24,6 +24,7 @@
 		E4C4DE8FB3202D0461B1F7E3 /* RoyaleLiveViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EB5623B1AB77B870EEF81B2 /* RoyaleLiveViews.swift */; };
 		F2EE23D5A2CBD2B781F10252 /* ShowupCrewService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */; };
 		F62B16B0F72F48FC1B09EB95 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 3B6A870D45CD15E1F6883C76 /* Supabase */; };
+		F81E682669DDC05BDD8E4B14 /* ReelNativeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DB719A8429B93A39C77D3E /* ReelNativeView.swift */; };
 		FD03F59EECD0C10F35B40805 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8E82FAB50DA3690A5ECF6E98 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -32,6 +33,7 @@
 		1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupCrewService.swift; sourceTree = "<group>"; };
 		1EB5623B1AB77B870EEF81B2 /* RoyaleLiveViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoyaleLiveViews.swift; sourceTree = "<group>"; };
 		44A5379C90B625D11124055B /* SocialProfileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialProfileViews.swift; sourceTree = "<group>"; };
+		48DB719A8429B93A39C77D3E /* ReelNativeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReelNativeView.swift; sourceTree = "<group>"; };
 		4F751742B356F25916FE3377 /* Showup.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Showup.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		51F46DE2632CE518BE090CDD /* DiscoverNativeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoverNativeViews.swift; sourceTree = "<group>"; };
 		6F51A475313D7B681E39902C /* BuddyMealNativeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuddyMealNativeViews.swift; sourceTree = "<group>"; };
@@ -81,6 +83,7 @@
 				A3B421E6E7446531AE79260C /* Inter-Variable.ttf */,
 				CC00B7D553353ED9C90606EB /* InterTight-Variable.ttf */,
 				A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */,
+				48DB719A8429B93A39C77D3E /* ReelNativeView.swift */,
 				1EB5623B1AB77B870EEF81B2 /* RoyaleLiveViews.swift */,
 				F5674408C068061340505E68 /* ShowupApp.swift */,
 				D87BC0E99FF01E3327144B1E /* ShowupRootView.swift */,
@@ -193,6 +196,7 @@
 				0E9CC480F4AF480C42C61E6E /* DiscoverNativeViews.swift in Sources */,
 				15DE370419BC4F8D55DF39AF /* FoodProgressViews.swift in Sources */,
 				2877A3584609D03DE61A65CC /* OnboardingCheckinViews.swift in Sources */,
+				F81E682669DDC05BDD8E4B14 /* ReelNativeView.swift in Sources */,
 				E4C4DE8FB3202D0461B1F7E3 /* RoyaleLiveViews.swift in Sources */,
 				3B291A4D80C8F255243BCACA /* ShowupApp.swift in Sources */,
 				F2EE23D5A2CBD2B781F10252 /* ShowupCrewService.swift in Sources */,

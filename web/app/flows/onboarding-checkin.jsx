@@ -147,7 +147,7 @@ function OnboardingPage({ navigate }) {
   const points = [['Check in daily', 'One photo a day keeps your streak alive.'], ['Count reps with your camera', 'Squats, push-ups and jumping jacks, counted for you.'], ['Train with friends', 'Join a crew, plan sessions and race each other live.']];
   return <main className={[styles.page, styles.onboardingPage].join(' ')}>
     <div className={styles.onboardingInner}>
-      <div className={styles.brandRow}><span className={styles.wordmark}>showup</span></div>
+      <div className={styles.brandRow}><span className={styles.wordmark}><img src="/brand/showup-mark.png" alt="" width="26" height="26" style={{ borderRadius: 8, verticalAlign: "-6px", marginRight: 8 }} />showup</span></div>
       <div className={styles.welcomeArt}><div className={styles.welcomeImage}><img src={asset('hero.jpg')} alt="Runner moving through a training session" /></div><img className={styles.welcomeFlame} src={asset('icon_flame.png')} alt="" /></div>
       <Heading title={<>Show up.<br />Every day.</>} detail="A simple way to stay consistent with your workouts." />
       <ul className={styles.welcomePoints}>{points.map(([title, detail]) => <li key={title}><Check size={16} strokeWidth={2.4} /><span><b>{title}</b><small>{detail}</small></span></li>)}</ul>
@@ -225,7 +225,7 @@ function SignInPage({ navigate }) {
 
   return <main className={[styles.page, styles.darkPage].join(' ')}>
     <div className={styles.narrowPage}>
-      <div className={styles.brandHeader}><BackButton to="Onboarding" navigate={navigate} dark /><span className={styles.wordmark}>showup</span><span className={styles.headerSpacer} /></div>
+      <div className={styles.brandHeader}><BackButton to="Onboarding" navigate={navigate} dark /><span className={styles.wordmark}><img src="/brand/showup-mark.png" alt="" width="26" height="26" style={{ borderRadius: 8, verticalAlign: "-6px", marginRight: 8 }} />showup</span><span className={styles.headerSpacer} /></div>
       <div className={styles.signInArt}><img src={asset('crew.jpg')} alt="Friends cheering each other on" /></div>
       <Heading title={mode === 'signUp' ? <>Start showing<br />up.</> : <>Your crew is<br />waiting.</>} detail={mode === 'signUp' ? 'It takes a minute. Then pick how often you want to train.' : 'Sign in to pick up where you left off.'} />
       <div className={styles.emailAuth}>

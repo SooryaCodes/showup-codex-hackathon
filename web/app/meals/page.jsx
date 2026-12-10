@@ -16,7 +16,7 @@ function MealPhoto({ src, mealType }) {
 
 function TopBar() {
   return <header className={styles.topbar}>
-    <a href="/" className={styles.brand} aria-label="Showup home"><span className={styles.brandMark}>s</span><span>showup</span></a>
+    <a href="/" className={styles.brand} aria-label="Showup home"><img src="/brand/showup-mark.png" alt="" width="28" height="28" style={{ borderRadius: 8 }} /><span>showup</span></a>
     <nav className={styles.topNav} aria-label="Your progress"><a href="/journey">Journey</a><a href="/meals" aria-current="page">Meals</a></nav>
   </header>;
 }

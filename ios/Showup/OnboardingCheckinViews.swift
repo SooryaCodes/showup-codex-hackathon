@@ -10,8 +10,9 @@ enum ShowupExercise: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { self == .squat ? "Squats" : "Push-ups" }
     var jointLabel: String { self == .squat ? "Knee angle" : "Elbow angle" }
-    var downThreshold: CGFloat { self == .squat ? 100 : 90 }
-    var upThreshold: CGFloat { self == .squat ? 160 : 155 }
+    // A phone sees the knee from the front, which hides some of the bend; these match what real reps measure on screen.
+    var downThreshold: CGFloat { self == .squat ? 120 : 105 }
+    var upThreshold: CGFloat { self == .squat ? 155 : 150 }
 }
 
 /// Captures a real front-camera photo and counts complete reps from on-device body poses.
@@ -58,7 +59,7 @@ final class ShowupCameraModel: NSObject, ObservableObject, @unchecked Sendable {
     }
 
     func resetSet() {
-        repCount = 0
+        repCount = 0; recentAngles = []
         isInDownPhase = false
         lastCountTime = 0
         previousCountTime = nil
@@ -148,6 +149,7 @@ final class ShowupCameraModel: NSObject, ObservableObject, @unchecked Sendable {
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        if connection.isVideoRotationAngleSupported(90), connection.videoRotationAngle != 90 { connection.videoRotationAngle = 90 }
         let request = VNDetectHumanBodyPoseRequest()
         let orientation: CGImagePropertyOrientation = .up
         do {
@@ -170,8 +172,13 @@ final class ShowupCameraModel: NSObject, ObservableObject, @unchecked Sendable {
         }
     }
 
-    private func accept(angle: CGFloat, at time: CFTimeInterval) {
+    private var recentAngles: [CGFloat] = []
+
+    private func accept(angle raw: CGFloat, at time: CFTimeInterval) {
         bodyVisible = true
+        recentAngles.append(raw)
+        if recentAngles.count > 3 { recentAngles.removeFirst() }
+        let angle = recentAngles.reduce(0, +) / CGFloat(recentAngles.count)
         currentAngle = Int(angle.rounded())
         if angle < exercise.downThreshold {
             isInDownPhase = true
@@ -179,7 +186,7 @@ final class ShowupCameraModel: NSObject, ObservableObject, @unchecked Sendable {
         } else if angle > exercise.upThreshold {
             if isInDownPhase {
                 isInDownPhase = false
-                if time - lastCountTime >= 0.4 {
+                if time - lastCountTime >= 0.35 {
                     repCount += 1
                     if let previousCountTime { lastRepPace = String(format: "%.1f s per rep", time - previousCountTime) }
                     previousCountTime = time
@@ -200,17 +207,23 @@ final class ShowupCameraModel: NSObject, ObservableObject, @unchecked Sendable {
         case .pushUp:
             candidates = [(.leftShoulder, .leftElbow, .leftWrist), (.rightShoulder, .rightElbow, .rightWrist)]
         }
-        let angles: [CGFloat] = candidates.compactMap { firstName, centerName, lastName in
-            guard let first = points[firstName], let center = points[centerName], let last = points[lastName],
-                  first.confidence > 0.35, center.confidence > 0.35, last.confidence > 0.35 else { return nil }
+        let measured: [(angle: CGFloat, confidence: Float)] = candidates.compactMap { firstName, centerName, lastName in
+            guard let first = points[firstName], let center = points[centerName], let last = points[lastName] else { return nil }
+            let confidence = min(first.confidence, center.confidence, last.confidence)
+            guard confidence > 0.2 else { return nil }
             let a = CGPoint(x: first.location.x - center.location.x, y: first.location.y - center.location.y)
             let b = CGPoint(x: last.location.x - center.location.x, y: last.location.y - center.location.y)
             let denominator = hypot(a.x, a.y) * hypot(b.x, b.y)
             guard denominator > 0 else { return nil }
             let cosine = max(-1, min(1, (a.x * b.x + a.y * b.y) / denominator))
-            return acos(cosine) * 180 / .pi
+            return (acos(cosine) * 180 / .pi, confidence)
         }
-        return angles.max()
+        // Use the side the camera sees best; average when both are equally clear.
+        guard let best = measured.max(by: { $0.confidence < $1.confidence }) else { return nil }
+        if measured.count == 2, abs(measured[0].confidence - measured[1].confidence) < 0.15 {
+            return (measured[0].angle + measured[1].angle) / 2
+        }
+        return best.angle
     }
 }
 

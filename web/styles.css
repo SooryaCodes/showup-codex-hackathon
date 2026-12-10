@@ -264,3 +264,9 @@ img.avatar{object-fit:cover;padding:0;background:#f4f4f3}
   .app-main { min-width: 0 !important; background: #fff; overflow-x: clip; }
   .app-main .device, .app-main .screen-view { max-width: 100%; }
 }
+
+/* Logo mark image in the sidebar */
+img.sidebar-logo { width: 32px; height: 32px; border-radius: 9px; background: none !important; padding: 0; object-fit: contain; }
+
+/* Battle stage: the close button sits on a dark stage */
+.stage .round-icon { background: rgba(10,10,10,.85); border-color: #333; color: #fff; }

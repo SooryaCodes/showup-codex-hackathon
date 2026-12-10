@@ -18,7 +18,13 @@ struct AuthNativeView: View {
             ShowupStyle.ink.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Text("showup").font(ShowupType.title(22)).foregroundStyle(.white).padding(.top, 8)
+                    HStack(spacing: 10) {
+                        Image("ShowupMark").resizable().frame(width: 32, height: 32).clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        Text("showup").font(ShowupType.title(22)).foregroundStyle(.white)
+                    }
+                    .padding(.top, 8)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Showup")
                     Image("hero")
                         .resizable().scaledToFill()
                         .frame(height: 260).frame(maxWidth: .infinity)
