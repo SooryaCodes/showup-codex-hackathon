@@ -168,12 +168,13 @@ export function createRepStateMachine(exercise) {
     const rightHip = pointAt(landmarks, LANDMARKS.rightHip);
     const leftAnkle = pointAt(landmarks, LANDMARKS.leftAnkle);
     const rightAnkle = pointAt(landmarks, LANDMARKS.rightAnkle);
-    const shoulderY = average([leftShoulder.y, rightShoulder.y]);
-    const wristY = average([leftWrist.y, rightWrist.y]);
     const hipWidth = distance(leftHip, rightHip);
     const ankleWidth = distance(leftAnkle, rightAnkle);
-    const open = wristY < shoulderY && ankleWidth > hipWidth * REP_THRESHOLDS.jumpingJack.ankleSpreadRatio;
-    const closed = wristY > shoulderY && ankleWidth <= hipWidth * REP_THRESHOLDS.jumpingJack.ankleSpreadRatio;
+    const wristsAboveShoulders = leftWrist.y < leftShoulder.y && rightWrist.y < rightShoulder.y;
+    const wristsBelowShoulders = leftWrist.y > leftShoulder.y && rightWrist.y > rightShoulder.y;
+    const ankleSpreadIsWide = ankleWidth > hipWidth * REP_THRESHOLDS.jumpingJack.ankleSpreadRatio;
+    const open = wristsAboveShoulders && ankleSpreadIsWide;
+    const closed = wristsBelowShoulders && !ankleSpreadIsWide;
     let counted = false;
     let feedback = '';
 

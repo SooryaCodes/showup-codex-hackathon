@@ -11,7 +11,7 @@ function landmarksWithAngle(exercise, degrees, visibility = 1) {
   for (const [first, joint, last] of triples) {
     points[first] = { x: 0.25, y: 0.5, visibility };
     points[joint] = { x: 0.5, y: 0.5, visibility };
-    points[last] = { x: 0.5 + (0.25 * Math.cos(radians)), y: 0.5 + (0.25 * Math.sin(radians)), visibility };
+    points[last] = { x: 0.5 - (0.25 * Math.cos(radians)), y: 0.5 + (0.25 * Math.sin(radians)), visibility };
   }
   return points;
 }
@@ -78,6 +78,9 @@ test('push-up counts only after elbow angle goes below 90 degrees and returns ab
 test('jumping jack counts closed to open to closed, once per cycle', () => {
   const machine = createRepStateMachine('jumping jacks');
   assert.equal(feed(machine, jumpingJackLandmarks(false), 0).phase, 'closed');
+  const partialOpen = jumpingJackLandmarks(true);
+  partialOpen[16] = { x: 0.7, y: 0.7, visibility: 1 };
+  assert.equal(machine.update(partialOpen, 90).count, 0, 'both wrists must rise above their shoulders');
   assert.equal(feed(machine, jumpingJackLandmarks(true), 100).phase, 'open');
   const rep = feed(machine, jumpingJackLandmarks(false), 200);
   assert.equal(rep.count, 1);

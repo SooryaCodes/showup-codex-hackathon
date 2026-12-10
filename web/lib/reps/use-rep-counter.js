@@ -5,8 +5,6 @@ import { createRepStateMachine, normalizeExercise } from './rep-state.mjs';
 
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
 const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm';
-const VISION_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs';
-
 async function createLandmarker(PoseLandmarker, visionFiles) {
   const optionsFor = (delegate) => ({
     baseOptions: { modelAssetPath: MODEL_URL, delegate },
@@ -51,6 +49,7 @@ export function useRepCounter({ exercise, onRep } = {}) {
     let stream;
     let landmarker;
     let frameId = 0;
+    let cameraTimeout;
     let lastVideoTime = -1;
     let lastUiUpdate = 0;
     let machine;
@@ -77,10 +76,21 @@ export function useRepCounter({ exercise, onRep } = {}) {
       setSnapshot((previous) => ({ ...previous, status: 'requesting-camera', error: '', feedback: 'Allow camera access to count reps' }));
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser does not support camera access.');
+        cameraTimeout = window.setTimeout(() => {
+          if (!disposed) {
+            setSnapshot((previous) => ({
+              ...previous,
+              status: 'error',
+              error: 'Camera permission is still waiting. Allow access in your browser, then retry.',
+              feedback: 'Camera permission is waiting',
+            }));
+          }
+        }, 15000);
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } },
         });
+        window.clearTimeout(cameraTimeout);
         if (disposed) {
           stream.getTracks().forEach((track) => track.stop());
           return;
@@ -133,6 +143,7 @@ export function useRepCounter({ exercise, onRep } = {}) {
         };
         frameId = requestAnimationFrame(detect);
       } catch (cause) {
+        window.clearTimeout(cameraTimeout);
         setError(cause);
       }
     };
@@ -140,6 +151,7 @@ export function useRepCounter({ exercise, onRep } = {}) {
     start();
     return () => {
       disposed = true;
+      window.clearTimeout(cameraTimeout);
       cancelAnimationFrame(frameId);
       landmarker?.close?.();
       stream?.getTracks().forEach((track) => track.stop());
