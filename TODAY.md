@@ -2,7 +2,7 @@
 
 ## Git rules (mandatory)
 - Repo root = this folder. Commit after EVERY verified step: `git add <only your own paths>` then
-  `git commit -m "<area>: <what>"` (areas: reps, battle, buddy, daycard, journey, demo, ios, crew, infra).
+  `git commit -m "<area>: <what>"` (areas: reps, battle, buddy, daycard, journey, demo, ios, crew, infra, docs).
 - Never `git add -A` / `git add .`, never reset/rebase/force-push, never commit .env*, ShowupSecrets.xcconfig, node_modules, .next, DerivedData.
 - `git pull --rebase` is NOT needed (single local repo). Push with `git push` after each commit if a remote exists.
 - If a commit fails because of an index.lock, wait 5s and retry (other chats commit too).
@@ -16,9 +16,9 @@
 | Chat D daycard | web/app/daycard/**, web/lib/daycard/**, web/components/daycard/** |
 | Chat E journey | web/app/journey/**, web/app/meals/**, web/lib/journey/**, web/lib/quotes.js, Today-screen quote card, demo-login button + new-user onboarding in onboarding-checkin.jsx |
 | Chat F ios | ios/** only |
-| Claude (seed) | supabase/migrations/*_demo_*.sql, supabase/seed/**, web/public/demo/** |
+| Soorya (manual) | supabase/migrations/*_demo_*.sql, *_social_*.sql, supabase/seed/**, web/public/demo/**, web/app/flows/social-profile.jsx (+ .module.css), web/lib/social/** — Crew, Feed, Chat, Members, Leaderboard, Discover, Profile, Settings, Paywall |
 
-## Backend additions (applied by Claude to project slgpemmxqqpdrnubnwze)
+## Backend additions (applied to project slgpemmxqqpdrnubnwze)
 - check_ins: + photo_path text, + weight_kg numeric, + caption text  (daily transformation photo)
 - daily_quotes(id, day_of_year int unique, quote, author)  — readable by everyone
 - Demo account: demo@showup.fit / ShowupDemo2026  (30 days of check-ins w/ photos, sessions, reps,
