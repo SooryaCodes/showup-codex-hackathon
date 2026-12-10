@@ -1,6 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 
-const MODEL = 'gpt-6-luna';
+const MODEL = Deno.env.get('OPENAI_MODEL') ?? 'gpt-6-luna';
 const MAX_REQUEST_CHARS = 11_000_000;
 const MAX_IMAGE_CHARS = 10_500_000;
 const CORS_HEADERS = {
@@ -234,11 +234,11 @@ async function mealPhoto(payload: Record<string, unknown>) {
   if (!image && !description) return jsonResponse({ error: 'Add a meal photo or describe your meal.' }, 400);
   if (payload.image && !image) return jsonResponse({ error: 'That photo is invalid or too large.' }, 400);
 
-  const content = [{
+  const content: Array<Record<string, string>> = [{
     type: 'input_text',
     text: `Identify the meal and estimate nutrition for the whole pictured or described serving. Use realistic common serving sizes. Return the dish name, total calories (kcal), total protein grams, and each visible food item with its portion and estimates. Estimates are approximate; do not invent precision. Totals should match the items. If it is not food, use dish_name "No meal detected", zero totals, and an empty items array.${description ? ` Meal description: ${description}` : ''}`,
   }];
-  if (image) content.push({ type: 'input_image', image_url: image, detail: 'auto' } as never);
+  if (image) content.push({ type: 'input_image', image_url: image, detail: 'auto' });
 
   const text = await askOpenAI([
     { role: 'developer', content: 'You estimate meal nutrition from a photo or short description. Use the required JSON schema exactly.' },
@@ -276,7 +276,12 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { status: 204, headers: CORS_HEADERS });
   if (req.method !== 'POST') return jsonResponse({ error: 'Use POST for Buddy actions.' }, 405);
 
-  const auth = await authenticate(req);
+  let auth: Awaited<ReturnType<typeof authenticate>>;
+  try {
+    auth = await authenticate(req);
+  } catch {
+    return jsonResponse({ error: 'Could not verify your session. Try again.' }, 503);
+  }
   if (!auth) return jsonResponse({ error: 'Sign in to use Buddy.' }, 401);
 
   let rawBody: string;
