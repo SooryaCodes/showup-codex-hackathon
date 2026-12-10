@@ -163,3 +163,6 @@
   .sideBySide { gap: 8px; }
   .sideBySide img, .sideBySide .photoFallback { aspect-ratio: .85; }
 }
+
+/* The desktop sidebar already shows the brand and Journey/Meals links */
+@media (min-width: 1024px) { .topbar { display: none; } }

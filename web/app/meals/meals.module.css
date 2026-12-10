@@ -112,3 +112,6 @@
   .mealTitle h3 { font-size: 13px; }
   .mealMacroLine { gap: 4px 7px; }
 }
+
+/* The desktop sidebar already shows the brand and Journey/Meals links */
+@media (min-width: 1024px) { .topbar { display: none; } }
