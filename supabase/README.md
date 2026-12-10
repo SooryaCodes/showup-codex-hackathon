@@ -45,3 +45,19 @@ try await ShowupSupabaseService.signOut()
 The migration is applied and was verified against the live project. Keep `public` in the project's Data API exposed schemas for the Supabase clients to reach the granted tables. Email/password sign-up and sign-in are wired in both clients. Email confirmation behavior, allowed redirect URLs, and any Apple/SMS provider settings are project-level Auth configuration and still need configuring before those paths can be enabled.
 
 The migrations and RLS grants were verified against the live project. No test account or user data has been created. Email confirmation behavior, allowed redirect URLs, and Apple/SMS provider credentials still need project-level setup.
+
+## Buddy Edge Function
+
+`supabase/functions/buddy/index.ts` exposes `chat`, `meal_photo`, and `caption` actions (with `meal` and `captions` aliases for the original step 3 names). Chat reads only the signed-in user's recent check-ins and meals. Supabase verifies the user JWT before invoking the function, and the handler confirms the user with `auth.getUser()` before making RLS-scoped queries.
+
+Set `OPENAI_API_KEY` as an Edge Function secret in the Supabase Dashboard under **Edge Functions → Secrets**. The key is never added to the web app or checked into this repository. JWT verification stays enabled.
+
+This workspace does not have the Supabase CLI installed or a linked project. Once the CLI is installed and authenticated, deploy to the target project with:
+
+```sh
+supabase login
+supabase link --project-ref slgpemmxqqpdrnubnwze
+supabase functions deploy buddy --project-ref slgpemmxqqpdrnubnwze
+```
+
+The function URL is `https://slgpemmxqqpdrnubnwze.supabase.co/functions/v1/buddy`.
