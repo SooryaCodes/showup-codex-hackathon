@@ -260,7 +260,7 @@ function Results({ mode, navigate, toast }) {
 }
 
 export default function Home() {
-  const [screen, setScreen] = useState('hub');
+  const [screen, setScreen] = useState('boot');
   const [mode, setMode] = useState(modes[0]);
   const [seconds, setSeconds] = useState(60);
   const [reps, setReps] = useState(27);
@@ -342,12 +342,36 @@ export default function Home() {
     window.clearTimeout(toastTimeout.current);
     toastTimeout.current = window.setTimeout(() => setToastMessage(''), 1900);
   };
-  const navigate = (next) => {
+  const resolve = (next) => {
     const key = String(next || '').replace(/\.dc\.html$/i, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
-    const route = flow3Routes[key] || routeNames[key] || next;
-    if (route === 'battle' || route === 'countdown') { setSeconds(60); setReps(27); }
-    setScreen(route);
+    return flow3Routes[key] || routeNames[key] || next;
   };
+  const navigate = (next) => {
+    const route = resolve(next);
+    // Rep Royale lives on its own real-time pages.
+    if (['hub', 'lobby', 'countdown', 'battle', 'results', 'challengeDetail', 'history'].includes(route)) {
+      window.location.assign(route === 'history' ? '/battle?tab=history' : route === 'lobby' ? '/battle?start=1' : '/battle');
+      return;
+    }
+    if (window.location.hash.slice(1) !== route) window.history.pushState(null, '', `#${route}`);
+    window.dispatchEvent(new Event('showup:route'));
+    setScreen(route);
+    window.scrollTo({ top: 0 });
+  };
+  useEffect(() => {
+    const fromHash = () => { const h = decodeURIComponent(window.location.hash.slice(1)); if (h && (routeNames[h.toLowerCase()])) setScreen(routeNames[h.toLowerCase()]); };
+    const onPop = () => { fromHash(); window.dispatchEvent(new Event('showup:route')); };
+    const h = decodeURIComponent(window.location.hash.slice(1));
+    if (h && routeNames[h.toLowerCase()]) setScreen(routeNames[h.toLowerCase()]);
+    else {
+      const supabase = createSupabaseBrowserClient();
+      const start = (signedIn) => { const r = signedIn ? 'Main' : 'Onboarding'; window.history.replaceState(null, '', `#${r}`); window.dispatchEvent(new Event('showup:route')); setScreen(r); };
+      if (supabase) supabase.auth.getUser().then(({ data }) => start(!!data?.user)).catch(() => start(false)); else start(false);
+    }
+    window.addEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => { window.removeEventListener('popstate', onPop); window.removeEventListener('hashchange', onPop); };
+  }, []);
 
   const handleAuth = (request) => {
     if (request?.provider === 'email' && request.email) { setAuthRequest({ email: request.email }); return; }

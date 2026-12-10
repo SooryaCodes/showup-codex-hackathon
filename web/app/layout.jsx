@@ -1,8 +1,9 @@
 import '../styles.css';
 import { GeistSans } from 'geist/font/sans';
+import AppSidebar from '../components/AppSidebar';
 
 export const metadata = {
-  title: 'Showup — Rep Royale',
+  title: 'Showup',
   description: 'Show up. Snap. Get your Day Card.',
   applicationName: 'Showup',
 };
@@ -17,7 +18,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={GeistSans.variable}>
-      <body>{children}</body>
+      <body><div className="app-frame"><AppSidebar /><div className="app-main">{children}</div></div></body>
     </html>
   );
 }
