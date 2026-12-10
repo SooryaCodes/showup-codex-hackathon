@@ -9,8 +9,9 @@ import {
   Sparkles, Trophy, Utensils, Video, X, Zap,
 } from 'lucide-react';
 import styles from './food-progress.module.css';
-import { createMealLog } from '../../lib/supabase/flow-persistence';
+import { createMealLog, mealTypeFor } from '../../lib/supabase/flow-persistence';
 import { chatWithBuddy, estimateMealPhoto, mealImageToDataUrl } from '../../lib/buddy';
+import { createSupabaseBrowserClient } from '../../lib/supabase/client';
 
 const asset = (name) => `/assets/${name}`;
 const mealSeed = [
@@ -71,7 +72,7 @@ function MacroRing({ value = 116, total = 130 }) {
 }
 
 function MealCapture({ navigate, toast, mode, setMode, flash, setFlash, notes, setNotes, photoUrl, onMealEstimate }) {
-  const modes = ['Photo', 'Barcode', 'Describe'];
+  const modes = ['Photo', 'Describe'];
   const photoInput = useRef(null);
   const libraryInput = useRef(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -127,16 +128,16 @@ function MealCapture({ navigate, toast, mode, setMode, flash, setFlash, notes, s
   };
 
   return <main className={`${styles.cameraScreen} ${flash ? styles.flashOn : ''}`}>
-    <Header title="Log a meal" caption="Lunch · 1:40 PM" dark back={() => navigate('Main')} right={<IconButton label="Flash" dark onClick={() => setFlash(!flash)}><Zap size={19} fill={flash ? 'currentColor' : 'none'} /></IconButton>} />
+    <Header title="Log a meal" caption={`${mealTypeFor().replace(/^./, (c) => c.toUpperCase())} · ${new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true })}`} dark back={() => navigate('Main')} right={<IconButton label="Flash" dark onClick={() => setFlash(!flash)}><Zap size={19} fill={flash ? 'currentColor' : 'none'} /></IconButton>} />
     <section className={styles.viewfinder} aria-label="Meal camera preview">
-      <img src={photoPreview || asset('meal.jpg')} alt="Your meal in the viewfinder" />
+      {photoPreview ? <img src={photoPreview} alt="Your meal" /> : <div className={styles.viewfinderEmpty}><Utensils size={34} /><span>Snap your plate or pick a photo. Buddy guesses the protein and calories.</span></div>}
       <div className={styles.scanFrame} aria-hidden="true"><i /><i /><i /><i /><span /></div>
-      <div className={styles.reading}><i />{analyzing ? 'Estimating protein and calories…' : mode === 'Barcode' ? 'Line up the barcode in frame' : mode === 'Describe' ? 'Describe what is on your plate' : 'Hold steady — reading your plate'}</div>
+      <div className={styles.reading}><i />{analyzing ? 'Estimating protein and calories…' : mode === 'Barcode' ? 'Line up the barcode in frame' : mode === 'Describe' ? 'Describe what is on your plate' : 'Tap the button to take a photo'}</div>
       {mode === 'Describe' && <input className={styles.describeInput} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="e.g. chicken, rice and greens" aria-label="Describe your meal" disabled={analyzing} />}
     </section>
     <div className={styles.captureModes} role="group" aria-label="Meal capture method">{modes.map((option) => <button type="button" key={option} disabled={analyzing} onClick={() => setMode(option)} className={mode === option ? styles.modeSelected : ''} aria-pressed={mode === option}>{option}</button>)}</div>
     <div className={styles.cameraControls}>
-      <button type="button" className={styles.lastMeal} onClick={() => navigate('Meal')}><img src={asset('meal_chicken.png')} alt="Last meal: grilled chicken" /><span>Breakfast</span></button>
+      <button type="button" className={styles.lastMeal} onClick={() => navigate('Nutrition')}><span className={styles.lastMealIcon}><Utensils size={18} /></span><span>My meals</span></button>
       <button type="button" className={styles.captureShutter} aria-label={analyzing ? 'Estimating meal' : mode === 'Describe' ? 'Estimate described meal' : 'Capture meal'} onClick={captureMeal} disabled={analyzing}><i /></button>
       <button type="button" className={styles.libraryButton} onClick={() => libraryInput.current?.click()} disabled={analyzing}><span><ImageIcon size={20} /></span><small>Library</small></button>
     </div>
@@ -151,7 +152,7 @@ function Meal({ items, setItems, navigate, toast, logged, onLog, logging, dishNa
   const protein = items.reduce((sum, item) => sum + item.protein, 0);
   const total = 84 + protein;
   return <main className={styles.page}>
-    <Header title={dishName || 'Lunch'} caption="Today, 1:40 PM" back={() => navigate('Main')} right={<IconButton label="Retake photo" onClick={() => navigate('MealCapture')}><Camera size={19} /></IconButton>} />
+    <Header title={dishName || 'Lunch'} caption={`Today, ${new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true })}`} back={() => navigate('Main')} right={<IconButton label="Retake photo" onClick={() => navigate('MealCapture')}><Camera size={19} /></IconButton>} />
     <section className={styles.mealPhoto}>
       <img src={photoUrl || asset('meal.jpg')} alt={`Meal photo: ${dishName || 'lunch'}`} />
       <span className={styles.proteinBadge}>{estimatedCalories != null ? `${estimatedCalories} kcal · ` : ''}+{protein} g protein</span>
@@ -185,7 +186,7 @@ function Nutrition({ navigate, toast, mealLogged }) {
   if (mealLogged) {
     mealRows.unshift({
       title: 'Lunch · just logged',
-      time: mealLogged.eatenAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      time: mealLogged.eatenAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }),
       detail: mealLogged.items.map((item) => item.name).join(', '),
       protein: `${mealLogged.protein} g`,
       image: 'meal.jpg',
@@ -208,6 +209,15 @@ function Buddy({ navigate, toast }) {
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState([]);
   const [thinking, setThinking] = useState(false);
+  const [name, setName] = useState('');
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    supabase?.auth.getUser().then(async ({ data }) => {
+      if (!data?.user) return;
+      const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', data.user.id).maybeSingle();
+      setName((profile?.display_name || '').split(' ')[0]);
+    }).catch(() => {});
+  }, []);
   const send = async (value = message) => {
     const clean = value.trim(); if (!clean) return;
     if (thinking) return;
@@ -223,48 +233,63 @@ function Buddy({ navigate, toast }) {
       const result = await chatWithBuddy({ message: clean, history: previousHistory });
       setSent((current) => current.map((entry) => entry.id === id ? { ...entry, reply: result.reply } : entry));
     } catch (error) {
-      const reply = error instanceof Error ? error.message : 'Buddy could not answer just now. Try again.';
-      setSent((current) => current.map((entry) => entry.id === id ? { ...entry, reply } : entry));
-      toast(reply);
+      const raw = error instanceof Error ? error.message : '';
+      const reply = /OPENAI_API_KEY|503|non-2xx|not switched on/i.test(raw) ? 'Buddy is not switched on yet. Ask the app owner to add the AI key.' : (raw || 'Buddy could not answer just now. Try again.');
+      setSent((current) => current.map((entry) => entry.id === id ? { ...entry, reply, failed: true } : entry));
     } finally {
       setThinking(false);
     }
   };
+  const suggestions = ['What should I eat tonight?', 'Plan my workout for today', 'How am I doing this week?'];
   return <main className={`${styles.page} ${styles.buddyPage}`}>
-    <header className={styles.buddyHeader}><IconButton label="Back" onClick={() => navigate('Main')}><ArrowLeft size={19} /></IconButton><div className={styles.buddyTitle}><strong>Buddy</strong><span><i />Knows your plan, meals and crew</span></div><IconButton label="What Buddy knows" onClick={() => navigate('BuddyMemory')}><MoreHorizontal size={21} /></IconButton></header>
-    <div className={styles.chatDate}>Today, 5:12 PM</div>
+    <header className={styles.buddyHeader}><IconButton label="Back" onClick={() => navigate('Main')}><ArrowLeft size={19} /></IconButton><div className={styles.buddyTitle}><strong>Buddy</strong><span><i />Your AI coach · knows your check-ins and meals</span></div><IconButton label="What Buddy knows" onClick={() => navigate('BuddyMemory')}><MoreHorizontal size={21} /></IconButton></header>
     <section className={styles.chatThread} aria-label="Conversation with Buddy">
-      <div className={`${styles.bubble} ${styles.buddyBubble}`}>Push at 6:30 and Rahul&apos;s in. Want me to log lunch and set this week&apos;s crew challenge?</div>
-      <div className={`${styles.bubble} ${styles.userBubble}`}>Yes. Lunch is the photo, challenge is push-ups</div>
-      <article className={styles.loggedMealCard}><div><span>Meal logged</span><strong>+32 g</strong><small>116 of 130 g today</small></div><img src={asset('icon_shaker.png')} alt="3D protein shaker" /></article>
-      <a href="#challenge" className={styles.challengeCard} onClick={(event) => { event.preventDefault(); navigate('ChallengeDetail'); }}><span><Zap size={14} />Challenge created</span><strong>100 push-ups this week</strong><small>Gym Bros · camera-counted · ends Sun</small></a>
-      <div className={`${styles.bubble} ${styles.buddyBubble}`}>Done. Bench felt heavy last week, so start at 60 kg and build.</div>
+      <div className={`${styles.bubble} ${styles.buddyBubble}`}>Hi{name ? ` ${name}` : ''}! Ask me anything about your training or food. I can see your recent check-ins and meals, so my answers fit your week.</div>
       {sent.map((entry) => <div key={entry.id}>
         <div className={`${styles.bubble} ${styles.userBubble}`}>{entry.user}</div>
         {entry.reply && <div className={`${styles.bubble} ${styles.buddyBubble}`} role="status">{entry.reply}</div>}
       </div>)}
-      {thinking && <div className={`${styles.bubble} ${styles.buddyBubble}`} role="status">Buddy&apos;s thinking…</div>}
+      {thinking && <div className={`${styles.bubble} ${styles.buddyBubble}`} role="status">Buddy is thinking…</div>}
     </section>
-    <div className={styles.promptRow}><button type="button" onClick={() => navigate('DayCard')}>Make my Day Card</button><button type="button" disabled={thinking} onClick={() => send('Find a run on Sunday')}>Find a run on Sunday</button></div>
-    <form className={styles.messageComposer} onSubmit={(event) => { event.preventDefault(); send(); }}><input value={message} onChange={(event) => setMessage(event.target.value)} aria-label="Message Buddy" placeholder="Message Buddy" disabled={thinking} /><button type="button" aria-label="Voice message" disabled={thinking} onClick={() => toast('Voice notes are ready')}><Mic size={19} /></button><button type="submit" aria-label="Send message" disabled={thinking || !message.trim()}><Send size={18} /></button></form>
+    {sent.length === 0 && <div className={styles.promptRow}>{suggestions.map((text) => <button key={text} type="button" disabled={thinking} onClick={() => send(text)}>{text}</button>)}</div>}
+    <form className={styles.messageComposer} onSubmit={(event) => { event.preventDefault(); send(); }}><input value={message} onChange={(event) => setMessage(event.target.value)} aria-label="Message Buddy" placeholder="Ask Buddy" disabled={thinking} /><button type="submit" aria-label="Send message" disabled={thinking || !message.trim()}><Send size={18} /></button></form>
     <TabBar navigate={navigate} />
   </main>;
 }
 
-function BuddyMemory({ navigate, toast, memories, setMemories }) {
-  const [tone, setTone] = useState('Chill');
+function BuddyMemory({ navigate, toast }) {
+  const [items, setItems] = useState(null);
   const [newMemory, setNewMemory] = useState('');
-  const [morning, setMorning] = useState('7:30 AM');
-  const [proteinTime, setProteinTime] = useState('4:00 PM');
-  const forget = (name) => { setMemories(memories.filter(([key]) => key !== name)); toast('Memory forgotten'); };
-  const addMemory = (event) => { event.preventDefault(); if (!newMemory.trim()) return; setMemories([...memories, ['New memory', newMemory.trim()]]); setNewMemory(''); toast('Buddy will remember that'); };
+  const labels = { goal: 'Goal', schedule: 'When you train', preference: 'Food and likes', barrier: 'What gets in the way', milestone: 'Wins', other: 'Note' };
+  const supabase = createSupabaseBrowserClient();
+  const load = async () => {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth?.user) { setItems([]); return; }
+    const { data } = await supabase.from('buddy_memories').select('id,category,memory').eq('user_id', auth.user.id).order('importance', { ascending: false }).order('created_at');
+    setItems(data || []);
+  };
+  useEffect(() => { if (supabase) load().catch(() => setItems([])); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const forget = async (id) => {
+    const { error } = await supabase.from('buddy_memories').delete().eq('id', id);
+    if (error) { toast(error.message); return; }
+    setItems((current) => current.filter((item) => item.id !== id)); toast('Buddy forgot that');
+  };
+  const addMemory = async (event) => {
+    event.preventDefault(); const text = newMemory.trim(); if (!text) return;
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth?.user) { toast('Sign in first'); return; }
+    const { data, error } = await supabase.from('buddy_memories').insert({ user_id: auth.user.id, category: 'other', memory: text.slice(0, 2000), source: 'user_edit' }).select('id,category,memory').single();
+    if (error) { toast(error.message); return; }
+    setItems((current) => [...(current || []), data]); setNewMemory(''); toast('Buddy will remember that');
+  };
   return <main className={styles.page}>
-    <Header title="What Buddy knows" caption="You can edit or forget any of it" back={() => navigate('Buddy')} />
-    <section className={styles.memoryList}>{memories.map(([name, value]) => <article className={styles.memoryRow} key={name}><div><strong>{name}</strong><span>{value}</span></div><button type="button" onClick={() => forget(name)}>Forget</button></article>)}</section>
-    <section className={styles.memorySection}><h2>Buddy&apos;s tone</h2><div className={styles.tones}>{['Chill', 'Coach', 'Savage'].map((choice) => <button key={choice} type="button" onClick={() => setTone(choice)} className={tone === choice ? styles.toneSelected : ''} aria-pressed={tone === choice}><strong>{choice}</strong><span>{choice === 'Chill' ? 'Gentle nudges' : choice === 'Coach' ? 'Direct, fair' : 'Roasts you'}</span></button>)}</div></section>
-    <section className={styles.reminderList}><label><span><strong>Morning plan</strong><small>Daily reminder</small></span><input aria-label="Morning plan reminder time" value={morning} onChange={(event) => setMorning(event.target.value)} /></label><label><span><strong>Protein check</strong><small>Training days</small></span><input aria-label="Protein check reminder time" value={proteinTime} onChange={(event) => setProteinTime(event.target.value)} /></label></section>
-    <button type="button" className={styles.slipLink} onClick={() => navigate('SlipRadar')}><span><strong>Slip radar</strong><small>Get ahead of missed sessions</small></span><ChevronRight size={18} /></button>
-    <form className={styles.memoryComposer} onSubmit={addMemory}><input value={newMemory} onChange={(event) => setNewMemory(event.target.value)} aria-label="Tell Buddy something new" placeholder="Tell Buddy something new" /><button type="submit" aria-label="Save memory"><Plus size={20} /></button></form>
+    <Header title="What Buddy knows" caption="Buddy uses these to personalise answers. Remove anything." back={() => navigate('Buddy')} />
+    <section className={styles.memoryList}>
+      {items === null && <p className={styles.memoryEmpty}>Loading…</p>}
+      {items?.length === 0 && <p className={styles.memoryEmpty}>Nothing yet. Tell Buddy something below, like “I train after work”.</p>}
+      {items?.map((item) => <article className={styles.memoryRow} key={item.id}><div><strong>{labels[item.category] || 'Note'}</strong><span>{item.memory}</span></div><button type="button" onClick={() => forget(item.id)}>Forget</button></article>)}
+    </section>
+    <form className={styles.memoryComposer} onSubmit={addMemory}><input value={newMemory} onChange={(event) => setNewMemory(event.target.value)} aria-label="Tell Buddy something new" placeholder="Tell Buddy something about you" /><button type="submit" aria-label="Save memory"><Plus size={20} /></button></form>
   </main>;
 }
 
@@ -403,7 +428,7 @@ function WeeklyRecap({ navigate, toast }) {
 }
 
 export function FoodProgressScreen({ screen, navigate, toast }) {
-  const [mealItems, setMealItems] = useState(mealSeed);
+  const [mealItems, setMealItems] = useState([]);
   const [mealLogged, setMealLogged] = useState(null);
   const [mealDishName, setMealDishName] = useState('Lunch');
   const [mealPhoto, setMealPhoto] = useState(null);
@@ -453,9 +478,9 @@ export function FoodProgressScreen({ screen, navigate, toast }) {
     const eatenAt = new Date();
     const protein = mealItems.reduce((sum, item) => sum + item.protein, 0);
     try {
-      const result = await createMealLog({ notes: mealNotes, items: mealItems, eatenAt });
+      const result = await createMealLog({ notes: mealNotes, items: mealItems, eatenAt, photoDataUrl: mealPhoto, fromPhoto: Boolean(mealPhoto) });
       setMealLogged({ eatenAt, items: mealItems, protein, calories: mealCalories, persisted: result.persisted });
-      safeToast(result.persisted ? 'Lunch saved to your account.' : 'Lunch logged in this demo. Sign in to sync meals.');
+      safeToast(result.persisted ? `${result.mealType || 'Meal'} saved.` : 'Sign in to save meals to your account.');
       safeNavigate('Nutrition');
     } catch {
       safeToast('Could not save this meal. Please try again.');
@@ -465,7 +490,8 @@ export function FoodProgressScreen({ screen, navigate, toast }) {
   };
   switch (route) {
     case 'mealcapture': return <MealCapture navigate={safeNavigate} toast={safeToast} mode={captureMode} setMode={setCaptureMode} flash={flash} setFlash={setFlash} notes={mealNotes} setNotes={setMealNotes} photoUrl={mealPhoto} onMealEstimate={applyMealEstimate} />;
-    case 'meal': return <Meal items={mealItems} setItems={setMealItems} navigate={safeNavigate} toast={safeToast} logged={mealLogged} onLog={logMeal} logging={mealSaving} dishName={mealDishName} photoUrl={mealPhoto} estimatedCalories={mealCalories} />;
+    case 'meal': if (!mealItems.length && !mealLogged) return <MealCapture navigate={safeNavigate} toast={safeToast} mode={captureMode} setMode={setCaptureMode} flash={flash} setFlash={setFlash} notes={mealNotes} setNotes={setMealNotes} photoUrl={mealPhoto} onMealEstimate={applyMealEstimate} />;
+      return <Meal items={mealItems} setItems={setMealItems} navigate={safeNavigate} toast={safeToast} logged={mealLogged} onLog={logMeal} logging={mealSaving} dishName={mealDishName} photoUrl={mealPhoto} estimatedCalories={mealCalories} />;
     case 'nutrition': return <Nutrition navigate={safeNavigate} toast={safeToast} mealLogged={mealLogged} />;
     case 'buddy': return <Buddy navigate={safeNavigate} toast={safeToast} />;
     case 'buddymemory': return <BuddyMemory navigate={safeNavigate} toast={safeToast} memories={memories} setMemories={setMemories} />;

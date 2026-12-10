@@ -5,7 +5,7 @@ const MAX_REQUEST_CHARS = 11_000_000;
 const MAX_IMAGE_CHARS = 10_500_000;
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info, x-supabase-api-version, x-region',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json',
 };
@@ -122,7 +122,9 @@ async function askOpenAI(input: unknown[], options: { schema?: Record<string, un
   });
 
   if (!response.ok) {
-    console.error('OpenAI request failed with status', response.status);
+    let detail = '';
+    try { detail = (await response.json())?.error?.message ?? ''; } catch { /* no JSON body */ }
+    console.error('OpenAI request failed', response.status, detail.slice(0, 300));
     throw new Error('Buddy could not reach the AI service. Try again shortly.');
   }
   const result = await response.json();
@@ -272,8 +274,49 @@ async function captions(payload: Record<string, unknown>) {
   }
 }
 
+async function generateImage(payload: Record<string, unknown>) {
+  const apiKey = Deno.env.get('OPENAI_API_KEY');
+  if (!apiKey) throw new Error('OPENAI_API_KEY is not configured.');
+  const subject = typeof payload.prompt === 'string' ? payload.prompt.trim().slice(0, 600) : '';
+  if (!subject) return jsonResponse({ error: 'Describe the image first.' }, 400);
+  const size = ['1024x1024', '1024x1536', '1536x1024'].includes(String(payload.size)) ? String(payload.size) : '1024x1536';
+  const configured = Deno.env.get('OPENAI_IMAGE_MODEL');
+  const models = [...new Set([configured, 'gpt-image-2', 'gpt-image-1.5', 'gpt-image-1', 'gpt-image-1-mini'].filter(Boolean))] as string[];
+  let response: Response | null = null;
+  let detail = '';
+  for (const model of models) {
+    response = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(90_000),
+      body: JSON.stringify({
+        model,
+        prompt: `Clean, modern fitness app artwork. Flat editorial illustration, bold shapes, black and white with violet (#5B3BFF) accents, no text, no logos, no real people. Subject: ${subject}`,
+        size,
+        n: 1,
+      }),
+    });
+    if (response.ok) break;
+    detail = '';
+    try { detail = (await response.json())?.error?.message ?? ''; } catch { /* no JSON body */ }
+    console.error('OpenAI image request failed', model, response.status, detail.slice(0, 300));
+    // Only move on to the next model when this one is unknown to the account.
+    if (!/does not exist|not found|model/i.test(detail)) break;
+  }
+  if (!response || !response.ok) {
+    if (response?.status === 403 || /verif/i.test(detail)) throw new Error('Image generation needs a verified OpenAI organisation. Verify it in OpenAI settings, then try again.');
+    if (/model/i.test(detail)) throw new Error('No image model is available on this OpenAI account.');
+    throw new Error('Buddy could not make that image. Try again shortly.');
+  }
+  const result = await response.json();
+  const b64 = result?.data?.[0]?.b64_json;
+  const url = result?.data?.[0]?.url;
+  if (!b64 && !url) throw new Error('Buddy returned no image. Try again.');
+  return jsonResponse({ image: b64 ? `data:image/png;base64,${b64}` : url });
+}
+
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { status: 204, headers: CORS_HEADERS });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
   if (req.method !== 'POST') return jsonResponse({ error: 'Use POST for Buddy actions.' }, 405);
 
   let auth: Awaited<ReturnType<typeof authenticate>>;
@@ -307,7 +350,8 @@ Deno.serve(async (req: Request) => {
     if (action === 'chat') return await chat(payload, auth.supabase, auth.userId);
     if (action === 'meal_photo') return await mealPhoto(payload);
     if (action === 'caption') return await captions(payload);
-    return jsonResponse({ error: 'Choose chat, meal_photo, or caption.' }, 400);
+    if (action === 'image') return await generateImage(payload);
+    return jsonResponse({ error: 'Choose chat, meal_photo, caption, or image.' }, 400);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Buddy could not complete that request.';
     const status = message === 'OPENAI_API_KEY is not configured.' ? 503 : 502;

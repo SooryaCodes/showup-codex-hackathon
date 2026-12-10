@@ -11,7 +11,12 @@ async function invokeBuddy(action, payload = {}) {
   const { data, error } = await supabase.functions.invoke('buddy', {
     body: { action, ...payload },
   });
-  if (error) throw new Error(error.message || 'Buddy could not answer. Try again.');
+  if (error) {
+    let serverMessage = '';
+    try { serverMessage = (await error.context?.json())?.error || ''; } catch { /* body was not JSON */ }
+    if (/OPENAI_API_KEY/.test(serverMessage)) throw new Error('AI features are not switched on yet. Add the OpenAI key in Supabase.');
+    throw new Error(serverMessage || 'Buddy could not answer. Check your connection and try again.');
+  }
   if (!data || data.error) throw new Error(data?.error || 'Buddy could not answer. Try again.');
   return data;
 }
@@ -26,6 +31,10 @@ export function estimateMealPhoto({ image, description }) {
 
 export function generateBuddyCaptions(stats) {
   return invokeBuddy('caption', { stats });
+}
+
+export function generateBuddyImage({ prompt, size = '1024x1536' }) {
+  return invokeBuddy('image', { prompt, size });
 }
 
 export function mealImageToDataUrl(file) {
