@@ -8,9 +8,18 @@ const STORAGE_BUCKET = 'progress';
 /** Resolve a stored photo path: full URL, a /demo/... public path, or a Storage object key. */
 export function photoUrl(path) {
   if (!path) return null;
-  if (/^https?:\/\//.test(path) || path.startsWith('/')) return path;
-  const supabase = createSupabaseBrowserClient();
-  return supabase?.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl ?? null;
+  if (/^https?:\/\//.test(path) || path.startsWith('/') || path.startsWith('data:')) return path;
+  return null; // unsigned private key: callers sign via signPaths() first
+}
+
+const isStorageKey = (path) => !!path && !/^https?:\/\//.test(path) && !path.startsWith('/') && !path.startsWith('data:');
+
+/** Replace private Storage keys with short-lived signed URLs (bucket "progress" is private). */
+export async function signPaths(supabase, paths) {
+  const keys = [...new Set(paths.filter(isStorageKey))];
+  if (!keys.length || !supabase) return {};
+  const { data } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrls(keys, 60 * 60 * 6);
+  return Object.fromEntries((data || []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
 }
 
 export function initials(name = '') {
@@ -66,10 +75,12 @@ export async function loadCrewBundle(supabase, userId) {
       .eq('crew_id', crew.id).gte('starts_at', new Date(Date.now() - 3 * 3600e3).toISOString())
       .order('starts_at', { ascending: true }).limit(1).maybeSingle(),
   ]);
+  const signed = await signPaths(supabase, [...feed.map((f) => f.photo_path), ...members.map((m) => m.latest_photo), ...members.map((m) => m.avatar_url)].filter(Boolean));
+  const sign = (p) => (p && signed[p]) || p;
   return {
     crew,
-    members: members.map((m) => ({ ...m, isMe: m.user_id === userId })),
-    feed,
+    members: members.map((m) => ({ ...m, latest_photo: sign(m.latest_photo), avatar_url: sign(m.avatar_url), isMe: m.user_id === userId })),
+    feed: feed.map((f) => ({ ...f, photo_path: sign(f.photo_path) })),
     messages: messagesRes.data ?? [],
     plan: planRes.data ?? null,
   };
