@@ -1,0 +1,43 @@
+name: Showup
+options:
+  deploymentTarget:
+    iOS: "17.0"
+configs:
+  Debug: debug
+  Release: release
+configFiles:
+  Debug: Showup/ShowupSecrets.xcconfig
+  Release: Showup/ShowupSecrets.xcconfig
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift.git
+    exactVersion: 2.55.8
+targets:
+  Showup:
+    type: application
+    platform: iOS
+    sources:
+      - path: Showup
+        includes:
+          - "**/*.swift"
+    dependencies:
+      - package: Supabase
+        product: Supabase
+    resources:
+      - path: Showup/Assets.xcassets
+      - path: Showup/Inter-Variable.ttf
+      - path: Showup/InterTight-Variable.ttf
+    info:
+      path: Showup/Info.plist
+      properties:
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.showup.royale
+        PRODUCT_NAME: Showup
+        INFOPLIST_KEY_SHOWUP_SUPABASE_URL: $(SHOWUP_SUPABASE_URL)
+        INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY: $(SHOWUP_SUPABASE_PUBLISHABLE_KEY)
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO

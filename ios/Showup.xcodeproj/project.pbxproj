@@ -1,0 +1,362 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		15DE370419BC4F8D55DF39AF /* FoodProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */; };
+		274D9A8889E0CCB5B65C7A4B /* ShowupSupabaseService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18D2650DD22E5EAAE40409D7 /* ShowupSupabaseService.swift */; };
+		2877A3584609D03DE61A65CC /* OnboardingCheckinViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */; };
+		3B291A4D80C8F255243BCACA /* ShowupApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5674408C068061340505E68 /* ShowupApp.swift */; };
+		61DF13D4126DDFC0D2F86C61 /* SocialProfileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A5379C90B625D11124055B /* SocialProfileViews.swift */; };
+		C7784B26F716B9200A8DC97C /* ShowupDataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C132C00C634CF4D4A58D0163 /* ShowupDataService.swift */; };
+		F2EE23D5A2CBD2B781F10252 /* ShowupCrewService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */; };
+		F62B16B0F72F48FC1B09EB95 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 3B6A870D45CD15E1F6883C76 /* Supabase */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		18D2650DD22E5EAAE40409D7 /* ShowupSupabaseService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupSupabaseService.swift; sourceTree = "<group>"; };
+		1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupCrewService.swift; sourceTree = "<group>"; };
+		44A5379C90B625D11124055B /* SocialProfileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialProfileViews.swift; sourceTree = "<group>"; };
+		4F751742B356F25916FE3377 /* Showup.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Showup.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingCheckinViews.swift; sourceTree = "<group>"; };
+		C132C00C634CF4D4A58D0163 /* ShowupDataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupDataService.swift; sourceTree = "<group>"; };
+		F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodProgressViews.swift; sourceTree = "<group>"; };
+		F5674408C068061340505E68 /* ShowupApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupApp.swift; sourceTree = "<group>"; };
+		F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = ShowupSecrets.xcconfig; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8A6CBD7DFCDCB6D6891212DC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F62B16B0F72F48FC1B09EB95 /* Supabase in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2532A50764137BB709F6B4E1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4F751742B356F25916FE3377 /* Showup.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D160C31A438BF10C204067CB /* Showup */ = {
+			isa = PBXGroup;
+			children = (
+				F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */,
+				A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */,
+				F5674408C068061340505E68 /* ShowupApp.swift */,
+				F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */,
+				44A5379C90B625D11124055B /* SocialProfileViews.swift */,
+				EFD9BB0C8AA65F2CA6E62B73 /* Services */,
+			);
+			path = Showup;
+			sourceTree = "<group>";
+		};
+		E27FBE9C247C1FB4A1BC929F = {
+			isa = PBXGroup;
+			children = (
+				D160C31A438BF10C204067CB /* Showup */,
+				2532A50764137BB709F6B4E1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		EFD9BB0C8AA65F2CA6E62B73 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				1C24A29AC53AB7930086E50C /* ShowupCrewService.swift */,
+				C132C00C634CF4D4A58D0163 /* ShowupDataService.swift */,
+				18D2650DD22E5EAAE40409D7 /* ShowupSupabaseService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CFC76296045F6C14AA5376FB /* Showup */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 69465CFE17942FD159E8310A /* Build configuration list for PBXNativeTarget "Showup" */;
+			buildPhases = (
+				D51EA68562E8BEE848EE2B73 /* Sources */,
+				8A6CBD7DFCDCB6D6891212DC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Showup;
+			packageProductDependencies = (
+				3B6A870D45CD15E1F6883C76 /* Supabase */,
+			);
+			productName = Showup;
+			productReference = 4F751742B356F25916FE3377 /* Showup.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		38EC4A10FAD021E3D748E942 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 4F5F9AB0DC831427DCB2539C /* Build configuration list for PBXProject "Showup" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E27FBE9C247C1FB4A1BC929F;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				78724F6A2EB1C1B27C6B0D03 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2532A50764137BB709F6B4E1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CFC76296045F6C14AA5376FB /* Showup */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D51EA68562E8BEE848EE2B73 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				15DE370419BC4F8D55DF39AF /* FoodProgressViews.swift in Sources */,
+				2877A3584609D03DE61A65CC /* OnboardingCheckinViews.swift in Sources */,
+				3B291A4D80C8F255243BCACA /* ShowupApp.swift in Sources */,
+				F2EE23D5A2CBD2B781F10252 /* ShowupCrewService.swift in Sources */,
+				C7784B26F716B9200A8DC97C /* ShowupDataService.swift in Sources */,
+				274D9A8889E0CCB5B65C7A4B /* ShowupSupabaseService.swift in Sources */,
+				61DF13D4126DDFC0D2F86C61 /* SocialProfileViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		61B68378A91C9C4D9E880FE4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Showup/Info.plist;
+				INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY = "$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)";
+				INFOPLIST_KEY_SHOWUP_SUPABASE_URL = "$(SHOWUP_SUPABASE_URL)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.showup.royale;
+				PRODUCT_NAME = Showup;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7687D5D8B9CB8234F4E49C22 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Showup/Info.plist;
+				INFOPLIST_KEY_SHOWUP_SUPABASE_PUBLISHABLE_KEY = "$(SHOWUP_SUPABASE_PUBLISHABLE_KEY)";
+				INFOPLIST_KEY_SHOWUP_SUPABASE_URL = "$(SHOWUP_SUPABASE_URL)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.showup.royale;
+				PRODUCT_NAME = Showup;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9BCEB7212688A1C50416B203 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		EFA23F759D4DC7FD338476A6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F57C716EFDF0AF088DF407EA /* ShowupSecrets.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4F5F9AB0DC831427DCB2539C /* Build configuration list for PBXProject "Showup" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9BCEB7212688A1C50416B203 /* Debug */,
+				EFA23F759D4DC7FD338476A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		69465CFE17942FD159E8310A /* Build configuration list for PBXNativeTarget "Showup" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				61B68378A91C9C4D9E880FE4 /* Debug */,
+				7687D5D8B9CB8234F4E49C22 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		78724F6A2EB1C1B27C6B0D03 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.55.8;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3B6A870D45CD15E1F6883C76 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 78724F6A2EB1C1B27C6B0D03 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 38EC4A10FAD021E3D748E942 /* Project object */;
+}
