@@ -297,7 +297,7 @@ export default function Home() {
 
   useEffect(() => {
     if (reducedMotion.current || !viewRef.current) return;
-    gsap.fromTo(viewRef.current, { autoAlpha: 0, y: 7, filter: 'blur(2px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.24, ease: 'power2.out', clearProps: 'all' });
+    gsap.fromTo(viewRef.current, { opacity: 0.4 }, { opacity: 1, duration: 0.14, ease: 'power1.out', clearProps: 'opacity' });
   }, [screen]);
 
   useEffect(() => {
@@ -353,6 +353,12 @@ export default function Home() {
       window.location.assign(route === 'history' ? '/battle?tab=history' : route === 'lobby' ? '/battle?start=1' : '/battle');
       return;
     }
+    // Screens that have a full, data-backed page of their own.
+    const pages = { Nutrition: '/meals', Progress: '/journey', History: '/journey', Gallery: '/journey', Reel: '/journey', WeeklyRecap: '/journey', SessionLog: '/journey', SlipRadar: '/#Buddy', DayCard: '/daycard', Posted: '/daycard', Notifications: '/#CrewFeed' };
+    if (pages[route]) {
+      if (pages[route].startsWith('/#')) { window.location.hash = pages[route].slice(2); return; }
+      window.location.assign(pages[route]); return;
+    }
     if (window.location.hash.slice(1) !== route) window.history.pushState(null, '', `#${route}`);
     window.dispatchEvent(new Event('showup:route'));
     setScreen(route);
@@ -362,6 +368,8 @@ export default function Home() {
     const fromHash = () => { const h = decodeURIComponent(window.location.hash.slice(1)); if (h && (routeNames[h.toLowerCase()])) setScreen(routeNames[h.toLowerCase()]); };
     const onPop = () => { fromHash(); window.dispatchEvent(new Event('showup:route')); };
     const h = decodeURIComponent(window.location.hash.slice(1));
+    const moved = { nutrition: '/meals', progress: '/journey', history: '/journey', gallery: '/journey', reel: '/journey', weeklyrecap: '/journey', sessionlog: '/journey', daycard: '/daycard' };
+    if (moved[h.toLowerCase()]) { window.location.replace(moved[h.toLowerCase()]); return undefined; }
     if (h && routeNames[h.toLowerCase()]) setScreen(routeNames[h.toLowerCase()]);
     else {
       const supabase = createSupabaseBrowserClient();

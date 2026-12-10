@@ -6,6 +6,9 @@ export const metadata = {
   title: 'Showup',
   description: 'Show up. Snap. Get your Day Card.',
   applicationName: 'Showup',
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/icon-192.png', apple: '/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: 'Showup', statusBarStyle: 'default' },
 };
 
 export const viewport = {

@@ -505,3 +505,15 @@
 @media (max-width: 759px) {
   .page { padding-top: calc(env(safe-area-inset-top) + 16px); }
 }
+@media (min-width: 1024px) {
+  .page, .buddyPage, .progressPage { width: 100% !important; max-width: 1056px !important; margin-inline: auto !important; padding: 40px 48px 64px !important; }
+}
+.memoryEmpty { margin: 0; padding: 18px 4px; color: var(--muted, #6b6b6b); font-size: 14px; line-height: 1.45; }
+
+/* Empty meal viewfinder (no fake stock photo) */
+.viewfinderEmpty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 32px; text-align: center; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.4; background: radial-gradient(circle at 50% 40%, #2a2540 0%, #111 70%); }
+.lastMealIcon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; }
+
+/* Long AI item names wrap inside their tile instead of overflowing */
+.foodItem { min-width: 0; overflow: hidden; }
+.foodName { display: block; min-width: 0; overflow-wrap: anywhere; word-break: break-word; line-height: 1.3; }

@@ -238,7 +238,7 @@ export default function BattleLobbyClient({ code }) {
             <span className="hint" style={{ color: '#9a9a9a' }}>Scan, or enter code</span>
             <span className="code" aria-label={'Join code ' + normalizedCode}>{normalizedCode}</span>
           </div>
-          <button className="stageLink" type="button" onClick={shareInvite}>
+          <button className={styles.shareInvite} type="button" onClick={shareInvite}>
             <Link2 size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />{copied ? 'Invite link copied' : 'Share invite link'}
           </button>
         </section>
