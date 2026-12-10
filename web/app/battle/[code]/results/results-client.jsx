@@ -33,7 +33,7 @@ export default function ResultsClient({ code }) {
         if (!active) return;
         async function sync() {
           const result = await getBattleRoom(supabase, normalizedCode, guestToken);
-          if (!active) return;
+          if (!active) return 'completed';
           setRoom(result.room);
           if (result.room.status === 'completed') setMessage('');
           if (result.room.status !== 'completed' && result.room.ends_at && Date.parse(result.room.ends_at) <= Date.now() + result.serverOffset) {
@@ -42,15 +42,27 @@ export default function ResultsClient({ code }) {
               p_guest_token: guestToken,
             });
             if (error && !/timer has not ended/i.test(error.message || '')) throw error;
-            await refresh(supabase, guestToken);
+            const refreshed = await refresh(supabase, guestToken);
+            return refreshed.room.status;
           } else if (result.room.status !== 'completed') {
             setMessage('The battle is still live. Results will appear as soon as the timer ends.');
           }
+          return result.room.status;
         }
-        await sync();
-        interval = window.setInterval(() => sync().catch((error) => {
-          if (active) setMessage(errorMessage(error, 'Could not refresh battle results.'));
-        }), 1200);
+        const status = await sync();
+        if (active && status !== 'completed') {
+          interval = window.setInterval(async () => {
+            try {
+              const nextStatus = await sync();
+              if (nextStatus === 'completed' && interval) {
+                window.clearInterval(interval);
+                interval = null;
+              }
+            } catch (error) {
+              if (active) setMessage(errorMessage(error, 'Could not refresh battle results.'));
+            }
+          }, 1200);
+        }
       } catch (error) {
         if (active) setMessage(errorMessage(error, 'Could not load battle results.'));
       }
@@ -68,9 +80,18 @@ export default function ResultsClient({ code }) {
   );
   const winner = players[0];
   const mine = players.find((player) => player.id === room?.viewer_player_id);
+  const mineIndex = mine ? players.findIndex((player) => player.id === mine.id) : -1;
   const isTie = winner && players.filter((player) => player.reps === winner.reps).length > 1;
   const isWinner = winner && mine && winner.id === mine.id && !isTie;
   const gap = winner && mine ? Math.max(0, winner.reps - mine.reps) : 0;
+  const rankAt = (index) => {
+    if (index < 0) return '—';
+    let rank = 1;
+    for (let current = 1; current <= index; current += 1) {
+      if (players[current].reps !== players[current - 1].reps) rank += 1;
+    }
+    return rank;
+  };
 
   async function shareResult() {
     const summary = winner
@@ -123,7 +144,7 @@ export default function ResultsClient({ code }) {
           </div>
           <div className="metrics">
             <div className="metric"><span className="hint">Your reps</span><b>{mine?.reps ?? 0}</b></div>
-            <div className="metric"><span className="hint">Place</span><b>{mine ? players.findIndex((player) => player.id === mine.id) + 1 : '—'}</b></div>
+            <div className="metric"><span className="hint">Place</span><b>{rankAt(mineIndex)}</b></div>
             <div className="metric"><span className="hint">Form</span><b>{mine?.form_score ?? 0}<span className="unit">%</span></b></div>
           </div>
           <span className="hint" style={{ color: '#9a9a9a' }}>Counts were finalized by the battle server.</span>
@@ -132,7 +153,7 @@ export default function ResultsClient({ code }) {
         <div className="board">
           {players.map((player, index) => (
             <div className="rank" key={player.id}>
-              <span style={{ width: 18, color: index === 0 ? '#5b3bff' : '#6b6b6b' }}>{index + 1}</span>
+              <span style={{ width: 18, color: index === 0 ? '#5b3bff' : '#6b6b6b' }}>{rankAt(index)}</span>
               <span className="spacer">{player.id === room.viewer_player_id ? 'You' : player.display_name}</span>
               <span className="hint">Form {player.form_score ?? 0}%</span>
               <strong className="num">{player.reps}</strong>

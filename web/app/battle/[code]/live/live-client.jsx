@@ -8,7 +8,6 @@ import styles from '../../battle.module.css';
 import StageIllustration from '../stage-illustration';
 import { useRepCounter } from '../../../../lib/reps/use-rep-counter';
 import {
-  broadcastBattleEvent,
   createBattleChannel,
   createBattleSupabaseClient,
   errorMessage,
@@ -126,6 +125,7 @@ export default function LiveBattleClient({ code }) {
   const [demo, setDemo] = useState(null);
   const [message, setMessage] = useState('');
   const [liveFeedback, setLiveFeedback] = useState('');
+  const [channelReady, setChannelReady] = useState(false);
   const [cameraState, setCameraState] = useState({ feedback: 'Starting camera…', status: 'requesting-camera', error: '', retry: null });
   const channelRef = useRef(null);
   const supabaseRef = useRef(null);
@@ -193,6 +193,9 @@ export default function LiveBattleClient({ code }) {
             });
           })
           .subscribe(async (status) => {
+            if (!active) return;
+            const ready = status === 'SUBSCRIBED';
+            setChannelReady(ready);
             if (status === 'SUBSCRIBED') {
               await channel.track({
                 player_id: participant.id,
@@ -285,22 +288,15 @@ export default function LiveBattleClient({ code }) {
       if (error) throw error;
       const result = unwrapRpcRow(data);
       const player = room.players?.find((item) => item.id === room.viewer_player_id);
-      const payload = {
-        player_id: room.viewer_player_id,
-        event_id: eventId,
-        user: player?.display_name || 'Player',
-        reps: result?.reps ?? (player?.reps || 0) + 1,
-        ts: result?.recorded_at || new Date().toISOString(),
-      };
-      setLiveFeedback('Deep ' + room.exercise.toLowerCase().replace(/s$/, '') + ' ✓');
-      if (channelRef.current) await broadcastBattleEvent(channelRef.current, 'rep', payload);
+      const nextRepCount = result?.reps ?? (player?.reps || 0) + 1;
       setRoom((current) => current ? {
         ...current,
         players: current.players.map((item) => item.id === room.viewer_player_id
-          ? { ...item, reps: payload.reps, form_score: 100 }
+          ? { ...item, reps: nextRepCount, form_score: 100 }
           : item).sort((a, b) => (b.reps || 0) - (a.reps || 0)),
       } : current);
       setRefreshTick((value) => value + 1);
+      setLiveFeedback('Deep ' + room.exercise.toLowerCase().replace(/s$/, '') + ' ✓');
     } catch (error) {
       setLiveFeedback(errorMessage(error, 'Rep did not count.'));
     }
@@ -353,8 +349,8 @@ export default function LiveBattleClient({ code }) {
         <div style={{ position: 'absolute', right: 20, top: 220, zIndex: 2, display: 'grid', justifyItems: 'end', gap: 6 }}>
           <span className="stage-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Check size={15} color="#5b3bff" />{liveFeedback || (demo ? 'Demo mode · tap to count reps' : cameraState.feedback || 'Get full body in frame')}</span>
           {message && <span className="stage-title" role="alert">{message}</span>}
-          {demo === true && <button className={styles.demoTap} type="button" onClick={handleRep}>Demo tap · count rep</button>}
-          {demo === true && <span className={styles.stageHint}>Demo mode · tap to test live scoring</span>}
+          {demo === true && <button className={styles.demoTap} type="button" disabled={!channelReady} onClick={handleRep}>{channelReady ? 'Demo tap · count rep' : 'Connecting to live board…'}</button>}
+          {demo === true && <span className={styles.stageHint}>{channelReady ? 'Connected · demo mode' : 'Joining the live leaderboard…'}</span>}
           {demo === false && cameraState.status === 'loading-model' && <span className={styles.stageHint}>Loading pose tracking…</span>}
         </div>
 

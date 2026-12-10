@@ -70,11 +70,6 @@ export function createBattleChannel(supabase, battleId, userId) {
   });
 }
 
-export async function broadcastBattleEvent(channel, event, payload) {
-  const status = await channel.send({ type: 'broadcast', event, payload });
-  if (status !== 'ok') throw new Error('Realtime update could not be sent.');
-}
-
 export function battleInviteLink(code) {
   if (typeof window === 'undefined') return '/join/' + code;
   return window.location.origin + '/join/' + encodeURIComponent(code);

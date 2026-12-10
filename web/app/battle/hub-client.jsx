@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createSupabaseBrowserClient } from '../../lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Clock3, QrCode, Trophy, Users } from 'lucide-react';
 import styles from './battle.module.css';
@@ -22,6 +23,21 @@ export default function BattleHubClient() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
+
+  // Fill in the signed-in person's name so they don't have to type it.
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    let cancelled = false;
+    supabase.auth.getUser().then(async ({ data }) => {
+      const user = data?.user;
+      if (!user || cancelled) return;
+      const { data: profile } = await supabase.from('profiles').select('display_name').eq('id', user.id).maybeSingle();
+      const fallback = user.email ? user.email.split('@')[0] : '';
+      if (!cancelled) setName((current) => current || profile?.display_name || fallback);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   async function createBattle(event) {
     event.preventDefault();
@@ -86,7 +102,7 @@ export default function BattleHubClient() {
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 maxLength={32}
-                placeholder="Showup athlete"
+                placeholder="Your name"
                 autoComplete="nickname"
               />
             </label>
@@ -102,14 +118,21 @@ export default function BattleHubClient() {
           </form>
         </section>
 
-        <section className="box" aria-label="Today's challenge">
-          <div className="box-copy">
-            <span className="hint">Today's challenge</span>
-            <strong>60-second squat sprint</strong>
-            <span className="small">Most camera-counted reps wins</span>
-          </div>
-          <Clock3 aria-hidden="true" size={22} />
-        </section>
+        {(() => {
+          // A different exercise each day, the same for everyone.
+          const day = Math.floor((Date.now() + 5.5 * 3600e3) / 86400e3);
+          const pick = EXERCISES[day % EXERCISES.length];
+          return (
+            <button type="button" className="box" aria-label={`Today's challenge: 60 seconds of ${pick}. Tap to pick it.`} onClick={() => setExercise(pick)} style={{ textAlign: 'left', background: '#fff', width: '100%' }}>
+              <div className="box-copy">
+                <span className="hint">Today's challenge</span>
+                <strong>60 seconds of {pick.toLowerCase()}</strong>
+                <span className="small">{exercise === pick ? 'Selected above · most reps wins' : 'Tap to use it for your battle'}</span>
+              </div>
+              <Clock3 aria-hidden="true" size={22} />
+            </button>
+          );
+        })()}
 
         <section className="section-heading">
           <h2>Join a battle</h2>

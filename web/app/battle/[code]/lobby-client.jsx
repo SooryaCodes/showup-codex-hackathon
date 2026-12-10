@@ -14,6 +14,7 @@ import {
   getBattleToken,
   getBattleRoom,
 } from '../../../lib/battle/client';
+import { dicebear } from '../../../lib/avatar';
 
 const EXERCISES = [
   { value: 'Squats', label: 'Squats' },
@@ -252,9 +253,7 @@ export default function BattleLobbyClient({ code }) {
             const isYou = player.id === room.viewer_player_id;
             return (
               <div className="player" key={player.id}>
-                <span className={'avatar' + (isYou ? ' you' : '')}>
-                  {player.display_name?.slice(0, 1).toUpperCase() || '?'}
-                </span>
+                <img className={'avatar' + (isYou ? ' you' : '')} src={dicebear(player.user_id || player.id)} alt="" width={30} height={30} />
                 <span className="spacer">{isYou ? 'You' : player.display_name}{player.is_host ? ' · Host' : ''}</span>
                 <span className="camera-status small">{state ? 'Online' : 'Offline'}</span>
                 <span className={'pill' + (state?.ready ? '' : ' wait')}>
