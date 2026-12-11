@@ -159,7 +159,7 @@ struct TodayNativeView: View {
     private func checklist(_ p: MyProgress) -> some View {
         let items: [(String, String, Bool, String)] = [
             ("Check in for today", "+10 points, +5 with a photo", p.today_checked_in, "Camera"),
-            (p.today_meals > 0 ? "Meals logged · \(p.today_meals)" : "Log a meal", "+5 points each", p.today_meals > 0, "MealCapture"),
+            (p.today_meals > 0 ? "Meals logged · \(p.today_meals)" : "Log a meal", "+5 points each", p.today_meals > 0, p.today_meals > 0 ? "Nutrition" : "MealCapture"),
             ("Protein \(p.today_protein) / \(p.protein_target) g", "+10 points when you hit it", p.today_protein >= p.protein_target, "MealCapture"),
             ("Move: a battle or a counted set", "+15 points a battle", p.today_moved, "RoyaleHub"),
         ]
