@@ -75,7 +75,7 @@ enum ShowupRoutes {
     static let royaleAliases: Set<String> = ["royalehub", "hub", "lobby", "countdown", "battle", "results", "challengedetail", "battlehistory", "royalehistory"]
 
     /// Native screens that use the system navigation bar; older screens draw their own header.
-    static let systemBar: Set<String> = ["RoyaleHub", "Crew", "Profile", "Buddy", "MealCapture"]
+    static let systemBar: Set<String> = ["RoyaleHub", "Crew", "Profile", "Buddy", "MealCapture", "Reel", "Progress", "History", "Gallery", "DayDetail", "SessionLog", "Nutrition"]
 
     static var all: [String] { Array(onboardingScreens) + Array(foodScreens) + Array(socialScreens) }
 
@@ -282,6 +282,10 @@ struct ShowupRootView: View {
             MealCaptureNativeView(navigate: router.go)
         } else if route == "Reel" {
             ReelNativeView(navigate: router.go)
+        } else if ["Progress", "History", "Gallery", "DayDetail", "SessionLog", "WeeklyRecap", "Compare"].contains(route) {
+            JourneyNativeView(navigate: router.go)
+        } else if route == "Nutrition" {
+            MealsHistoryNativeView(navigate: router.go)
         } else if route == "Discover" {
             DiscoverNativeView(navigate: router.go)
         } else if route == "Crew" {

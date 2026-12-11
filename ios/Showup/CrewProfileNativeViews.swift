@@ -79,6 +79,11 @@ enum ShowupPhotos {
         case "flex.jpg": return "DemoProgressFlex"
         case "user_bench.jpg": return "DemoProgressBench"
         case "user_mirror.jpg": return "DemoProgressMirror"
+        case "meal_chicken.png": return "meal_chicken"
+        case "meal_egg.png": return "meal_egg"
+        case "meal_rice.png": return "meal_rice"
+        case "meal_salad.png": return "meal_salad"
+        case "meal.jpg": return "meal"
         default: return nil
         }
     }
@@ -204,6 +209,8 @@ struct CrewNativeView: View {
     @State private var prompt: CrewPrompt?
     @State private var promptText = ""
     @State private var error: String?
+    @State private var openMember: CrewMemberSummary?
+    @State private var openPhoto: CrewFeedItem?
     @FocusState private var typing: Bool
 
     private enum CrewPrompt: Identifiable { case join, create; var id: Self { self } }
@@ -255,6 +262,15 @@ struct CrewNativeView: View {
         .alert("Crew", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(error ?? "") }
+        .sheet(item: $openMember) { member in
+            CrewMemberSheet(member: member, feed: bundle?.feed ?? [], signed: bundle?.signed ?? [:], isMe: member.user_id == ActivityService.userID) {
+                navigate("RoyaleHub")
+            }
+            .presentationDetents([.large])
+        }
+        .fullScreenCover(item: $openPhoto) { item in
+            CrewPhotoViewer(item: item, signed: bundle?.signed ?? [:])
+        }
     }
 
     private var noCrew: some View {
@@ -317,8 +333,11 @@ struct CrewNativeView: View {
                         Label("\(member.streak ?? 0)", systemImage: "flame.fill").font(.caption2.weight(.semibold)).foregroundStyle(member.checked_in_today == true ? ShowupStyle.violet : ShowupStyle.muted)
                     }
                     .frame(width: 70)
+                    .contentShape(Rectangle())
+                    .onTapGesture { openMember = member }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel("\(member.name), \(member.streak ?? 0) day streak, \(member.checked_in_today == true ? "checked in today" : "not checked in yet")")
+                    .accessibilityAddTraits(.isButton)
                 }
             }
             .padding(.vertical, 4)
@@ -343,11 +362,16 @@ struct CrewNativeView: View {
                         if item.kind == "checkin", let streak = item.value { Label("Day \(streak)", systemImage: "flame.fill").font(.caption.weight(.semibold)).foregroundStyle(ShowupStyle.violet) }
                         if item.kind == "battle" { Image(systemName: "trophy.fill").foregroundStyle(ShowupStyle.violet) }
                     }
+                    .contentShape(Rectangle())
+                    .onTapGesture { if let m = bundle.members.first(where: { $0.user_id == item.user_id }) { openMember = m } }
                     if item.photo_path != nil {
                         ShowupPhoto(path: item.photo_path, signed: bundle.signed)
                             .frame(height: 260).frame(maxWidth: .infinity)
                             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .onTapGesture { openPhoto = item }
                             .accessibilityLabel("Check-in photo")
+                            .accessibilityAddTraits(.isButton)
                     }
                     if let title = item.title { Text(title).font(.body) }
                     if let detail = item.detail, !detail.isEmpty { Text(detail).font(.subheadline).foregroundStyle(ShowupStyle.muted) }
@@ -423,7 +447,10 @@ struct CrewNativeView: View {
                     Label("\(member.streak ?? 0)", systemImage: "flame.fill").font(.subheadline.weight(.semibold)).foregroundStyle(member.checked_in_today == true ? ShowupStyle.violet : ShowupStyle.muted)
                 }
                 .frame(minHeight: 64)
+                .contentShape(Rectangle())
+                .onTapGesture { openMember = member }
                 .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isButton)
                 Divider()
             }
         }

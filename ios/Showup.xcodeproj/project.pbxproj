@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		03B57600A6277146B1D3EF4E /* BuddyMealNativeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F51A475313D7B681E39902C /* BuddyMealNativeViews.swift */; };
 		0E9CC480F4AF480C42C61E6E /* DiscoverNativeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F46DE2632CE518BE090CDD /* DiscoverNativeViews.swift */; };
+		110B8647547E5A3712B53359 /* ProgressNativeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7E983B1738C1763E0D005DE /* ProgressNativeViews.swift */; };
 		14B5A58B0A98B6DC99789CA5 /* TodayNativeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C744FCF487F3A8D515B124A9 /* TodayNativeView.swift */; };
 		15DE370419BC4F8D55DF39AF /* FoodProgressViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */; };
 		1D3916294920CA6A6FB4B9E9 /* InterTight-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CC00B7D553353ED9C90606EB /* InterTight-Variable.ttf */; };
@@ -45,6 +46,7 @@
 		C744FCF487F3A8D515B124A9 /* TodayNativeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayNativeView.swift; sourceTree = "<group>"; };
 		CC00B7D553353ED9C90606EB /* InterTight-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "InterTight-Variable.ttf"; sourceTree = "<group>"; };
 		D87BC0E99FF01E3327144B1E /* ShowupRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupRootView.swift; sourceTree = "<group>"; };
+		E7E983B1738C1763E0D005DE /* ProgressNativeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressNativeViews.swift; sourceTree = "<group>"; };
 		F3A6127E145B1D9926E3812E /* AuthSetupNativeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSetupNativeViews.swift; sourceTree = "<group>"; };
 		F4F1B0223F25E28BF2C782D1 /* FoodProgressViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodProgressViews.swift; sourceTree = "<group>"; };
 		F5674408C068061340505E68 /* ShowupApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowupApp.swift; sourceTree = "<group>"; };
@@ -83,6 +85,7 @@
 				A3B421E6E7446531AE79260C /* Inter-Variable.ttf */,
 				CC00B7D553353ED9C90606EB /* InterTight-Variable.ttf */,
 				A1C954B3D056144734744CC9 /* OnboardingCheckinViews.swift */,
+				E7E983B1738C1763E0D005DE /* ProgressNativeViews.swift */,
 				48DB719A8429B93A39C77D3E /* ReelNativeView.swift */,
 				1EB5623B1AB77B870EEF81B2 /* RoyaleLiveViews.swift */,
 				F5674408C068061340505E68 /* ShowupApp.swift */,
@@ -196,6 +199,7 @@
 				0E9CC480F4AF480C42C61E6E /* DiscoverNativeViews.swift in Sources */,
 				15DE370419BC4F8D55DF39AF /* FoodProgressViews.swift in Sources */,
 				2877A3584609D03DE61A65CC /* OnboardingCheckinViews.swift in Sources */,
+				110B8647547E5A3712B53359 /* ProgressNativeViews.swift in Sources */,
 				F81E682669DDC05BDD8E4B14 /* ReelNativeView.swift in Sources */,
 				E4C4DE8FB3202D0461B1F7E3 /* RoyaleLiveViews.swift in Sources */,
 				3B291A4D80C8F255243BCACA /* ShowupApp.swift in Sources */,
