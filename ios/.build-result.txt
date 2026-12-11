@@ -1,0 +1,2 @@
+Deploy URL: https://showup-npgv2anvc-sooryakriz11s-projects.vercel.app
+curl -sI https://showup.zevora.io/journey — HTTP/2 200
