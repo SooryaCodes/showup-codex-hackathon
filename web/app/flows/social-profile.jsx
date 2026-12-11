@@ -100,7 +100,7 @@ function Gate({ social, navigate, activeTab = 'Crew', title, needsCrew = false, 
       <header className={styles.pageHeading}><div><span className={styles.eyebrow}>Showup</span><h1>{title}</h1></div></header>
       <section className={styles.dataCard}><div className={styles.sectionTitle}>Sign in to see your crew</div>
         <p className={styles.muted}>Your crew, streaks and battles sync to your account. Want to look around first? The demo account has a month of real data.</p>
-        <div className={styles.buttonRow}><button className={styles.buttonSecondary} onClick={() => navigate('SignIn')}>Sign in</button><button className={styles.buttonDark} onClick={() => navigate('SignIn')}>Try the demo</button></div></section>
+        <div className={styles.buttonRow}><button className={styles.buttonSecondary} onClick={() => navigate('SignIn')}>Sign in</button><button className={styles.buttonDark} onClick={() => navigate('Onboarding')}>Try the demo</button></div></section>
     </ScreenFrame>;
   }
   if (social.status !== 'ready' || !social.data) {
@@ -124,7 +124,7 @@ function Gate({ social, navigate, activeTab = 'Crew', title, needsCrew = false, 
 }
 
 /* ---------- Crew home ---------- */
-function Crew({ navigate, toast, social }) {
+function Crew({ navigate, toast, social, openMember }) {
   return <Gate social={social} navigate={navigate} title="Crew" needsCrew render={({ crew, members, plan }) => {
     const going = new Set(plan?.activity_participants?.map((p) => p.user_id) ?? []);
     const missing = members.filter((m) => !m.checked_in_today && !m.isMe);
@@ -139,7 +139,7 @@ function Crew({ navigate, toast, social }) {
           </div>
           <div className={styles.heroMembers}>{members.map((m) => {
             const isIn = plan ? going.has(m.user_id) : m.checked_in_today;
-            return <div className={styles.heroMember} key={m.user_id}><MemberAvatar m={m} tone={isIn ? 'avatarOnDark' : 'avatarDim'} /><span>{m.isMe ? 'You' : m.display_name}</span><span className={`${styles.status} ${isIn ? styles.statusOnDark : ''}`}><i className={isIn ? styles.dotViolet : styles.dotGrey} />{isIn ? 'In' : plan ? 'No reply' : 'Not yet'}</span></div>;
+            return <button type="button" className={`${styles.heroMember} ${styles.heroMemberButton}`} key={m.user_id} onClick={() => (m.isMe ? navigate('Profile') : openMember(m.user_id))} aria-label={`${m.isMe ? 'Your profile' : `${m.display_name}'s profile`}, ${isIn ? 'in' : 'not in yet'}`}><MemberAvatar m={m} tone={isIn ? 'avatarOnDark' : 'avatarDim'} /><span>{m.isMe ? 'You' : m.display_name}</span><span className={`${styles.status} ${isIn ? styles.statusOnDark : ''}`}><i className={isIn ? styles.dotViolet : styles.dotGrey} />{isIn ? 'In' : plan ? 'No reply' : 'Not yet'}</span></button>;
           })}</div>
           <div className={styles.buttonRow}>
             <button className={styles.outlineDark} disabled={!missing.length} onClick={() => toast(`Nudged ${missing.map((m) => m.display_name).join(' and ')}`)}>{missing.length ? `Nudge ${missing.length}` : 'All checked in'}</button>
@@ -148,7 +148,7 @@ function Crew({ navigate, toast, social }) {
         </section>
         <section className={styles.crewStreaks}>
           <div className={styles.sectionHeading}><h2>Streaks</h2><button className={styles.textAction} onClick={() => navigate('Leaderboard')}>See all</button></div>
-          <div className={styles.streakCard}><img className={styles.streakFlame} src={`${A}icon_flame.png`} alt="3D flame, streak leader" />{members.slice(0, 3).map((m, i) => <div className={styles.streakRow} key={m.user_id}><span className={styles.rank}>{i + 1}</span><span className={m.isMe ? styles.semibold : ''}>{m.isMe ? 'You' : m.display_name}</span><strong>{m.streak}<small> days</small></strong></div>)}</div>
+          <div className={styles.streakCard}><img className={styles.streakFlame} src={`${A}icon_flame.png`} alt="3D flame, streak leader" />{[...members].sort((a, b) => (b.streak || 0) - (a.streak || 0)).slice(0, 3).map((m, i) => <button type="button" className={`${styles.streakRow} ${styles.streakRowButton}`} key={m.user_id} onClick={() => (m.isMe ? navigate('Profile') : openMember(m.user_id))}><span className={styles.rank}>{i + 1}</span><span className={m.isMe ? styles.semibold : ''}>{m.isMe ? 'You' : m.display_name}</span><strong>{m.streak}<small> {m.streak === 1 ? 'day' : 'days'}</small></strong></button>)}</div>
         </section>
         <nav className={styles.crewLinks} aria-label="Crew sections">{[['Feed', 'CrewFeed'], ['Chat', 'CrewChat'], ['Plan', 'SessionPlan'], ['Promise', 'Pact'], ['Discover', 'Discover']].map(([label, id]) => <button key={id} onClick={() => navigate(id)}>{label}</button>)}</nav>
       </div>
@@ -170,8 +170,8 @@ function CrewFeed({ navigate, toast, social, openMember }) {
       {feed.map((f) => (f.kind === 'battle'
         ? <button key={`b-${f.item_id}-${f.user_id}`} className={styles.battleFeed} onClick={() => navigate('RoyaleHub')}><span className={styles.battleIcon}><Zap /></span><span className={styles.grow}><strong>{who(f.user_id, f.display_name)} won a battle</strong><small>{f.title} · {f.detail}</small></span><ChevronRight /></button>
         : <article className={styles.feedCard} key={`c-${f.item_id}-${f.user_id}`}>
-          <div className={styles.feedHead}><MemberAvatar m={members.find((m) => m.user_id === f.user_id)} /><div className={styles.grow}><strong>{who(f.user_id, f.display_name)}</strong><span>{f.title} · {timeAgo(f.at)}</span></div><IconButton label="More options" onClick={() => toast('Reported posts go to the crew owner')}><MoreHorizontal /></IconButton></div>
-          {f.photo_path && <button className={styles.dayCard} aria-label={`Open ${f.display_name}'s profile`} onClick={() => f.user_id !== me?.user_id && openMember(f.user_id)}><img className={styles.dayCardBg} src={photoUrl(f.photo_path)} alt={`${f.display_name}'s check-in photo`} style={{ objectFit: 'cover' }} /><strong>DAY<br />{f.value}</strong><span>{f.detail || 'Checked in'}</span></button>}
+          <div className={styles.feedHead}><button type="button" className={styles.feedWho} aria-label={f.user_id === me?.user_id ? "Your profile" : `${f.display_name}'s profile`} onClick={() => (f.user_id === me?.user_id ? navigate('Profile') : openMember(f.user_id))}><MemberAvatar m={members.find((m) => m.user_id === f.user_id)} /></button><div className={styles.grow}><strong>{who(f.user_id, f.display_name)}</strong><span>{f.title} · {timeAgo(f.at)}</span></div><IconButton label="More options" onClick={() => toast('Reported posts go to the crew owner')}><MoreHorizontal /></IconButton></div>
+          {f.photo_path && <button className={styles.dayCard} aria-label={f.user_id === me?.user_id ? 'Open your journey' : `Open ${f.display_name}'s profile`} onClick={() => (f.user_id === me?.user_id ? window.location.assign('/journey') : openMember(f.user_id))}><img className={styles.dayCardBg} src={photoUrl(f.photo_path)} alt={`${f.display_name}'s check-in photo`} style={{ objectFit: 'cover' }} /><strong>DAY<br />{f.value}</strong><span>{f.detail || 'Checked in'}</span></button>}
           <div className={styles.feedActions}><button aria-pressed={!!boosted[f.item_id]} onClick={() => setBoosted((b) => ({ ...b, [f.item_id]: !b[f.item_id] }))}><Flame />{boosted[f.item_id] ? 'Boosted' : 'Boost'}</button><span className={styles.grow} /><span>{clockTime(f.at)}</span></div>
         </article>))}
     </ScreenFrame>;
@@ -302,7 +302,7 @@ function Members({ navigate, toast, user, social, openMember }) {
     <section className={styles.dataCard}><div className={styles.sectionTitle}>Join a crew</div><form className={styles.inlineButtons} onSubmit={join}><input className={styles.textInput} aria-label="Crew invite code" autoCapitalize="characters" maxLength={24} value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} placeholder="Enter invite code" /><button className={styles.buttonDarkSmall} disabled={joining}>{joining ? 'Joining…' : 'Join'}</button></form><p className={styles.muted} role="status">{joinMessage || (!user ? 'Sign in to join a crew.' : 'Invite codes are case-insensitive.')}</p></section>
     {members.length > 0 && <>
       <div className={styles.sectionHeading}><h2>Today</h2><span>{checkedIn} checked in</span></div>
-      <section className={styles.memberList}>{members.map((m) => <button className={styles.memberRow} key={m.user_id} onClick={() => !m.isMe && openMember(m.user_id)}><MemberAvatar m={m} /><span className={styles.grow}><strong>{m.isMe ? 'You' : m.display_name}</strong><small>{m.role === 'member' ? '' : `${m.role[0].toUpperCase()}${m.role.slice(1)} · `}{m.streak ? `${m.streak}-day streak` : 'No streak yet'}</small></span><span className={styles.memberStatus}><i className={m.checked_in_today ? styles.dotViolet : styles.dotGrey} />{m.checked_in_today ? `In · ${clockTime(m.last_check_in)}` : m.last_check_in ? timeAgo(m.last_check_in) : 'New'}</span><ChevronRight /></button>)}</section>
+      <section className={styles.memberList}>{members.map((m) => <button className={styles.memberRow} key={m.user_id} onClick={() => (m.isMe ? navigate('Profile') : openMember(m.user_id))}><MemberAvatar m={m} /><span className={styles.grow}><strong>{m.isMe ? 'You' : m.display_name}</strong><small>{m.role === 'member' ? '' : `${m.role[0].toUpperCase()}${m.role.slice(1)} · `}{m.streak ? `${m.streak}-day streak` : 'No streak yet'}</small></span><span className={styles.memberStatus}><i className={m.checked_in_today ? styles.dotViolet : styles.dotGrey} />{m.checked_in_today ? `In · ${clockTime(m.last_check_in)}` : m.last_check_in ? timeAgo(m.last_check_in) : 'New'}</span><ChevronRight /></button>)}</section>
     </>}
     <button className={styles.createCrewLink} onClick={() => navigate('CreateCrew')}>Start another crew <ArrowRight /></button>
   </ScreenFrame>;
@@ -526,7 +526,7 @@ function Profile({ navigate, user, social }) {
     const split = SPLITS[profile?.split] || SPLITS.PPL;
     const diff = stats?.start_weight && stats?.current_weight ? Number(stats.current_weight) - Number(stats.start_weight) : null;
     const sub = [GOALS[profile?.goal], profile?.target_weight_kg ? `to ${profile.target_weight_kg} kg` : null, crew?.name].filter(Boolean).join(' · ');
-    const rows = [['Journey', plural(stats?.photo_days ?? 0, 'photo'), '/journey'], ['Transformation reel', 'Make a video', '/journey'], ['Streak history', `best ${plural(stats?.best_streak ?? 0, 'day')}`, '/journey'], ['Meals', 'History', '/meals'], ['What Buddy knows', 'Memory', 'BuddyMemory']];
+    const rows = [['Journey', plural(stats?.photo_days ?? 0, 'photo'), '/journey'], ['Transformation reel', 'Make a video', '/journey?reel=1'], ['Streak history', `best ${plural(stats?.best_streak ?? 0, 'day')}`, '/journey?streak=1'], ['Meals', 'History', '/meals'], ['What Buddy knows', 'Memory', 'BuddyMemory']];
     return <ScreenFrame tabbar activeTab="Profile" navigate={navigate}>
       <header className={styles.profileHead}><Avatar tone="avatarProfile" src={photoUrl(profile?.avatar_url) || dicebear(user?.id)}>{initials(name)}</Avatar><div className={styles.grow}><h1>{name}</h1><span>{sub || user?.email}</span></div><IconButton label="Settings" onClick={() => navigate('Settings')}><Settings2 /></IconButton></header>
       <section className={styles.statsThree}>{[[stats?.streak ?? 0, 'Day streak'], [stats?.check_ins ?? 0, 'Check-ins'], [stats?.protein_days ?? 0, 'Protein goal days']].map(([n, label]) => <div key={label}><strong>{n}</strong><span>{label}</span></div>)}</section>

@@ -135,7 +135,7 @@ export default function EventsMap({ activities, onOpen, myLocation, onLocate, he
       <button
         type="button"
         onClick={onLocate}
-        style={{ position: 'absolute', left: 12, bottom: 12, zIndex: 500, display: 'flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', borderRadius: 20, border: 0, background: '#0a0a0a', color: '#fff', font: '600 13px Inter, system-ui', boxShadow: '0 4px 14px rgba(0,0,0,.2)' }}
+        style={{ position: 'absolute', left: 12, bottom: 30, zIndex: 500, display: 'flex', alignItems: 'center', gap: 6, height: 40, padding: '0 14px', borderRadius: 20, border: 0, background: '#0a0a0a', color: '#fff', font: '600 13px Inter, system-ui', boxShadow: '0 4px 14px rgba(0,0,0,.2)' }}
       >
         <LocateFixed size={16} /> {myLocation ? 'Near me' : 'Use my location'}
       </button>
