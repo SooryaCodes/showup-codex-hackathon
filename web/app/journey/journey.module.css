@@ -174,3 +174,26 @@
 .reelButton { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 24px; background: #fff; color: #0a0a0a; font: 600 15px/1 inherit; cursor: pointer; }
 .reelButton:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 640px) { .reelCard { flex-direction: column; align-items: stretch; } .reelButton { justify-content: center; } }
+
+/* Clickable streak stat */
+.statButton { display: flex; flex-direction: column; align-items: flex-start; gap: inherit; padding: inherit; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
+.statButton span { display: inline-flex; align-items: center; gap: 3px; }
+.statButton:hover strong { color: var(--violet); }
+.statButton:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+/* Day detail and streak history open as dialogs */
+.modalBackdrop { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 20px; background: rgba(10,10,10,.55); }
+.modalPanel { width: min(100%, 880px); max-height: calc(100dvh - 40px); overflow: auto; border-radius: 22px; }
+.modalPanel .dayDetail { margin-top: 0; position: relative; }
+@media (max-width: 640px) { .modalBackdrop { align-items: end; padding: 0; } .modalPanel { width: 100%; max-height: 92dvh; border-radius: 22px 22px 0 0; } .modalPanel .detailGrid { grid-template-columns: 1fr; } }
+.streakSummary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.streakSummary div { padding: 12px; border-radius: 14px; background: var(--surface); }
+.streakSummary span { display: block; color: var(--muted); font-size: 11px; }
+.streakSummary strong { font: 600 26px/1.1 "Inter Tight", sans-serif; }
+.streakList { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; }
+.streakList li { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.streakList span { display: flex; flex-direction: column; }
+.streakList small { color: var(--muted); font-size: 12px; }
+.streakList i { display: block; height: 8px; border-radius: 4px; background: var(--violet); justify-self: start; }
+.statsRow > .statButton { display: flex; flex-direction: column; gap: 4px; min-height: 86px; padding: 14px 18px 14px 0; border-radius: 0; }
+.statsRow > .statButton + div { padding-left: 20px; border-left: 1px solid var(--line); }

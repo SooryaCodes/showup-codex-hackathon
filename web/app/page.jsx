@@ -355,7 +355,7 @@ export default function Home() {
       return;
     }
     // Screens that have a full, data-backed page of their own.
-    const pages = { Nutrition: '/meals', Progress: '/journey', History: '/journey', Gallery: '/journey', Reel: '/journey', WeeklyRecap: '/journey', SessionLog: '/journey', SlipRadar: '/#Buddy', DayCard: '/daycard', Posted: '/daycard', Notifications: '/#CrewFeed' };
+    const pages = { Nutrition: '/meals', Progress: '/journey', History: '/journey?streak=1', Gallery: '/journey', Reel: '/journey?reel=1', WeeklyRecap: '/journey', SessionLog: '/journey', SlipRadar: '/#Buddy', DayCard: '/daycard', Posted: '/daycard', Notifications: '/#CrewFeed' };
     if (pages[route]) {
       if (pages[route].startsWith('/#')) { window.location.hash = pages[route].slice(2); return; }
       window.location.assign(pages[route]); return;

@@ -89,6 +89,49 @@ function ConsistencyChart({ days }) {
   </>;
 }
 
+function Modal({ label, onClose, children }) {
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
+  }, [onClose]);
+  return <div className={styles.modalBackdrop} onClick={onClose}>
+    <div className={styles.modalPanel} role="dialog" aria-modal="true" aria-label={label} onClick={(event) => event.stopPropagation()}>{children}</div>
+  </div>;
+}
+
+function streakRuns(days) {
+  const keys = days.filter((day) => day.checkin).map((day) => day.date).sort();
+  const runs = [];
+  let start = null; let prev = null; let count = 0;
+  for (const key of keys) {
+    const expected = prev ? (() => { const d = dateFromKey(prev); d.setDate(d.getDate() + 1); return dateKey(d); })() : null;
+    if (prev && key === expected) { count += 1; } else { if (start) runs.push({ start, end: prev, days: count }); start = key; count = 1; }
+    prev = key;
+  }
+  if (start) runs.push({ start, end: prev, days: count });
+  return runs.reverse();
+}
+
+function StreakHistory({ days, current, onClose }) {
+  const runs = streakRuns(days);
+  const best = Math.max(0, ...runs.map((run) => run.days));
+  const fmt = (key) => dateLabel(key, { day: 'numeric', month: 'short' });
+  return <section className={styles.dayDetail} aria-labelledby="streak-title">
+    <div className={styles.detailHeader}>
+      <div><span className={styles.eyebrow}>STREAK HISTORY</span><h2 id="streak-title">{current} {current === 1 ? 'day' : 'days'} and counting</h2></div>
+      <button className={styles.iconButton} type="button" aria-label="Close streak history" onClick={onClose}><X size={18} /></button>
+    </div>
+    <div className={styles.streakSummary}><div><span>Current</span><strong>{current}</strong></div><div><span>Best</span><strong>{best}</strong></div><div><span>Check-ins</span><strong>{days.filter((day) => day.checkin).length}</strong></div></div>
+    <ol className={styles.streakList}>{runs.map((run) => <li key={run.start}>
+      <span><b>{run.days} {run.days === 1 ? 'day' : 'days'}</b><small>{run.start === run.end ? fmt(run.start) : `${fmt(run.start)} to ${fmt(run.end)}`}</small></span>
+      <i style={{ width: `${Math.max(6, Math.round((run.days / (best || 1)) * 100))}%` }} />
+    </li>)}</ol>
+  </section>;
+}
+
 function DayDetail({ day, onClose }) {
   const macros = summarizeMacros(day.meals);
   const note = day.checkin?.caption || day.checkin?.note || day.workouts.find((workout) => workout.notes)?.notes;
@@ -152,18 +195,22 @@ export default function JourneyPage() {
   const [tab, setTab] = useState('days');
   const [selectedDate, setSelectedDate] = useState('');
   const [reelOpen, setReelOpen] = useState(false);
+  const [streakOpen, setStreakOpen] = useState(false);
 
   const load = async () => {
     setStatus('loading'); setError('');
     try {
       const result = await loadJourneyData();
       setData(result); setStatus(result.status);
-      if (result.days.length) setSelectedDate((current) => current || result.days[result.days.length - 1].date);
     } catch (cause) {
       setError(cause?.message || 'Check your connection and try again.'); setStatus('error');
     }
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (status !== 'ready') return;
+    try { const q = new URLSearchParams(window.location.search); if (q.get('reel') === '1') setReelOpen(true); if (q.get('streak') === '1') setStreakOpen(true); } catch { /* ignore */ }
+  }, [status]);
 
   const selectedDay = data.days.find((day) => day.date === selectedDate);
   const photoDays = useMemo(() => data.days.filter((day) => day.checkin?.photoUrl), [data.days]);
@@ -182,7 +229,7 @@ export default function JourneyPage() {
 
       {status !== 'ready' ? <LoadState status={status} error={error} retry={load} /> : !data.days.length ? <EmptyState title="Your first day starts here" body="Take a check-in after your next workout. Your photos, training, meals and notes will gather here as you go." action="Back to Showup" href="/" /> : <>
         <section className={styles.statsRow} aria-label="Journey summary">
-          <div><span>Current streak</span><strong>{streak}<small> days</small></strong></div>
+          <button type="button" className={styles.statButton} onClick={() => setStreakOpen(true)} aria-haspopup="dialog"><span>Current streak <ChevronRight size={13} /></span><strong>{streak}<small> {streak === 1 ? 'day' : 'days'}</small></strong></button>
           <div><span>Photo check-ins</span><strong>{photoDays.length}<small> photos</small></strong></div>
           <div><span>Latest weight</span><strong>{lastWeight ? `${Number(lastWeight).toFixed(1)}` : '—'}<small>{lastWeight ? ' kg' : ' not logged'}</small></strong></div>
         </section>
@@ -207,10 +254,11 @@ export default function JourneyPage() {
                 {day.checkin?.weight_kg && <span className={styles.tileWeight}>{Number(day.checkin.weight_kg).toFixed(1)} kg</span>}
               </button>)}
             </div>
-            {selectedDay && <DayDetail day={selectedDay} onClose={() => setSelectedDate('')} />}
+            {selectedDay && <Modal label={`Day ${selectedDay.number}`} onClose={() => setSelectedDate('')}><DayDetail day={selectedDay} onClose={() => setSelectedDate('')} /></Modal>}
           </> : <Comparison photoDays={photoDays} />}
         </section>
       </>}
+      {streakOpen && <Modal label="Streak history" onClose={() => setStreakOpen(false)}><StreakHistory days={data.days} current={streak} onClose={() => setStreakOpen(false)} /></Modal>}
       {reelOpen && <TransformationReel photoDays={photoDays} streak={streak} name={data.profile?.display_name?.split(' ')[0]} onClose={() => setReelOpen(false)} />}
       <footer className={styles.footer}><span>showup</span><span>Your effort, kept.</span><a href="/meals">Meal history <ChevronRight size={15} /></a></footer>
     </div>

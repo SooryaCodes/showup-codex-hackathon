@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ChevronRight, Clock3, Flame, Image as ImageIcon, Utensils } from 'lucide-react';
+import { ArrowRight, ChevronRight, Clock3, Flame, Image as ImageIcon, Utensils, X } from 'lucide-react';
 import styles from './meals.module.css';
 import { dateFromKey, loadJourneyData, summarizeMacros } from '../../lib/journey';
 
@@ -20,6 +20,39 @@ function mealLabel(meal, meals) {
   const same = meals.filter((m) => m.meal_type === meal.meal_type);
   if (same.length < 2) return cap(meal.meal_type);
   return `${cap(meal.meal_type)} ${same.indexOf(meal) + 1}`;
+}
+
+const fmtNum = (n) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10));
+/** "4 g protein · 1 cup · 205 kcal" */
+function itemSummary(item) {
+  const parts = [`${Math.round(Number(item.protein_g) || 0)} g protein`];
+  const qty = Number(item.quantity);
+  if (qty > 0) parts.push([fmtNum(qty), item.unit].filter(Boolean).join(' '));
+  if (Number(item.calories) > 0) parts.push(`${Math.round(Number(item.calories))} kcal`);
+  return parts.join(' · ');
+}
+
+function MealDetail({ meal, label, onClose }) {
+  useEffect(() => {
+    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = previous; };
+  }, [onClose]);
+  const macros = summarizeMacros([meal]);
+  return <div className={styles.modalBackdrop} onClick={onClose}>
+    <section className={styles.modal} role="dialog" aria-modal="true" aria-label={`${label} details`} onClick={(event) => event.stopPropagation()}>
+      <button type="button" className={styles.modalClose} onClick={onClose} aria-label="Close" autoFocus><X size={18} /></button>
+      {meal.photoUrl ? <img className={styles.modalPhoto} src={meal.photoUrl} alt={`${label} photo`} /> : <div className={styles.modalPhotoFallback}><Utensils size={28} /></div>}
+      <div className={styles.modalBody}>
+        <span className={styles.eyebrow}>{new Date(meal.eaten_at).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}</span>
+        <h2>{label}</h2>
+        <p className={styles.modalTotals}><b>{macros.protein_g} g protein</b>{macros.calories > 0 && <span> · {macros.calories} kcal</span>}</p>
+        {meal.items.length ? <ul className={styles.modalItems}>{meal.items.map((item) => <li key={item.id}><strong>{item.name}</strong><span>{itemSummary(item)}</span></li>)}</ul> : <p className={styles.muted}>{meal.notes || 'No items saved for this meal.'}</p>}
+      </div>
+    </section>
+  </div>;
 }
 
 function TopBar() {
@@ -47,6 +80,7 @@ export default function MealsPage() {
   const [data, setData] = useState({ days: [], profile: null });
   const [error, setError] = useState('');
   const [selectedDate, setSelectedDate] = useState('');
+  const [openMeal, setOpenMeal] = useState(null);
 
   const load = async () => {
     setStatus('loading'); setError('');
@@ -65,6 +99,7 @@ export default function MealsPage() {
   const selectedDay = mealDays.find((day) => day.date === selectedDate) || mealDays[0];
   const totals = selectedDay ? summarizeMacros(selectedDay.meals) : { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
   const proteinTarget = Number(data.profile?.protein_target_g) || 0;
+  const photoMeals = useMemo(() => mealDays.flatMap((day) => day.meals.filter((meal) => meal.photoUrl).map((meal) => ({ meal, day }))).sort((a, b) => new Date(b.meal.eaten_at) - new Date(a.meal.eaten_at)).slice(0, 24), [mealDays]);
   const proteinProgress = proteinTarget ? Math.min(100, Math.round((totals.protein_g / proteinTarget) * 100)) : 0;
 
   return <main className={styles.mealsPage}>
@@ -89,6 +124,16 @@ export default function MealsPage() {
           </div>
         </section>
 
+        {photoMeals.length > 0 && <section className={styles.photoHistory} aria-labelledby="photo-history-heading">
+          <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>PHOTO HISTORY</span><h2 id="photo-history-heading">Your plates</h2></div><span>{photoMeals.length} {photoMeals.length === 1 ? 'photo' : 'photos'}</span></div>
+          <div className={styles.photoGrid}>
+            {photoMeals.map(({ meal, day }) => <button type="button" key={meal.id} className={styles.photoTile} onClick={() => setOpenMeal({ meal, label: mealLabel(meal, day.meals) })}>
+              <img src={meal.photoUrl} alt={`${mealLabel(meal, day.meals)} on ${dateLabel(day.date)}`} loading="lazy" />
+              <span><b>{summarizeMacros([meal]).protein_g} g protein</b><small>{dateLabel(day.date, { day: 'numeric', month: 'short' })} · {cap(meal.meal_type)}</small></span>
+            </button>)}
+          </div>
+        </section>}
+
         <div className={styles.historyLayout}>
           <section className={styles.dayPicker} aria-labelledby="history-heading">
             <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>HISTORY</span><h2 id="history-heading">By day</h2></div><span>{mealDays.length} {mealDays.length === 1 ? 'day' : 'days'}</span></div>
@@ -105,18 +150,20 @@ export default function MealsPage() {
             <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>FOOD LOG</span><h2 id="meal-list-heading">What you ate</h2></div><span>{dateLabel(selectedDay.date)}</span></div>
             {selectedDay.meals.map((meal) => {
               const mealMacros = summarizeMacros([meal]);
-              return <article className={styles.mealCard} key={meal.id}>
+              return <button type="button" className={styles.mealCard} key={meal.id} onClick={() => setOpenMeal({ meal, label: mealLabel(meal, selectedDay.meals) })}>
                 <MealPhoto src={meal.photoUrl} mealType={meal.meal_type} />
                 <div className={styles.mealCopy}><div className={styles.mealTitle}><h3>{mealLabel(meal, selectedDay.meals)}</h3><span><Clock3 size={13} />{new Date(meal.eaten_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true })}</span></div>
                   <p>{meal.items.map((item) => item.name).join(', ') || meal.notes || 'Meal logged'}</p>
                   <div className={styles.mealMacroLine}><span><b>{mealMacros.protein_g} g</b> protein</span>{mealMacros.calories > 0 && <span>{mealMacros.calories} kcal</span>}{mealMacros.carbs_g > 0 && <span>{mealMacros.carbs_g} g carbs</span>}{mealMacros.fat_g > 0 && <span>{mealMacros.fat_g} g fat</span>}</div>
                 </div>
-              </article>;
+                <ChevronRight size={16} className={styles.mealChevron} />
+              </button>;
             })}
             <p className={styles.targetNote}><Flame size={14} />Protein is compared with your saved daily target. Calories, carbs and fat are shown as logged totals because no targets are saved for them yet.</p>
           </section>
         </div>
       </>}
+      {openMeal && <MealDetail meal={openMeal.meal} label={openMeal.label} onClose={() => setOpenMeal(null)} />}
       <footer className={styles.footer}><span>showup</span><span>Small choices add up.</span><a href="/journey">Open your journey <ChevronRight size={15} /></a></footer>
     </div>
   </main>;
